@@ -2,18 +2,47 @@
   "title": "Rails 8.1 · Active Job",
   "subtitle": "Background jobs: enqueue, retries, Continuations, Solid Queue",
   "footer": "Source: guides.rubyonrails.org (Active Job Basics) · Rails 8.1.3",
-  "page": { "size": "A4", "orientation": "landscape", "columns": 3 },
+  "page": {
+    "size": "A4",
+    "orientation": "portrait",
+    "columns": 1
+  },
   "palette": {
-    "define":  { "label": "define",             "color": "#1f6feb" },
-    "enqueue": { "label": "enqueue",            "color": "#0e8a8f" },
-    "queue":   { "label": "queues",             "color": "#b9650b" },
-    "cb":      { "label": "callbacks",          "color": "#6d28d9" },
-    "err":     { "label": "retries",            "color": "#c2255c" },
-    "args":    { "label": "arguments",          "color": "#0a7d63" },
-    "cont":    { "label": "continuations (8.1)", "color": "#475569" }
+    "define": {
+      "label": "define",
+      "color": "#1f6feb"
+    },
+    "enqueue": {
+      "label": "enqueue",
+      "color": "#0e8a8f"
+    },
+    "queue": {
+      "label": "queues",
+      "color": "#b9650b"
+    },
+    "cb": {
+      "label": "callbacks",
+      "color": "#6d28d9"
+    },
+    "err": {
+      "label": "retries",
+      "color": "#c2255c"
+    },
+    "args": {
+      "label": "arguments",
+      "color": "#0a7d63"
+    },
+    "cont": {
+      "label": "continuations (8.1)",
+      "color": "#475569"
+    }
   },
   "legend": [
-    { "cap": "cmd", "cls": "", "text": "= method / macro" }
+    {
+      "cap": "cmd",
+      "cls": "",
+      "text": "= method / macro"
+    }
   ],
   "sections": [
     {
@@ -27,11 +56,26 @@
         "end"
       ],
       "rows": [
-        { "keys": "bin/rails generate job NAME", "desc": "Generate a job class + test" },
-        { "keys": "generate job NAME --queue urgent", "desc": "Set the queue" },
-        { "keys": "generate job NAME --parent=other_job", "desc": "Inherit from another job" },
-        { "keys": "queue_as :default", "desc": "Declare the target queue" },
-        { "keys": "def perform(*args)", "desc": "Work body; never call directly" }
+        {
+          "keys": "bin/rails generate job NAME",
+          "desc": "Generate a job class + test"
+        },
+        {
+          "keys": "generate job NAME --queue urgent",
+          "desc": "Set the queue"
+        },
+        {
+          "keys": "generate job NAME --parent=other_job",
+          "desc": "Inherit from another job"
+        },
+        {
+          "keys": "queue_as :default",
+          "desc": "Declare the target queue"
+        },
+        {
+          "keys": "def perform(*args)",
+          "desc": "Work body; never call directly"
+        }
       ],
       "note": "ApplicationJob is the base; put shared retry_on / discard_on there."
     },
@@ -44,13 +88,34 @@
         "ActiveJob.perform_all_later(jobs)"
       ],
       "rows": [
-        { "keys": "Job.perform_later(args)", "desc": "Enqueue async via adapter" },
-        { "keys": "Job.perform_now(args)", "desc": "Run synchronously in-process" },
-        { "keys": "set(wait: 1.week)", "desc": "Delay by a duration" },
-        { "keys": "set(wait_until: Date.tomorrow.noon)", "desc": "Delay until a time" },
-        { "keys": "set(queue: :other)", "desc": "Override queue at enqueue" },
-        { "keys": "set(priority: 50)", "desc": "Set priority (adapter-dependent)" },
-        { "keys": "ActiveJob.perform_all_later(jobs)", "desc": "Bulk enqueue, one round-trip" }
+        {
+          "keys": "Job.perform_later(args)",
+          "desc": "Enqueue async via adapter"
+        },
+        {
+          "keys": "Job.perform_now(args)",
+          "desc": "Run synchronously in-process"
+        },
+        {
+          "keys": "set(wait: 1.week)",
+          "desc": "Delay by a duration"
+        },
+        {
+          "keys": "set(wait_until: Date.tomorrow.noon)",
+          "desc": "Delay until a time"
+        },
+        {
+          "keys": "set(queue: :other)",
+          "desc": "Override queue at enqueue"
+        },
+        {
+          "keys": "set(priority: 50)",
+          "desc": "Set priority (adapter-dependent)"
+        },
+        {
+          "keys": "ActiveJob.perform_all_later(jobs)",
+          "desc": "Bulk enqueue, one round-trip"
+        }
       ],
       "note": "Bulk enqueue skips per-job callbacks; fires one enqueue_all.active_job event."
     },
@@ -62,24 +127,60 @@
         "config.active_job.queue_name_prefix = Rails.env"
       ],
       "rows": [
-        { "keys": "queue_as :low_priority", "desc": "Static queue name" },
-        { "keys": "queue_as do ... end", "desc": "Dynamic queue from arguments" },
-        { "keys": "queue_with_priority 10", "desc": "Lower integer = higher priority" },
-        { "keys": "queue_with_priority do ... end", "desc": "Dynamic priority" },
-        { "keys": "config.active_job.queue_name_prefix", "desc": "Global prefix (e.g. env)" },
-        { "keys": "config.active_job.queue_name_delimiter", "desc": "Prefix separator (default _)" },
-        { "keys": "self.queue_name_prefix = nil", "desc": "Per-job prefix override" }
+        {
+          "keys": "queue_as :low_priority",
+          "desc": "Static queue name"
+        },
+        {
+          "keys": "queue_as do ... end",
+          "desc": "Dynamic queue from arguments"
+        },
+        {
+          "keys": "queue_with_priority 10",
+          "desc": "Lower integer = higher priority"
+        },
+        {
+          "keys": "queue_with_priority do ... end",
+          "desc": "Dynamic priority"
+        },
+        {
+          "keys": "config.active_job.queue_name_prefix",
+          "desc": "Global prefix (e.g. env)"
+        },
+        {
+          "keys": "config.active_job.queue_name_delimiter",
+          "desc": "Prefix separator (default _)"
+        },
+        {
+          "keys": "self.queue_name_prefix = nil",
+          "desc": "Per-job prefix override"
+        }
       ]
     },
     {
       "tool": "cb",
       "title": "Callbacks",
       "rows": [
-        { "keys": "before_enqueue / after_enqueue", "desc": "Around enqueue step" },
-        { "keys": "around_enqueue", "desc": "Wrap enqueue with yield" },
-        { "keys": "before_perform / after_perform", "desc": "Around run step" },
-        { "keys": "around_perform", "desc": "Wrap perform with yield" },
-        { "keys": "after_discard", "desc": "Fires when job is discarded" }
+        {
+          "keys": "before_enqueue / after_enqueue",
+          "desc": "Around enqueue step"
+        },
+        {
+          "keys": "around_enqueue",
+          "desc": "Wrap enqueue with yield"
+        },
+        {
+          "keys": "before_perform / after_perform",
+          "desc": "Around run step"
+        },
+        {
+          "keys": "around_perform",
+          "desc": "Wrap perform with yield"
+        },
+        {
+          "keys": "after_discard",
+          "desc": "Fires when job is discarded"
+        }
       ],
       "note": "Order: before/around/after_enqueue → run → before/around/after_perform."
     },
@@ -91,13 +192,34 @@
         "discard_on ActiveJob::DeserializationError"
       ],
       "rows": [
-        { "keys": "retry_on Error", "desc": "Re-enqueue (wait 3s, 5 attempts)" },
-        { "keys": "retry_on Error, wait: 5.seconds", "desc": "Custom wait / queue / priority" },
-        { "keys": "wait: :polynomially_longer", "desc": "Backoff with jitter" },
-        { "keys": "discard_on Error", "desc": "Swallow and drop the job" },
-        { "keys": "discard_on Error, report: true", "desc": "Report to Rails.error, then drop" },
-        { "keys": "rescue_from(Error) { ... }", "desc": "Custom handling, no auto retry" },
-        { "keys": "config.active_job.retry_jitter", "desc": "Global jitter (default 0.15)" }
+        {
+          "keys": "retry_on Error",
+          "desc": "Re-enqueue (wait 3s, 5 attempts)"
+        },
+        {
+          "keys": "retry_on Error, wait: 5.seconds",
+          "desc": "Custom wait / queue / priority"
+        },
+        {
+          "keys": "wait: :polynomially_longer",
+          "desc": "Backoff with jitter"
+        },
+        {
+          "keys": "discard_on Error",
+          "desc": "Swallow and drop the job"
+        },
+        {
+          "keys": "discard_on Error, report: true",
+          "desc": "Report to Rails.error, then drop"
+        },
+        {
+          "keys": "rescue_from(Error) { ... }",
+          "desc": "Custom handling, no auto retry"
+        },
+        {
+          "keys": "config.active_job.retry_jitter",
+          "desc": "Global jitter (default 0.15)"
+        }
       ],
       "note": "Declare specific exceptions before broader ones; order matters."
     },
@@ -111,12 +233,30 @@
         "config.active_job.custom_serializers << MoneySerializer"
       ],
       "rows": [
-        { "keys": "String Integer Float BigDecimal", "desc": "Serializable primitives" },
-        { "keys": "Date Time Duration Hash Array Range", "desc": "Serializable value types" },
-        { "keys": "perform_later(model)", "desc": "AR passed via GlobalID, re-found" },
-        { "keys": "custom_serializers << MySerializer", "desc": "Register value-object serializer" },
-        { "keys": "def klass", "desc": "Public method now enforced (8.1)" },
-        { "keys": "ActiveJob::DeserializationError", "desc": "Raised if record deleted" }
+        {
+          "keys": "String Integer Float BigDecimal",
+          "desc": "Serializable primitives"
+        },
+        {
+          "keys": "Date Time Duration Hash Array Range",
+          "desc": "Serializable value types"
+        },
+        {
+          "keys": "perform_later(model)",
+          "desc": "AR passed via GlobalID, re-found"
+        },
+        {
+          "keys": "custom_serializers << MySerializer",
+          "desc": "Register value-object serializer"
+        },
+        {
+          "keys": "def klass",
+          "desc": "Public method now enforced (8.1)"
+        },
+        {
+          "keys": "ActiveJob::DeserializationError",
+          "desc": "Raised if record deleted"
+        }
       ]
     },
     {
@@ -131,14 +271,38 @@
         "end"
       ],
       "rows": [
-        { "keys": "include ActiveJob::Continuable", "desc": "Enable resumable steps" },
-        { "keys": "step :name do |step|", "desc": "Ordered, resumable block" },
-        { "keys": "step :finalize", "desc": "Method-reference step form" },
-        { "keys": "step.cursor", "desc": "Restored progress marker" },
-        { "keys": "step.advance! from: value", "desc": "Set non-contiguous cursor" },
-        { "keys": "step.set!(value)", "desc": "Set cursor without succ" },
-        { "keys": "step.checkpoint!", "desc": "Safe interruption point" },
-        { "keys": "resumptions", "desc": "Times the job resumed" }
+        {
+          "keys": "include ActiveJob::Continuable",
+          "desc": "Enable resumable steps"
+        },
+        {
+          "keys": "step :name do |step|",
+          "desc": "Ordered, resumable block"
+        },
+        {
+          "keys": "step :finalize",
+          "desc": "Method-reference step form"
+        },
+        {
+          "keys": "step.cursor",
+          "desc": "Restored progress marker"
+        },
+        {
+          "keys": "step.advance! from: value",
+          "desc": "Set non-contiguous cursor"
+        },
+        {
+          "keys": "step.set!(value)",
+          "desc": "Set cursor without succ"
+        },
+        {
+          "keys": "step.checkpoint!",
+          "desc": "Safe interruption point"
+        },
+        {
+          "keys": "resumptions",
+          "desc": "Times the job resumed"
+        }
       ],
       "note": "Code outside a step re-runs on every resume — keep it idempotent."
     },
@@ -151,12 +315,30 @@
         "limits_concurrency to: 2, key: ->(c){ c.account }, duration: 5.minutes"
       ],
       "rows": [
-        { "keys": "config/queue.yml", "desc": "Dispatchers, workers, threads" },
-        { "keys": "bin/jobs start", "desc": "Run Solid Queue supervisor" },
-        { "keys": "limits_concurrency to:, key:, duration:", "desc": "Cap simultaneous runs" },
-        { "keys": "group: \"Name\"", "desc": "Share concurrency across classes" },
-        { "keys": "config/recurring.yml", "desc": "Scheduled / cron-style jobs" },
-        { "keys": "queue_adapter = :solid_queue", "desc": "Opt in for development" }
+        {
+          "keys": "config/queue.yml",
+          "desc": "Dispatchers, workers, threads"
+        },
+        {
+          "keys": "bin/jobs start",
+          "desc": "Run Solid Queue supervisor"
+        },
+        {
+          "keys": "limits_concurrency to:, key:, duration:",
+          "desc": "Cap simultaneous runs"
+        },
+        {
+          "keys": "group: \"Name\"",
+          "desc": "Share concurrency across classes"
+        },
+        {
+          "keys": "config/recurring.yml",
+          "desc": "Scheduled / cron-style jobs"
+        },
+        {
+          "keys": "queue_adapter = :solid_queue",
+          "desc": "Opt in for development"
+        }
       ],
       "note": "DB-backed default for new apps since 8.0 — no Redis. Async is only the dev default."
     },
@@ -168,11 +350,26 @@
         "assert_enqueued_with(job: MyJob, args: [x]) { MyJob.perform_later(x) }"
       ],
       "rows": [
-        { "keys": "queue_adapter = :async | :inline | :test", "desc": "Dev/test adapters" },
-        { "keys": "self.queue_adapter = :resque", "desc": "Per-job adapter override" },
-        { "keys": "ActiveJob::Base.queue_adapter = :test", "desc": "Enable test assertions" },
-        { "keys": "assert_enqueued_with(job:, args:)", "desc": "Assert a job was enqueued" },
-        { "keys": "perform_enqueued_jobs { ... }", "desc": "Run queued jobs inline" }
+        {
+          "keys": "queue_adapter = :async | :inline | :test",
+          "desc": "Dev/test adapters"
+        },
+        {
+          "keys": "self.queue_adapter = :resque",
+          "desc": "Per-job adapter override"
+        },
+        {
+          "keys": "ActiveJob::Base.queue_adapter = :test",
+          "desc": "Enable test assertions"
+        },
+        {
+          "keys": "assert_enqueued_with(job:, args:)",
+          "desc": "Assert a job was enqueued"
+        },
+        {
+          "keys": "perform_enqueued_jobs { ... }",
+          "desc": "Run queued jobs inline"
+        }
       ],
       "note": "Built-in :sidekiq and :sucker_punch adapters removed/deprecated in 8.1 — use the gem's own adapter."
     }

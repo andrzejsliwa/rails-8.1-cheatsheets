@@ -2,18 +2,46 @@
   "title": "Rails 8.1 · Generators",
   "subtitle": "bin/rails generate — built-in generators, attributes, and customization",
   "footer": "Source: guides.rubyonrails.org/command_line.html#bin-rails-generate · Rails 8.1.3",
-  "page": { "size": "A4", "orientation": "portrait", "columns": 2 },
+  "page": {
+    "size": "A4",
+    "orientation": "portrait",
+    "columns": 1
+  },
   "palette": {
-    "generate": { "label": "generate", "color": "#0e8a8f" },
-    "attrs":    { "label": "attributes", "color": "#1f6feb" },
-    "auth":     { "label": "auth (8+)", "color": "#6d28d9" },
-    "options":  { "label": "options",  "color": "#475569" },
-    "destroy":  { "label": "destroy",  "color": "#c2255c" },
-    "custom":   { "label": "customize", "color": "#b9650b" }
+    "generate": {
+      "label": "generate",
+      "color": "#0e8a8f"
+    },
+    "attrs": {
+      "label": "attributes",
+      "color": "#1f6feb"
+    },
+    "auth": {
+      "label": "auth (8+)",
+      "color": "#6d28d9"
+    },
+    "options": {
+      "label": "options",
+      "color": "#475569"
+    },
+    "destroy": {
+      "label": "destroy",
+      "color": "#c2255c"
+    },
+    "custom": {
+      "label": "customize",
+      "color": "#b9650b"
+    }
   },
   "legend": [
-    { "cap": "cmd", "cls": "", "text": "= command you type" },
-    { "text": "NAME, field:type = fill in your value" }
+    {
+      "cap": "cmd",
+      "cls": "",
+      "text": "= command you type"
+    },
+    {
+      "text": "NAME, field:type = fill in your value"
+    }
   ],
   "sections": [
     {
@@ -25,17 +53,50 @@
         "bin/rails g migration AddPublishedToPosts published:boolean:index"
       ],
       "rows": [
-        { "keys": "bin/rails g model NAME field:type", "desc": "Model + migration + test" },
-        { "keys": "bin/rails g scaffold NAME ...", "desc": "Full CRUD: model, views, routes" },
-        { "keys": "bin/rails g controller NAME actions", "desc": "Controller + views + routes" },
-        { "keys": "bin/rails g resource NAME ...", "desc": "Model + controller + route, no views" },
-        { "keys": "bin/rails g migration NAME", "desc": "Standalone migration" },
-        { "keys": "bin/rails g mailer NAME actions", "desc": "Mailer + views + preview + test" },
-        { "keys": "bin/rails g job NAME --queue Q", "desc": "Active Job" },
-        { "keys": "bin/rails g channel NAME", "desc": "Action Cable channel + JS" },
-        { "keys": "bin/rails g scaffold_controller NAME", "desc": "Controller/views for existing model" },
-        { "keys": "bin/rails g task NS actions", "desc": "lib/tasks/*.rake" },
-        { "keys": "bin/rails g generator NAME", "desc": "Scaffold a custom generator" }
+        {
+          "keys": "bin/rails g model NAME field:type",
+          "desc": "Model + migration + test"
+        },
+        {
+          "keys": "bin/rails g scaffold NAME ...",
+          "desc": "Full CRUD: model, views, routes"
+        },
+        {
+          "keys": "bin/rails g controller NAME actions",
+          "desc": "Controller + views + routes"
+        },
+        {
+          "keys": "bin/rails g resource NAME ...",
+          "desc": "Model + controller + route, no views"
+        },
+        {
+          "keys": "bin/rails g migration NAME",
+          "desc": "Standalone migration"
+        },
+        {
+          "keys": "bin/rails g mailer NAME actions",
+          "desc": "Mailer + views + preview + test"
+        },
+        {
+          "keys": "bin/rails g job NAME --queue Q",
+          "desc": "Active Job"
+        },
+        {
+          "keys": "bin/rails g channel NAME",
+          "desc": "Action Cable channel + JS"
+        },
+        {
+          "keys": "bin/rails g scaffold_controller NAME",
+          "desc": "Controller/views for existing model"
+        },
+        {
+          "keys": "bin/rails g task NS actions",
+          "desc": "lib/tasks/*.rake"
+        },
+        {
+          "keys": "bin/rails g generator NAME",
+          "desc": "Scaffold a custom generator"
+        }
       ],
       "note": "bin/rails generate lists all generators; add --help to any for options. g is the alias. resource = routes+controller without views; scaffold includes views."
     },
@@ -47,14 +108,38 @@
         "slug:string:uniq  email:string:index"
       ],
       "rows": [
-        { "keys": "name:string / :text / :boolean", "desc": "Basic column types" },
-        { "keys": "published_at:datetime", "desc": "Date/time column" },
-        { "keys": "field:string:index", "desc": "Add an index" },
-        { "keys": "slug:string:uniq", "desc": "Unique index" },
-        { "keys": "author:references", "desc": "belongs_to + FK (author_id)" },
-        { "keys": "author:references{polymorphic}", "desc": "Polymorphic association" },
-        { "keys": "token:token", "desc": "Adds has_secure_token" },
-        { "keys": "password:digest", "desc": "Adds has_secure_password (bcrypt)" }
+        {
+          "keys": "name:string / :text / :boolean",
+          "desc": "Basic column types"
+        },
+        {
+          "keys": "published_at:datetime",
+          "desc": "Date/time column"
+        },
+        {
+          "keys": "field:string:index",
+          "desc": "Add an index"
+        },
+        {
+          "keys": "slug:string:uniq",
+          "desc": "Unique index"
+        },
+        {
+          "keys": "author:references",
+          "desc": "belongs_to + FK (author_id)"
+        },
+        {
+          "keys": "author:references{polymorphic}",
+          "desc": "Polymorphic association"
+        },
+        {
+          "keys": "token:token",
+          "desc": "Adds has_secure_token"
+        },
+        {
+          "keys": "password:digest",
+          "desc": "Adds has_secure_password (bcrypt)"
+        }
       ]
     },
     {
@@ -66,12 +151,30 @@
         "bin/rails db:migrate"
       ],
       "rows": [
-        { "keys": "app/models/user.rb", "desc": "has_secure_password, email/password" },
-        { "keys": "app/models/session.rb", "desc": "Persisted sessions" },
-        { "keys": "app/models/current.rb", "desc": "Current.user / Current.session" },
-        { "keys": "concerns/authentication.rb", "desc": "require_authentication helpers" },
-        { "keys": "sessions_controller.rb", "desc": "Login / logout" },
-        { "keys": "passwords_controller.rb", "desc": "Reset flow + mailer" }
+        {
+          "keys": "app/models/user.rb",
+          "desc": "has_secure_password, email/password"
+        },
+        {
+          "keys": "app/models/session.rb",
+          "desc": "Persisted sessions"
+        },
+        {
+          "keys": "app/models/current.rb",
+          "desc": "Current.user / Current.session"
+        },
+        {
+          "keys": "concerns/authentication.rb",
+          "desc": "require_authentication helpers"
+        },
+        {
+          "keys": "sessions_controller.rb",
+          "desc": "Login / logout"
+        },
+        {
+          "keys": "passwords_controller.rb",
+          "desc": "Reset flow + mailer"
+        }
       ],
       "note": "Session-based auth scaffold (adds bcrypt). Recommended starting point over Devise for simple apps."
     },
@@ -79,13 +182,34 @@
       "tool": "options",
       "title": "Shared options",
       "rows": [
-        { "keys": "--pretend / -p", "desc": "Dry run, write nothing" },
-        { "keys": "--force / -f", "desc": "Overwrite without prompting" },
-        { "keys": "--skip / -s", "desc": "Skip files that exist" },
-        { "keys": "--quiet / -q", "desc": "Suppress output" },
-        { "keys": "--no-<component>", "desc": "e.g. --no-helper, --no-timestamps" },
-        { "keys": "--skip-routes", "desc": "Don't touch config/routes.rb" },
-        { "keys": "--database=NAME", "desc": "Target a DB (multi-DB migration)" }
+        {
+          "keys": "--pretend / -p",
+          "desc": "Dry run, write nothing"
+        },
+        {
+          "keys": "--force / -f",
+          "desc": "Overwrite without prompting"
+        },
+        {
+          "keys": "--skip / -s",
+          "desc": "Skip files that exist"
+        },
+        {
+          "keys": "--quiet / -q",
+          "desc": "Suppress output"
+        },
+        {
+          "keys": "--no-<component>",
+          "desc": "e.g. --no-helper, --no-timestamps"
+        },
+        {
+          "keys": "--skip-routes",
+          "desc": "Don't touch config/routes.rb"
+        },
+        {
+          "keys": "--database=NAME",
+          "desc": "Target a DB (multi-DB migration)"
+        }
       ],
       "note": "Use --pretend before --force on an existing app to preview clobbering."
     },
@@ -93,9 +217,18 @@
       "tool": "destroy",
       "title": "Destroy — reverse a generator",
       "rows": [
-        { "keys": "bin/rails destroy model Post", "desc": "Remove what generate made (d)" },
-        { "keys": "bin/rails destroy scaffold Post", "desc": "Reverse a scaffold" },
-        { "keys": "bin/rails d controller Articles", "desc": "Alias form" }
+        {
+          "keys": "bin/rails destroy model Post",
+          "desc": "Remove what generate made (d)"
+        },
+        {
+          "keys": "bin/rails destroy scaffold Post",
+          "desc": "Reverse a scaffold"
+        },
+        {
+          "keys": "bin/rails d controller Articles",
+          "desc": "Alias form"
+        }
       ],
       "note": "destroy mirrors the exact args you passed to generate."
     },
@@ -111,9 +244,18 @@
         "end"
       ],
       "rows": [
-        { "keys": "config.generators do |g|", "desc": "App-wide generator defaults" },
-        { "keys": "primary_key_type: :uuid", "desc": "Set once, not per-migration" },
-        { "keys": "lib/templates/<gen>/...", "desc": "Override generated templates" }
+        {
+          "keys": "config.generators do |g|",
+          "desc": "App-wide generator defaults"
+        },
+        {
+          "keys": "primary_key_type: :uuid",
+          "desc": "Set once, not per-migration"
+        },
+        {
+          "keys": "lib/templates/<gen>/...",
+          "desc": "Override generated templates"
+        }
       ],
       "note": "8.1: generated schema dumps sort columns alphabetically — expect diffs on first db:schema:dump."
     }

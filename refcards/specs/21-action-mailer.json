@@ -2,18 +2,47 @@
   "title": "Rails 8.1 · Action Mailer",
   "subtitle": "Mailers, views, attachments, delivery, callbacks, i18n",
   "footer": "Source: guides.rubyonrails.org (Action Mailer Basics) · Rails 8.1.3",
-  "page": { "size": "A4", "orientation": "landscape", "columns": 3 },
+  "page": {
+    "size": "A4",
+    "orientation": "portrait",
+    "columns": 1
+  },
   "palette": {
-    "define":   { "label": "define",   "color": "#1f6feb" },
-    "views":    { "label": "views",    "color": "#0e8a8f" },
-    "attach":   { "label": "attach",   "color": "#b9650b" },
-    "headers":  { "label": "headers",  "color": "#6d28d9" },
-    "delivery": { "label": "delivery", "color": "#c2255c" },
-    "send":     { "label": "send",     "color": "#0a7d63" },
-    "i18n":     { "label": "i18n",     "color": "#475569" }
+    "define": {
+      "label": "define",
+      "color": "#1f6feb"
+    },
+    "views": {
+      "label": "views",
+      "color": "#0e8a8f"
+    },
+    "attach": {
+      "label": "attach",
+      "color": "#b9650b"
+    },
+    "headers": {
+      "label": "headers",
+      "color": "#6d28d9"
+    },
+    "delivery": {
+      "label": "delivery",
+      "color": "#c2255c"
+    },
+    "send": {
+      "label": "send",
+      "color": "#0a7d63"
+    },
+    "i18n": {
+      "label": "i18n",
+      "color": "#475569"
+    }
   },
   "legend": [
-    { "cap": "cmd", "cls": "", "text": "= method / macro" }
+    {
+      "cap": "cmd",
+      "cls": "",
+      "text": "= method / macro"
+    }
   ],
   "sections": [
     {
@@ -29,11 +58,26 @@
         "end"
       ],
       "rows": [
-        { "keys": "bin/rails generate mailer NAME action", "desc": "Mailer + views + preview" },
-        { "keys": "default from: \"x@example.com\"", "desc": "Class-level default headers" },
-        { "keys": "layout \"mailer\"", "desc": "Set the mailer layout" },
-        { "keys": "mail(to:, subject:)", "desc": "Render & build the message" },
-        { "keys": "UserMailer.with(user: u).welcome_email", "desc": "Pass params to the action" }
+        {
+          "keys": "bin/rails generate mailer NAME action",
+          "desc": "Mailer + views + preview"
+        },
+        {
+          "keys": "default from: \"x@example.com\"",
+          "desc": "Class-level default headers"
+        },
+        {
+          "keys": "layout \"mailer\"",
+          "desc": "Set the mailer layout"
+        },
+        {
+          "keys": "mail(to:, subject:)",
+          "desc": "Render & build the message"
+        },
+        {
+          "keys": "UserMailer.with(user: u).welcome_email",
+          "desc": "Pass params to the action"
+        }
       ],
       "note": "mail() must be called or nothing is sent — no email and no error."
     },
@@ -46,11 +90,26 @@
         "config.action_mailer.default_url_options = { host: \"example.com\" }"
       ],
       "rows": [
-        { "keys": "welcome_email.html.erb / .text.erb", "desc": "One template per format" },
-        { "keys": "welcome_url", "desc": "Use _url, never _path" },
-        { "keys": "template_path: / template_name:", "desc": "Custom path/name per call" },
-        { "keys": "mail(body:, content_type:)", "desc": "Skip template rendering" },
-        { "keys": "default_url_options = { host: }", "desc": "Required for URL helpers" }
+        {
+          "keys": "welcome_email.html.erb / .text.erb",
+          "desc": "One template per format"
+        },
+        {
+          "keys": "welcome_url",
+          "desc": "Use _url, never _path"
+        },
+        {
+          "keys": "template_path: / template_name:",
+          "desc": "Custom path/name per call"
+        },
+        {
+          "keys": "mail(body:, content_type:)",
+          "desc": "Skip template rendering"
+        },
+        {
+          "keys": "default_url_options = { host: }",
+          "desc": "Required for URL helpers"
+        }
       ],
       "note": "Both html + text templates auto-build a multipart/alternative message."
     },
@@ -62,10 +121,22 @@
         "attachments.inline[\"image.jpg\"] = File.read(path)"
       ],
       "rows": [
-        { "keys": "attachments[\"file.pdf\"] = data", "desc": "Regular file attachment" },
-        { "keys": "attachments[\"f\"] = { mime_type:, content: }", "desc": "Explicit MIME / encoding" },
-        { "keys": "attachments.inline[\"img.jpg\"] = data", "desc": "Inline embedded attachment" },
-        { "keys": "image_tag attachments[\"img.jpg\"].url", "desc": "Reference inline in body" }
+        {
+          "keys": "attachments[\"file.pdf\"] = data",
+          "desc": "Regular file attachment"
+        },
+        {
+          "keys": "attachments[\"f\"] = { mime_type:, content: }",
+          "desc": "Explicit MIME / encoding"
+        },
+        {
+          "keys": "attachments.inline[\"img.jpg\"] = data",
+          "desc": "Inline embedded attachment"
+        },
+        {
+          "keys": "image_tag attachments[\"img.jpg\"].url",
+          "desc": "Reference inline in body"
+        }
       ],
       "note": "Set attachments before calling mail() — after has no effect."
     },
@@ -77,10 +148,22 @@
         "mail(to: email_address_with_name(user.email, user.name))"
       ],
       "rows": [
-        { "keys": "to: cc: bcc:", "desc": "Multiple recipients" },
-        { "keys": "email_address_with_name(email, name)", "desc": "Formatted display name" },
-        { "keys": "default to: -> { ... }", "desc": "Proc default, per-mail" },
-        { "keys": "headers[\"X-Custom\"] = value", "desc": "Set arbitrary header" }
+        {
+          "keys": "to: cc: bcc:",
+          "desc": "Multiple recipients"
+        },
+        {
+          "keys": "email_address_with_name(email, name)",
+          "desc": "Formatted display name"
+        },
+        {
+          "keys": "default to: -> { ... }",
+          "desc": "Proc default, per-mail"
+        },
+        {
+          "keys": "headers[\"X-Custom\"] = value",
+          "desc": "Set arbitrary header"
+        }
       ]
     },
     {
@@ -91,11 +174,26 @@
         "config.action_mailer.smtp_settings = { address:, port: 587, ... }"
       ],
       "rows": [
-        { "keys": "delivery_method = :smtp", "desc": ":smtp :sendmail :file :test" },
-        { "keys": "smtp_settings = { ... }", "desc": "Host, port, auth, TLS" },
-        { "keys": "sendmail_settings = { ... }", "desc": "Location + arguments" },
-        { "keys": "perform_deliveries / raise_delivery_errors", "desc": "Toggle send + error raising" },
-        { "keys": "mail(delivery_method_options: {})", "desc": "Per-mail SMTP creds" }
+        {
+          "keys": "delivery_method = :smtp",
+          "desc": ":smtp :sendmail :file :test"
+        },
+        {
+          "keys": "smtp_settings = { ... }",
+          "desc": "Host, port, auth, TLS"
+        },
+        {
+          "keys": "sendmail_settings = { ... }",
+          "desc": "Location + arguments"
+        },
+        {
+          "keys": "perform_deliveries / raise_delivery_errors",
+          "desc": "Toggle send + error raising"
+        },
+        {
+          "keys": "mail(delivery_method_options: {})",
+          "desc": "Per-mail SMTP creds"
+        }
       ],
       "note": ":test collects into ActionMailer::Base.deliveries."
     },
@@ -108,12 +206,30 @@
         "ActionMailer::MessageDelivery.deliver_all_later(messages, queue: :mailers)"
       ],
       "rows": [
-        { "keys": "deliver_now", "desc": "Synchronous, in-process" },
-        { "keys": "deliver_now!", "desc": "Skip perform/raise checks" },
-        { "keys": "deliver_later", "desc": "Enqueue via Active Job" },
-        { "keys": "deliver_later!", "desc": "Job calls deliver_now!" },
-        { "keys": "deliver_later(wait:, queue:, priority:)", "desc": "Active Job scheduling opts" },
-        { "keys": "deliver_all_later(messages)", "desc": "Bulk enqueue (new in 8.1)" }
+        {
+          "keys": "deliver_now",
+          "desc": "Synchronous, in-process"
+        },
+        {
+          "keys": "deliver_now!",
+          "desc": "Skip perform/raise checks"
+        },
+        {
+          "keys": "deliver_later",
+          "desc": "Enqueue via Active Job"
+        },
+        {
+          "keys": "deliver_later!",
+          "desc": "Job calls deliver_now!"
+        },
+        {
+          "keys": "deliver_later(wait:, queue:, priority:)",
+          "desc": "Active Job scheduling opts"
+        },
+        {
+          "keys": "deliver_all_later(messages)",
+          "desc": "Bulk enqueue (new in 8.1)"
+        }
       ],
       "note": "deliver_later uses MailDeliveryJob; needs a durable queue adapter in production."
     },
@@ -126,11 +242,26 @@
         "class UserMailerPreview < ActionMailer::Preview; end"
       ],
       "rows": [
-        { "keys": "before_action / around_action / after_action", "desc": "Around building the message" },
-        { "keys": "before_deliver / around_deliver / after_deliver", "desc": "Around the delivery step" },
-        { "keys": "rescue_from Error", "desc": "Handle mailer-level errors" },
-        { "keys": "/rails/mailers", "desc": "Browse preview index" },
-        { "keys": "config.action_mailer.preview_paths <<", "desc": "Add a preview directory" }
+        {
+          "keys": "before_action / around_action / after_action",
+          "desc": "Around building the message"
+        },
+        {
+          "keys": "before_deliver / around_deliver / after_deliver",
+          "desc": "Around the delivery step"
+        },
+        {
+          "keys": "rescue_from Error",
+          "desc": "Handle mailer-level errors"
+        },
+        {
+          "keys": "/rails/mailers",
+          "desc": "Browse preview index"
+        },
+        {
+          "keys": "config.action_mailer.preview_paths <<",
+          "desc": "Add a preview directory"
+        }
       ]
     },
     {
@@ -141,11 +272,26 @@
         "config.action_mailer.interceptors = %w[SandboxEmailInterceptor]"
       ],
       "rows": [
-        { "keys": "mail(to: @user.email)", "desc": "Subject via i18n when omitted" },
-        { "keys": "default_i18n_subject(name:)", "desc": "Interpolated subject lookup" },
-        { "keys": "t(\".greeting\", name:)", "desc": "Translate body in template" },
-        { "keys": "register_interceptor(obj)", "desc": "delivering_email(message) hook" },
-        { "keys": "register_observer(obj)", "desc": "delivered_email(message) hook" }
+        {
+          "keys": "mail(to: @user.email)",
+          "desc": "Subject via i18n when omitted"
+        },
+        {
+          "keys": "default_i18n_subject(name:)",
+          "desc": "Interpolated subject lookup"
+        },
+        {
+          "keys": "t(\".greeting\", name:)",
+          "desc": "Translate body in template"
+        },
+        {
+          "keys": "register_interceptor(obj)",
+          "desc": "delivering_email(message) hook"
+        },
+        {
+          "keys": "register_observer(obj)",
+          "desc": "delivered_email(message) hook"
+        }
       ],
       "note": "8.1 emits action_mailer.processed / .delivered structured events."
     },
@@ -157,11 +303,26 @@
         "assert_enqueued_email_with UserMailer, :welcome_email, params: { user: u }"
       ],
       "rows": [
-        { "keys": "config.action_mailer.delivery_method = :test", "desc": "Collect deliveries" },
-        { "keys": "assert_emails N { ... }", "desc": "Assert delivered count" },
-        { "keys": "assert_no_emails { ... }", "desc": "Assert nothing sent" },
-        { "keys": "assert_enqueued_email_with", "desc": "Assert a mailer was enqueued" },
-        { "keys": "ActionMailer::Base.deliveries", "desc": "Array of sent messages" }
+        {
+          "keys": "config.action_mailer.delivery_method = :test",
+          "desc": "Collect deliveries"
+        },
+        {
+          "keys": "assert_emails N { ... }",
+          "desc": "Assert delivered count"
+        },
+        {
+          "keys": "assert_no_emails { ... }",
+          "desc": "Assert nothing sent"
+        },
+        {
+          "keys": "assert_enqueued_email_with",
+          "desc": "Assert a mailer was enqueued"
+        },
+        {
+          "keys": "ActionMailer::Base.deliveries",
+          "desc": "Array of sent messages"
+        }
       ]
     }
   ]

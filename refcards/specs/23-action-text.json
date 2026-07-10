@@ -2,18 +2,47 @@
   "title": "Rails 8.1 · Action Text",
   "subtitle": "Rich text, Trix editor, has_rich_text, embedded attachments",
   "footer": "Source: guides.rubyonrails.org (Action Text Overview) · Rails 8.1.3",
-  "page": { "size": "A4", "orientation": "portrait", "columns": 2 },
+  "page": {
+    "size": "A4",
+    "orientation": "portrait",
+    "columns": 1
+  },
   "palette": {
-    "install":  { "label": "install",     "color": "#1f6feb" },
-    "model":    { "label": "has_rich_text", "color": "#0e8a8f" },
-    "render":   { "label": "render",      "color": "#b9650b" },
-    "form":     { "label": "form",        "color": "#6d28d9" },
-    "content":  { "label": "Content API", "color": "#c2255c" },
-    "attach":   { "label": "Attachable",  "color": "#0a7d63" },
-    "storage":  { "label": "storage",     "color": "#475569" }
+    "install": {
+      "label": "install",
+      "color": "#1f6feb"
+    },
+    "model": {
+      "label": "has_rich_text",
+      "color": "#0e8a8f"
+    },
+    "render": {
+      "label": "render",
+      "color": "#b9650b"
+    },
+    "form": {
+      "label": "form",
+      "color": "#6d28d9"
+    },
+    "content": {
+      "label": "Content API",
+      "color": "#c2255c"
+    },
+    "attach": {
+      "label": "Attachable",
+      "color": "#0a7d63"
+    },
+    "storage": {
+      "label": "storage",
+      "color": "#475569"
+    }
   },
   "legend": [
-    { "cap": "cmd", "cls": "", "text": "= method / macro" }
+    {
+      "cap": "cmd",
+      "cls": "",
+      "text": "= method / macro"
+    }
   ],
   "sections": [
     {
@@ -24,8 +53,14 @@
         "bin/rails db:migrate"
       ],
       "rows": [
-        { "keys": "action_text:install", "desc": "Trix, JS, migrations, partials" },
-        { "keys": "action_text_rich_texts", "desc": "Polymorphic, scoped by name" }
+        {
+          "keys": "action_text:install",
+          "desc": "Trix, JS, migrations, partials"
+        },
+        {
+          "keys": "action_text_rich_texts",
+          "desc": "Polymorphic, scoped by name"
+        }
       ],
       "note": "Adds Active Storage if missing; uncomment image_processing for image variants. UUID apps: add type: :uuid to the migration."
     },
@@ -39,11 +74,26 @@
         "has_rich_text :content, encrypted: true, store_if_blank: true"
       ],
       "rows": [
-        { "keys": "has_rich_text :content", "desc": "Add a rich-text attribute" },
-        { "keys": "encrypted: true", "desc": "AR-encrypt the body" },
-        { "keys": "strict_loading: true", "desc": "Forbid lazy loading" },
-        { "keys": "store_if_blank: true", "desc": "Persist even when blank (default)" },
-        { "keys": "message.content?", "desc": "Presence check" }
+        {
+          "keys": "has_rich_text :content",
+          "desc": "Add a rich-text attribute"
+        },
+        {
+          "keys": "encrypted: true",
+          "desc": "AR-encrypt the body"
+        },
+        {
+          "keys": "strict_loading: true",
+          "desc": "Forbid lazy loading"
+        },
+        {
+          "keys": "store_if_blank: true",
+          "desc": "Persist even when blank (default)"
+        },
+        {
+          "keys": "message.content?",
+          "desc": "Presence check"
+        }
       ],
       "note": "Multiple rich-text attributes per model are fine; each is a separate row."
     },
@@ -55,13 +105,34 @@
         "Message.all.with_rich_text_content_and_embeds"
       ],
       "rows": [
-        { "keys": "content.to_s", "desc": "Sanitized html_safe HTML" },
-        { "keys": "content.to_plain_text", "desc": "Tags stripped, NOT html_safe" },
-        { "keys": "content.to_trix_html", "desc": "HTML re-rendered for Trix" },
-        { "keys": "content.body", "desc": "Underlying ActionText::Content" },
-        { "keys": "content.embeds", "desc": "Embedded Active Storage records" },
-        { "keys": "with_rich_text_content", "desc": "Preload body (avoid N+1)" },
-        { "keys": "with_rich_text_content_and_embeds", "desc": "Preload body + embeds" }
+        {
+          "keys": "content.to_s",
+          "desc": "Sanitized html_safe HTML"
+        },
+        {
+          "keys": "content.to_plain_text",
+          "desc": "Tags stripped, NOT html_safe"
+        },
+        {
+          "keys": "content.to_trix_html",
+          "desc": "HTML re-rendered for Trix"
+        },
+        {
+          "keys": "content.body",
+          "desc": "Underlying ActionText::Content"
+        },
+        {
+          "keys": "content.embeds",
+          "desc": "Embedded Active Storage records"
+        },
+        {
+          "keys": "with_rich_text_content",
+          "desc": "Preload body (avoid N+1)"
+        },
+        {
+          "keys": "with_rich_text_content_and_embeds",
+          "desc": "Preload body + embeds"
+        }
       ]
     },
     {
@@ -72,11 +143,26 @@
         "<%= form.rich_textarea :content, value: \"<h1>Hi</h1>\" %>"
       ],
       "rows": [
-        { "keys": "form.rich_textarea :content", "desc": "Renders a <trix-editor>" },
-        { "keys": "form.rich_text_area", "desc": "Alias of rich_textarea" },
-        { "keys": "rich_textarea_tag(name, value)", "desc": "Tag-level equivalent" },
-        { "keys": "class: \"trix-content\"", "desc": "Override default styling" },
-        { "keys": "params.expect(message: [:content])", "desc": "Permit like any attribute" }
+        {
+          "keys": "form.rich_textarea :content",
+          "desc": "Renders a <trix-editor>"
+        },
+        {
+          "keys": "form.rich_text_area",
+          "desc": "Alias of rich_textarea"
+        },
+        {
+          "keys": "rich_textarea_tag(name, value)",
+          "desc": "Tag-level equivalent"
+        },
+        {
+          "keys": "class: \"trix-content\"",
+          "desc": "Override default styling"
+        },
+        {
+          "keys": "params.expect(message: [:content])",
+          "desc": "Permit like any attribute"
+        }
       ]
     },
     {
@@ -87,13 +173,34 @@
         "content.render_attachments { |a| ... }"
       ],
       "rows": [
-        { "keys": "content.links", "desc": "Array of href values" },
-        { "keys": "content.attachments", "desc": "ActionText::Attachment list" },
-        { "keys": "content.attachables", "desc": "Underlying records/blobs" },
-        { "keys": "content.attachment_galleries", "desc": "Gallery-wrapped groups" },
-        { "keys": "content.append_attachables(record)", "desc": "Add an attachable" },
-        { "keys": "content.render_attachments { }", "desc": "Custom per-attachment render" },
-        { "keys": "Content.new(html, canonicalize: true)", "desc": "Normalize attachment markup" }
+        {
+          "keys": "content.links",
+          "desc": "Array of href values"
+        },
+        {
+          "keys": "content.attachments",
+          "desc": "ActionText::Attachment list"
+        },
+        {
+          "keys": "content.attachables",
+          "desc": "Underlying records/blobs"
+        },
+        {
+          "keys": "content.attachment_galleries",
+          "desc": "Gallery-wrapped groups"
+        },
+        {
+          "keys": "content.append_attachables(record)",
+          "desc": "Add an attachable"
+        },
+        {
+          "keys": "content.render_attachments { }",
+          "desc": "Custom per-attachment render"
+        },
+        {
+          "keys": "Content.new(html, canonicalize: true)",
+          "desc": "Normalize attachment markup"
+        }
       ]
     },
     {
@@ -106,12 +213,30 @@
         "%(<action-text-attachment sgid=\"#{person.attachable_sgid}\">)"
       ],
       "rows": [
-        { "keys": "include ActionText::Attachable", "desc": "Make a model embeddable" },
-        { "keys": "attachable_sgid", "desc": "Signed GlobalID, non-expiring" },
-        { "keys": "attachable_content_type", "desc": "MIME type for attachment" },
-        { "keys": "to_attachable_partial_path", "desc": "Partial when displayed" },
-        { "keys": "to_trix_content_attachment_partial_path", "desc": "Preview inside Trix" },
-        { "keys": "from_attachable_sgid(sgid)", "desc": "Reconstruct via GlobalID" }
+        {
+          "keys": "include ActionText::Attachable",
+          "desc": "Make a model embeddable"
+        },
+        {
+          "keys": "attachable_sgid",
+          "desc": "Signed GlobalID, non-expiring"
+        },
+        {
+          "keys": "attachable_content_type",
+          "desc": "MIME type for attachment"
+        },
+        {
+          "keys": "to_attachable_partial_path",
+          "desc": "Partial when displayed"
+        },
+        {
+          "keys": "to_trix_content_attachment_partial_path",
+          "desc": "Preview inside Trix"
+        },
+        {
+          "keys": "from_attachable_sgid(sgid)",
+          "desc": "Reconstruct via GlobalID"
+        }
       ],
       "note": "Deleted attachable falls back to a missing-attachment partial."
     },
@@ -119,11 +244,26 @@
       "tool": "storage",
       "title": "Storage & customizing",
       "rows": [
-        { "keys": "app/assets/stylesheets/actiontext.css", "desc": "Trix / attachment CSS" },
-        { "keys": "layouts/action_text/contents/_content", "desc": "Render wrapper partial" },
-        { "keys": "active_storage/blobs/_blob", "desc": "File / image rendering" },
-        { "keys": "has_many_attached :embeds", "desc": "Active Storage backing embeds" },
-        { "keys": "trix-initialize / trix-attachment-add", "desc": "Extend Trix via JS events" }
+        {
+          "keys": "app/assets/stylesheets/actiontext.css",
+          "desc": "Trix / attachment CSS"
+        },
+        {
+          "keys": "layouts/action_text/contents/_content",
+          "desc": "Render wrapper partial"
+        },
+        {
+          "keys": "active_storage/blobs/_blob",
+          "desc": "File / image rendering"
+        },
+        {
+          "keys": "has_many_attached :embeds",
+          "desc": "Active Storage backing embeds"
+        },
+        {
+          "keys": "trix-initialize / trix-attachment-add",
+          "desc": "Extend Trix via JS events"
+        }
       ],
       "note": ":azure was removed as a built-in Active Storage service in 8.1 — switch embeds off it."
     }

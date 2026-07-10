@@ -2,18 +2,47 @@
   "title": "Rails 8.1 · Security",
   "subtitle": "CSRF, strong params, injection, CSP, rate limiting & credentials",
   "footer": "Source: guides.rubyonrails.org/security.html · Rails 8.1.3",
-  "page": { "size": "A4", "orientation": "portrait", "columns": 2 },
+  "page": {
+    "size": "A4",
+    "orientation": "portrait",
+    "columns": 1
+  },
   "palette": {
-    "csrf":    { "label": "CSRF",        "color": "#1f6feb" },
-    "params":  { "label": "params",      "color": "#0e8a8f" },
-    "inject":  { "label": "injection",   "color": "#b9650b" },
-    "csp":     { "label": "CSP",         "color": "#6d28d9" },
-    "rate":    { "label": "rate limit",  "color": "#c2255c" },
-    "headers": { "label": "headers/session", "color": "#475569" },
-    "creds":   { "label": "credentials/auth", "color": "#0a7d63" }
+    "csrf": {
+      "label": "CSRF",
+      "color": "#1f6feb"
+    },
+    "params": {
+      "label": "params",
+      "color": "#0e8a8f"
+    },
+    "inject": {
+      "label": "injection",
+      "color": "#b9650b"
+    },
+    "csp": {
+      "label": "CSP",
+      "color": "#6d28d9"
+    },
+    "rate": {
+      "label": "rate limit",
+      "color": "#c2255c"
+    },
+    "headers": {
+      "label": "headers/session",
+      "color": "#475569"
+    },
+    "creds": {
+      "label": "credentials/auth",
+      "color": "#0a7d63"
+    }
   },
   "legend": [
-    { "cap": "cmd", "cls": "", "text": "= method / config key" }
+    {
+      "cap": "cmd",
+      "cls": "",
+      "text": "= method / config key"
+    }
   ],
   "sections": [
     {
@@ -24,12 +53,30 @@
         "<%= csrf_meta_tags %>   # layout <head>, for Turbo/fetch"
       ],
       "rows": [
-        { "keys": "with: :exception", "desc": "Raise InvalidAuthenticityToken (default)" },
-        { "keys": "with: :reset_session", "desc": "Reset session, continue" },
-        { "keys": "with: :null_session", "desc": "Empty session — for APIs" },
-        { "keys": "prepend: true", "desc": "Run before other before_actions" },
-        { "keys": "skip_forgery_protection only: :hook", "desc": "Exempt token-authed endpoints" },
-        { "keys": "form_authenticity_token", "desc": "Manual token" }
+        {
+          "keys": "with: :exception",
+          "desc": "Raise InvalidAuthenticityToken (default)"
+        },
+        {
+          "keys": "with: :reset_session",
+          "desc": "Reset session, continue"
+        },
+        {
+          "keys": "with: :null_session",
+          "desc": "Empty session — for APIs"
+        },
+        {
+          "keys": "prepend: true",
+          "desc": "Run before other before_actions"
+        },
+        {
+          "keys": "skip_forgery_protection only: :hook",
+          "desc": "Exempt token-authed endpoints"
+        },
+        {
+          "keys": "form_authenticity_token",
+          "desc": "Manual token"
+        }
       ],
       "note": "On by default (HTML/JS non-GET). GET is never checked — never mutate on GET."
     },
@@ -42,13 +89,34 @@
         "end"
       ],
       "rows": [
-        { "keys": "params.expect(user: [...])", "desc": "Require + permit; 400 if malformed" },
-        { "keys": "params.expect(:id)", "desc": "Scalar; 400 if missing" },
-        { "keys": "params.expect(log_entry: {})", "desc": "Arbitrary hash of scalars" },
-        { "keys": "params.expect(tags: [])", "desc": "Array of scalars" },
-        { "keys": "friends: [[ :name, hobbies: [] ]]", "desc": "[[...]] = array of hashes" },
-        { "keys": "params.expect!(*filters)", "desc": "Raises ExpectedParameterMissing" },
-        { "keys": "params.require(:user).permit(...)", "desc": "Legacy two-step (supported)" }
+        {
+          "keys": "params.expect(user: [...])",
+          "desc": "Require + permit; 400 if malformed"
+        },
+        {
+          "keys": "params.expect(:id)",
+          "desc": "Scalar; 400 if missing"
+        },
+        {
+          "keys": "params.expect(log_entry: {})",
+          "desc": "Arbitrary hash of scalars"
+        },
+        {
+          "keys": "params.expect(tags: [])",
+          "desc": "Array of scalars"
+        },
+        {
+          "keys": "friends: [[ :name, hobbies: [] ]]",
+          "desc": "[[...]] = array of hashes"
+        },
+        {
+          "keys": "params.expect!(*filters)",
+          "desc": "Raises ExpectedParameterMissing"
+        },
+        {
+          "keys": "params.require(:user).permit(...)",
+          "desc": "Legacy two-step (supported)"
+        }
       ],
       "note": "8.x: prefer expect (returns 400) over require+permit (could 500). Never params.permit! — mass-assignment hole."
     },
@@ -60,12 +128,30 @@
         "User.where(\"zip = ? AND qty >= ?\", zip, qty) # SAFE placeholders"
       ],
       "rows": [
-        { "keys": "where(\"name = '#{x}'\")", "desc": "VULNERABLE — never interpolate" },
-        { "keys": "where(name: x)", "desc": "Hash conditions auto-quoted" },
-        { "keys": "where(\"a = :a\", a: a)", "desc": "Named placeholders" },
-        { "keys": "sanitize_sql([\"name = ?\", n])", "desc": "Escape a fragment" },
-        { "keys": "sanitize_sql_like(str)", "desc": "Escape %/_ for LIKE" },
-        { "keys": "allow-list order/column", "desc": "Never interpolate raw" }
+        {
+          "keys": "where(\"name = '#{x}'\")",
+          "desc": "VULNERABLE — never interpolate"
+        },
+        {
+          "keys": "where(name: x)",
+          "desc": "Hash conditions auto-quoted"
+        },
+        {
+          "keys": "where(\"a = :a\", a: a)",
+          "desc": "Named placeholders"
+        },
+        {
+          "keys": "sanitize_sql([\"name = ?\", n])",
+          "desc": "Escape a fragment"
+        },
+        {
+          "keys": "sanitize_sql_like(str)",
+          "desc": "Escape %/_ for LIKE"
+        },
+        {
+          "keys": "allow-list order/column",
+          "desc": "Never interpolate raw"
+        }
       ],
       "note": "Regex validators: use \\A…\\z (string anchors), NOT ^…$ (bypassable via newlines)."
     },
@@ -77,11 +163,26 @@
         "<%= sanitize(user_html) %> <%# allow-list scrub %>"
       ],
       "rows": [
-        { "keys": "<%= %>", "desc": "Auto-escapes (HTML-safe default)" },
-        { "keys": "raw(html) / html_safe", "desc": "NO escaping — never on user data" },
-        { "keys": "sanitize(html, tags:, attributes:)", "desc": "Allow-list scrub (Nokogiri)" },
-        { "keys": "strip_tags(html)", "desc": "Remove all tags" },
-        { "keys": "strip_links(html)", "desc": "Remove links" }
+        {
+          "keys": "<%= %>",
+          "desc": "Auto-escapes (HTML-safe default)"
+        },
+        {
+          "keys": "raw(html) / html_safe",
+          "desc": "NO escaping — never on user data"
+        },
+        {
+          "keys": "sanitize(html, tags:, attributes:)",
+          "desc": "Allow-list scrub (Nokogiri)"
+        },
+        {
+          "keys": "strip_tags(html)",
+          "desc": "Remove all tags"
+        },
+        {
+          "keys": "strip_links(html)",
+          "desc": "Remove links"
+        }
       ],
       "note": "Prefer allow-lists. Config: sanitized_allowed_tags / sanitized_allowed_attributes."
     },
@@ -96,13 +197,34 @@
         "end"
       ],
       "rows": [
-        { "keys": "policy.default_src :self, :https", "desc": "Base source directive" },
-        { "keys": "policy.script_src / style_src", "desc": "Per-directive sources" },
-        { "keys": "content_security_policy_nonce_generator", "desc": "Nonce for inline script/style" },
-        { "keys": "content_security_policy_report_only = true", "desc": "Report-only rollout" },
-        { "keys": "content_security_policy { |p| }", "desc": "Per-controller override" },
-        { "keys": "content_security_policy false", "desc": "Disable for an action" },
-        { "keys": "nonce: true / nonce: ...nonce", "desc": "Tag helper nonce" }
+        {
+          "keys": "policy.default_src :self, :https",
+          "desc": "Base source directive"
+        },
+        {
+          "keys": "policy.script_src / style_src",
+          "desc": "Per-directive sources"
+        },
+        {
+          "keys": "content_security_policy_nonce_generator",
+          "desc": "Nonce for inline script/style"
+        },
+        {
+          "keys": "content_security_policy_report_only = true",
+          "desc": "Report-only rollout"
+        },
+        {
+          "keys": "content_security_policy { |p| }",
+          "desc": "Per-controller override"
+        },
+        {
+          "keys": "content_security_policy false",
+          "desc": "Disable for an action"
+        },
+        {
+          "keys": "nonce: true / nonce: ...nonce",
+          "desc": "Tag helper nonce"
+        }
       ]
     },
     {
@@ -113,12 +235,30 @@
         "rate_limit to: 3, within: 2.seconds, name: \"short-term\""
       ],
       "rows": [
-        { "keys": "to: / within:", "desc": "Max requests per window (both required)" },
-        { "keys": "by: -> { request.remote_ip }", "desc": "Discriminator key (default IP)" },
-        { "keys": "with: -> { }", "desc": "Handler when exceeded" },
-        { "keys": "store:", "desc": "Cache store (share in prod)" },
-        { "keys": "name:", "desc": "Multiple limits on one controller" },
-        { "keys": "scope:", "desc": "Share limit across controllers" }
+        {
+          "keys": "to: / within:",
+          "desc": "Max requests per window (both required)"
+        },
+        {
+          "keys": "by: -> { request.remote_ip }",
+          "desc": "Discriminator key (default IP)"
+        },
+        {
+          "keys": "with: -> { }",
+          "desc": "Handler when exceeded"
+        },
+        {
+          "keys": "store:",
+          "desc": "Cache store (share in prod)"
+        },
+        {
+          "keys": "name:",
+          "desc": "Multiple limits on one controller"
+        },
+        {
+          "keys": "scope:",
+          "desc": "Share limit across controllers"
+        }
       ],
       "note": "Cache-store-backed; exceeding raises TooManyRequests → 429. Only global if store is shared (Redis/SolidCache) — default memory store is per-process."
     },
@@ -130,12 +270,30 @@
         "config.ssl_options = { hsts: { subdomains: true, preload: true } }"
       ],
       "rows": [
-        { "keys": "X-Frame-Options", "desc": "SAMEORIGIN (default)" },
-        { "keys": "X-Content-Type-Options", "desc": "nosniff" },
-        { "keys": "X-XSS-Protection", "desc": "\"0\" — disabled; rely on CSP" },
-        { "keys": "Referrer-Policy", "desc": "strict-origin-when-cross-origin" },
-        { "keys": "config.force_ssl = true", "desc": "TLS + HSTS, secure cookies" },
-        { "keys": "config.filter_parameters << :x", "desc": "Redact from logs" }
+        {
+          "keys": "X-Frame-Options",
+          "desc": "SAMEORIGIN (default)"
+        },
+        {
+          "keys": "X-Content-Type-Options",
+          "desc": "nosniff"
+        },
+        {
+          "keys": "X-XSS-Protection",
+          "desc": "\"0\" — disabled; rely on CSP"
+        },
+        {
+          "keys": "Referrer-Policy",
+          "desc": "strict-origin-when-cross-origin"
+        },
+        {
+          "keys": "config.force_ssl = true",
+          "desc": "TLS + HSTS, secure cookies"
+        },
+        {
+          "keys": "config.filter_parameters << :x",
+          "desc": "Redact from logs"
+        }
       ],
       "note": "Log filter defaults: :passw :secret :token :_key :crypt :salt :certificate :otp :ssn."
     },
@@ -147,12 +305,30 @@
         "  key: \"_app_session\", secure: true, httponly: true, same_site: :lax"
       ],
       "rows": [
-        { "keys": "cookies.signed[:k]", "desc": "Tamper-evident, client-readable" },
-        { "keys": "cookies.encrypted[:k]", "desc": "Opaque + tamper-evident" },
-        { "keys": "cookies.permanent.signed[:k]", "desc": "20-year expiry" },
-        { "keys": "secure / httponly / same_site", "desc": "HTTPS-only / no JS / CSRF defense" },
-        { "keys": "reset_session", "desc": "Call after login/logout (fixation)" },
-        { "keys": "cookies_rotations.rotate :signed", "desc": "Key rollover" }
+        {
+          "keys": "cookies.signed[:k]",
+          "desc": "Tamper-evident, client-readable"
+        },
+        {
+          "keys": "cookies.encrypted[:k]",
+          "desc": "Opaque + tamper-evident"
+        },
+        {
+          "keys": "cookies.permanent.signed[:k]",
+          "desc": "20-year expiry"
+        },
+        {
+          "keys": "secure / httponly / same_site",
+          "desc": "HTTPS-only / no JS / CSRF defense"
+        },
+        {
+          "keys": "reset_session",
+          "desc": "Call after login/logout (fixation)"
+        },
+        {
+          "keys": "cookies_rotations.rotate :signed",
+          "desc": "Key rollover"
+        }
       ],
       "note": "Default is encrypted CookieStore (signed+encrypted with secret_key_base, ~4 KB). Don't store secrets in cookies."
     },
@@ -164,9 +340,18 @@
         "config.action_controller.raise_on_open_redirects = true"
       ],
       "rows": [
-        { "keys": "redirect_to url", "desc": "Blocked if off-host (7+)" },
-        { "keys": "allow_other_host: true", "desc": "Explicit opt-in (validate first!)" },
-        { "keys": "redirect_back fallback_location:", "desc": "Safe back navigation" }
+        {
+          "keys": "redirect_to url",
+          "desc": "Blocked if off-host (7+)"
+        },
+        {
+          "keys": "allow_other_host: true",
+          "desc": "Explicit opt-in (validate first!)"
+        },
+        {
+          "keys": "redirect_back fallback_location:",
+          "desc": "Safe back navigation"
+        }
       ],
       "note": "Off-host redirect_to raises UnsafeRedirectError by default. Never redirect to raw user URL without a host allow-list."
     },
@@ -178,14 +363,38 @@
         "EDITOR=\"code --wait\" bin/rails credentials:edit"
       ],
       "rows": [
-        { "keys": "bin/rails credentials:edit", "desc": "Decrypt + edit default file" },
-        { "keys": "bin/rails credentials:show", "desc": "Print decrypted contents" },
-        { "keys": "bin/rails secret", "desc": "Generate random secret_key_base" },
-        { "keys": "bin/rails credentials:fetch KEY", "desc": "Read one key (8.1, deploy)" },
-        { "keys": "credentials:edit --environment production", "desc": "Per-env file + key" },
-        { "keys": "Rails.application.credentials.x", "desc": "Read value" },
-        { "keys": "credentials.dig(:aws, :key)", "desc": "Nested lookup" },
-        { "keys": "credentials.aws!.key", "desc": "Bang → raise if missing" }
+        {
+          "keys": "bin/rails credentials:edit",
+          "desc": "Decrypt + edit default file"
+        },
+        {
+          "keys": "bin/rails credentials:show",
+          "desc": "Print decrypted contents"
+        },
+        {
+          "keys": "bin/rails secret",
+          "desc": "Generate random secret_key_base"
+        },
+        {
+          "keys": "bin/rails credentials:fetch KEY",
+          "desc": "Read one key (8.1, deploy)"
+        },
+        {
+          "keys": "credentials:edit --environment production",
+          "desc": "Per-env file + key"
+        },
+        {
+          "keys": "Rails.application.credentials.x",
+          "desc": "Read value"
+        },
+        {
+          "keys": "credentials.dig(:aws, :key)",
+          "desc": "Nested lookup"
+        },
+        {
+          "keys": "credentials.aws!.key",
+          "desc": "Bang → raise if missing"
+        }
       ],
       "note": "Encrypted with config/master.key or RAILS_MASTER_KEY. Commit *.enc, NEVER *.key."
     },
@@ -198,11 +407,26 @@
         "end"
       ],
       "rows": [
-        { "keys": "has_secure_password", "desc": "bcrypt; password + confirmation accessors" },
-        { "keys": "user.authenticate(\"secret\")", "desc": "=> user or false" },
-        { "keys": "User.authenticate_by(email:, password:)", "desc": "Constant-time; no timing leak" },
-        { "keys": "generates_token_for", "desc": "Reset tokens (15-min default)" },
-        { "keys": "bin/rails g authentication", "desc": "Session-based auth scaffold" }
+        {
+          "keys": "has_secure_password",
+          "desc": "bcrypt; password + confirmation accessors"
+        },
+        {
+          "keys": "user.authenticate(\"secret\")",
+          "desc": "=> user or false"
+        },
+        {
+          "keys": "User.authenticate_by(email:, password:)",
+          "desc": "Constant-time; no timing leak"
+        },
+        {
+          "keys": "generates_token_for",
+          "desc": "Reset tokens (15-min default)"
+        },
+        {
+          "keys": "bin/rails g authentication",
+          "desc": "Session-based auth scaffold"
+        }
       ],
       "note": "Requires bcrypt gem. Enforces 72-byte limit (rejected, not truncated). Use authenticate_by to avoid user-enumeration timing."
     }

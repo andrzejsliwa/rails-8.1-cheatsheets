@@ -2,17 +2,43 @@
   "title": "Rails 8.1 · Callbacks",
   "subtitle": "Lifecycle hooks, transactions & halting",
   "footer": "Source: guides.rubyonrails.org/active_record_callbacks.html · Rails 8.1.3",
-  "page": { "size": "A4", "orientation": "portrait", "columns": 2 },
+  "page": {
+    "size": "A4",
+    "orientation": "portrait",
+    "columns": 1
+  },
   "palette": {
-    "order":  { "label": "lifecycle", "color": "#1f6feb" },
-    "macros": { "label": "macros",    "color": "#0e8a8f" },
-    "tx":     { "label": "transaction","color": "#b9650b" },
-    "halt":   { "label": "halting",   "color": "#6d28d9" },
-    "cond":   { "label": "conditional","color": "#0a7d63" },
-    "run":    { "label": "when run",  "color": "#c2255c" }
+    "order": {
+      "label": "lifecycle",
+      "color": "#1f6feb"
+    },
+    "macros": {
+      "label": "macros",
+      "color": "#0e8a8f"
+    },
+    "tx": {
+      "label": "transaction",
+      "color": "#b9650b"
+    },
+    "halt": {
+      "label": "halting",
+      "color": "#6d28d9"
+    },
+    "cond": {
+      "label": "conditional",
+      "color": "#0a7d63"
+    },
+    "run": {
+      "label": "when run",
+      "color": "#c2255c"
+    }
   },
   "legend": [
-    { "cap": "cmd", "cls": "", "text": "= method / macro" }
+    {
+      "cap": "cmd",
+      "cls": "",
+      "text": "= method / macro"
+    }
   ],
   "sections": [
     {
@@ -29,8 +55,14 @@
         "before_destroy → DELETE → after_destroy → after_commit"
       ],
       "rows": [
-        { "keys": "around_save / around_create", "desc": "Wrap DB op, yield to it" },
-        { "keys": "around_update / around_destroy", "desc": "Wrap update / delete" }
+        {
+          "keys": "around_save / around_create",
+          "desc": "Wrap DB op, yield to it"
+        },
+        {
+          "keys": "around_update / around_destroy",
+          "desc": "Wrap update / delete"
+        }
       ],
       "note": "around_* run before-yield after their before_*, and after-yield before their after_*."
     },
@@ -38,16 +70,46 @@
       "tool": "macros",
       "title": "All callback macros",
       "rows": [
-        { "keys": "before_validation :m", "desc": "Before validations" },
-        { "keys": "after_validation :m", "desc": "After validations" },
-        { "keys": "before_save / after_save", "desc": "Around whole save" },
-        { "keys": "before_create / after_create", "desc": "New records only" },
-        { "keys": "before_update / after_update", "desc": "Persisted records only" },
-        { "keys": "before_destroy / after_destroy", "desc": "Around delete" },
-        { "keys": "after_commit / after_rollback", "desc": "After transaction settles" },
-        { "keys": "after_initialize :m", "desc": "After .new AND after load" },
-        { "keys": "after_find :m", "desc": "After each record loaded" },
-        { "keys": "after_touch :m", "desc": "After touch" }
+        {
+          "keys": "before_validation :m",
+          "desc": "Before validations"
+        },
+        {
+          "keys": "after_validation :m",
+          "desc": "After validations"
+        },
+        {
+          "keys": "before_save / after_save",
+          "desc": "Around whole save"
+        },
+        {
+          "keys": "before_create / after_create",
+          "desc": "New records only"
+        },
+        {
+          "keys": "before_update / after_update",
+          "desc": "Persisted records only"
+        },
+        {
+          "keys": "before_destroy / after_destroy",
+          "desc": "Around delete"
+        },
+        {
+          "keys": "after_commit / after_rollback",
+          "desc": "After transaction settles"
+        },
+        {
+          "keys": "after_initialize :m",
+          "desc": "After .new AND after load"
+        },
+        {
+          "keys": "after_find :m",
+          "desc": "After each record loaded"
+        },
+        {
+          "keys": "after_touch :m",
+          "desc": "After touch"
+        }
       ],
       "note": "after_find fires before after_initialize when loading from the DB; both run outside the save cycle."
     },
@@ -60,10 +122,22 @@
         "after_rollback :notify_failure"
       ],
       "rows": [
-        { "keys": "after_create_commit :m", "desc": "== after_commit on: :create" },
-        { "keys": "after_update_commit :m", "desc": "After committed update" },
-        { "keys": "after_destroy_commit :m", "desc": "After committed destroy" },
-        { "keys": "after_save_commit :m", "desc": "Create + update" }
+        {
+          "keys": "after_create_commit :m",
+          "desc": "== after_commit on: :create"
+        },
+        {
+          "keys": "after_update_commit :m",
+          "desc": "After committed update"
+        },
+        {
+          "keys": "after_destroy_commit :m",
+          "desc": "After committed destroy"
+        },
+        {
+          "keys": "after_save_commit :m",
+          "desc": "Create + update"
+        }
       ],
       "note": "Run after the transaction commits/rolls back — safe for emails, jobs, external APIs. Use after_commit (not after_save) to enqueue jobs so data isn't stale."
     },
@@ -76,9 +150,18 @@
         "end"
       ],
       "rows": [
-        { "keys": "throw :abort", "desc": "Stop chain, roll back" },
-        { "keys": "save", "desc": "Returns false when halted" },
-        { "keys": "save!", "desc": "Raises RecordNotSaved" }
+        {
+          "keys": "throw :abort",
+          "desc": "Stop chain, roll back"
+        },
+        {
+          "keys": "save",
+          "desc": "Returns false when halted"
+        },
+        {
+          "keys": "save!",
+          "desc": "Raises RecordNotSaved"
+        }
       ],
       "note": "Return-value halting was removed; use throw :abort (not return false). A raised exception also aborts and re-raises."
     },
@@ -86,23 +169,56 @@
       "tool": "cond",
       "title": "Conditional callbacks",
       "rows": [
-        { "keys": "before_save :m, if: :name_changed?", "desc": "Symbol predicate" },
-        { "keys": "after_create :m, unless: -> { skip? }", "desc": "Lambda condition" },
-        { "keys": "if: [:draft?, :title_present?]", "desc": "Group conditions" },
-        { "keys": "after_commit :m, on: :update, if:", "desc": "Combine on: + if:" }
+        {
+          "keys": "before_save :m, if: :name_changed?",
+          "desc": "Symbol predicate"
+        },
+        {
+          "keys": "after_create :m, unless: -> { skip? }",
+          "desc": "Lambda condition"
+        },
+        {
+          "keys": "if: [:draft?, :title_present?]",
+          "desc": "Group conditions"
+        },
+        {
+          "keys": "after_commit :m, on: :update, if:",
+          "desc": "Combine on: + if:"
+        }
       ]
     },
     {
       "tool": "run",
       "title": "When callbacks run",
       "rows": [
-        { "keys": "save / create / update / destroy", "desc": "Yes — all callbacks" },
-        { "keys": "update_all / delete_all", "desc": "No callbacks" },
-        { "keys": "update_column(s)", "desc": "No callbacks" },
-        { "keys": "insert_all / upsert_all", "desc": "No callbacks" },
-        { "keys": "delete", "desc": "Mostly no callbacks" },
-        { "keys": "touch", "desc": "after_touch + commit/rollback" },
-        { "keys": "valid?", "desc": "Validation callbacks only" }
+        {
+          "keys": "save / create / update / destroy",
+          "desc": "Yes — all callbacks"
+        },
+        {
+          "keys": "update_all / delete_all",
+          "desc": "No callbacks"
+        },
+        {
+          "keys": "update_column(s)",
+          "desc": "No callbacks"
+        },
+        {
+          "keys": "insert_all / upsert_all",
+          "desc": "No callbacks"
+        },
+        {
+          "keys": "delete",
+          "desc": "Mostly no callbacks"
+        },
+        {
+          "keys": "touch",
+          "desc": "after_touch + commit/rollback"
+        },
+        {
+          "keys": "valid?",
+          "desc": "Validation callbacks only"
+        }
       ],
       "note": "8.1: exceptions in after_commit/after_rollback are swallowed/logged (tx already committed). Keep multiple after_commit callbacks idempotent; they run in declaration order."
     },
@@ -118,8 +234,14 @@
         "has_many :posts, dependent: :destroy  # cascades destroy callbacks"
       ],
       "rows": [
-        { "keys": "before_save SomeObject.new", "desc": "Reusable callback object" },
-        { "keys": "dependent: :destroy", "desc": "Propagate destroy callbacks" }
+        {
+          "keys": "before_save SomeObject.new",
+          "desc": "Reusable callback object"
+        },
+        {
+          "keys": "dependent: :destroy",
+          "desc": "Propagate destroy callbacks"
+        }
       ]
     }
   ]

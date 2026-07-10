@@ -2,18 +2,47 @@
   "title": "Rails 8.1 · Debugging",
   "subtitle": "debug gem, logging, web-console & diagnostic commands",
   "footer": "Source: guides.rubyonrails.org/debugging_rails_applications.html · Rails 8.1.3",
-  "page": { "size": "A4", "orientation": "portrait", "columns": 2 },
+  "page": {
+    "size": "A4",
+    "orientation": "portrait",
+    "columns": 1
+  },
   "palette": {
-    "debug":   { "label": "debug gem",   "color": "#1f6feb" },
-    "repl":    { "label": "REPL",        "color": "#0e8a8f" },
-    "log":     { "label": "logging",     "color": "#b9650b" },
-    "console": { "label": "web-console", "color": "#6d28d9" },
-    "diag":    { "label": "diagnostics", "color": "#c2255c" },
-    "db":      { "label": "db",          "color": "#0a7d63" },
-    "source":  { "label": "source",      "color": "#475569" }
+    "debug": {
+      "label": "debug gem",
+      "color": "#1f6feb"
+    },
+    "repl": {
+      "label": "REPL",
+      "color": "#0e8a8f"
+    },
+    "log": {
+      "label": "logging",
+      "color": "#b9650b"
+    },
+    "console": {
+      "label": "web-console",
+      "color": "#6d28d9"
+    },
+    "diag": {
+      "label": "diagnostics",
+      "color": "#c2255c"
+    },
+    "db": {
+      "label": "db",
+      "color": "#0a7d63"
+    },
+    "source": {
+      "label": "source",
+      "color": "#475569"
+    }
   },
   "legend": [
-    { "cap": "cmd", "cls": "", "text": "= command / method" }
+    {
+      "cap": "cmd",
+      "cls": "",
+      "text": "= command / method"
+    }
   ],
   "sections": [
     {
@@ -26,11 +55,26 @@
         "end"
       ],
       "rows": [
-        { "keys": "debugger / binding.break / binding.b", "desc": "Drop a breakpoint" },
-        { "keys": "debugger(do: \"info\")", "desc": "Run a command then continue" },
-        { "keys": "debugger(pre: \"catch StandardError\")", "desc": "Run before stopping" },
-        { "keys": "debugger(if: params[:debug])", "desc": "Conditional breakpoint" },
-        { "keys": "p / pp expr", "desc": "Eval when name collides with command" }
+        {
+          "keys": "debugger / binding.break / binding.b",
+          "desc": "Drop a breakpoint"
+        },
+        {
+          "keys": "debugger(do: \"info\")",
+          "desc": "Run a command then continue"
+        },
+        {
+          "keys": "debugger(pre: \"catch StandardError\")",
+          "desc": "Run before stopping"
+        },
+        {
+          "keys": "debugger(if: params[:debug])",
+          "desc": "Conditional breakpoint"
+        },
+        {
+          "keys": "p / pp expr",
+          "desc": "Eval when name collides with command"
+        }
       ],
       "note": "Ships in default Gemfile (development, test). Opens (rdbg) in the server/console terminal. byebug is legacy — prefer debug."
     },
@@ -38,20 +82,62 @@
       "tool": "debug",
       "title": "rdbg commands",
       "rows": [
-        { "keys": "continue (c)", "desc": "Resume execution" },
-        { "keys": "next (n)", "desc": "Step over — no method descent" },
-        { "keys": "step (s)", "desc": "Step into method calls" },
-        { "keys": "finish (fin)", "desc": "Run until frame returns" },
-        { "keys": "up / down", "desc": "Move a stack frame" },
-        { "keys": "frame N (f N)", "desc": "Jump to frame N" },
-        { "keys": "backtrace (bt)", "desc": "Call stack (bt 10, bt /pat/)" },
-        { "keys": "info (i)", "desc": "Local + instance variables" },
-        { "keys": "outline (o, ls)", "desc": "What's callable in scope" },
-        { "keys": "list (l)", "desc": "Source around current line" },
-        { "keys": "break (b)", "desc": "Set / list breakpoints" },
-        { "keys": "catch <Exception>", "desc": "Break on raised exception" },
-        { "keys": "watch @ivar", "desc": "Break when ivar mutates" },
-        { "keys": "quit (q)", "desc": "Exit debugger, terminate app" }
+        {
+          "keys": "continue (c)",
+          "desc": "Resume execution"
+        },
+        {
+          "keys": "next (n)",
+          "desc": "Step over — no method descent"
+        },
+        {
+          "keys": "step (s)",
+          "desc": "Step into method calls"
+        },
+        {
+          "keys": "finish (fin)",
+          "desc": "Run until frame returns"
+        },
+        {
+          "keys": "up / down",
+          "desc": "Move a stack frame"
+        },
+        {
+          "keys": "frame N (f N)",
+          "desc": "Jump to frame N"
+        },
+        {
+          "keys": "backtrace (bt)",
+          "desc": "Call stack (bt 10, bt /pat/)"
+        },
+        {
+          "keys": "info (i)",
+          "desc": "Local + instance variables"
+        },
+        {
+          "keys": "outline (o, ls)",
+          "desc": "What's callable in scope"
+        },
+        {
+          "keys": "list (l)",
+          "desc": "Source around current line"
+        },
+        {
+          "keys": "break (b)",
+          "desc": "Set / list breakpoints"
+        },
+        {
+          "keys": "catch <Exception>",
+          "desc": "Break on raised exception"
+        },
+        {
+          "keys": "watch @ivar",
+          "desc": "Break when ivar mutates"
+        },
+        {
+          "keys": "quit (q)",
+          "desc": "Exit debugger, terminate app"
+        }
       ],
       "note": "break: line 28, file.rb:15, Post#save, Post.find, @post.save. Combine with if: / pre: / do:."
     },
@@ -65,8 +151,14 @@
         "end"
       ],
       "rows": [
-        { "keys": "binding.irb", "desc": "Full IRB session with local binding" },
-        { "keys": "exit", "desc": "Resume execution" }
+        {
+          "keys": "binding.irb",
+          "desc": "Full IRB session with local binding"
+        },
+        {
+          "keys": "exit",
+          "desc": "Resume execution"
+        }
       ],
       "note": "No gem required (part of Ruby/IRB); no stepping machinery."
     },
@@ -78,11 +170,26 @@
         "logger.debug { \"Expensive: #{huge.inspect}\" }  # block form"
       ],
       "rows": [
-        { "keys": "Rails.logger.debug / info", "desc": "0 dev/test · 1 prod default" },
-        { "keys": "Rails.logger.warn / error / fatal", "desc": "2 / 3 / 4 severity" },
-        { "keys": "logger.debug { }", "desc": "Block: built only if level enabled" },
-        { "keys": "config.log_level = :warn", "desc": "Sets Rails.logger.level" },
-        { "keys": "Rails.logger.level = :debug", "desc": "Override at runtime" }
+        {
+          "keys": "Rails.logger.debug / info",
+          "desc": "0 dev/test · 1 prod default"
+        },
+        {
+          "keys": "Rails.logger.warn / error / fatal",
+          "desc": "2 / 3 / 4 severity"
+        },
+        {
+          "keys": "logger.debug { }",
+          "desc": "Block: built only if level enabled"
+        },
+        {
+          "keys": "config.log_level = :warn",
+          "desc": "Sets Rails.logger.level"
+        },
+        {
+          "keys": "Rails.logger.level = :debug",
+          "desc": "Override at runtime"
+        }
       ],
       "note": "Logs to log/#{Rails.env}.log. logger available in controllers/models. Rails.logger is a BroadcastLogger."
     },
@@ -94,13 +201,34 @@
         "config.log_tags = [:request_id, ->(req){ req.host }]"
       ],
       "rows": [
-        { "keys": "config.log_tags = [:request_id]", "desc": "Tag every line" },
-        { "keys": "logger.tagged(*tags) { }", "desc": "Manual scoped tags" },
-        { "keys": "verbose_query_logs = true", "desc": "Show app line per SQL (dev)" },
-        { "keys": "verbose_enqueue_logs = true", "desc": "Source line per job (dev)" },
-        { "keys": "verbose_redirect_logs = true", "desc": "Source line for redirects (8.1)" },
-        { "keys": "query_log_tags_enabled = true", "desc": "SQLCommenter annotations" },
-        { "keys": "<%= debug @article %>", "desc": "YAML dump in a <pre>" }
+        {
+          "keys": "config.log_tags = [:request_id]",
+          "desc": "Tag every line"
+        },
+        {
+          "keys": "logger.tagged(*tags) { }",
+          "desc": "Manual scoped tags"
+        },
+        {
+          "keys": "verbose_query_logs = true",
+          "desc": "Show app line per SQL (dev)"
+        },
+        {
+          "keys": "verbose_enqueue_logs = true",
+          "desc": "Source line per job (dev)"
+        },
+        {
+          "keys": "verbose_redirect_logs = true",
+          "desc": "Source line for redirects (8.1)"
+        },
+        {
+          "keys": "query_log_tags_enabled = true",
+          "desc": "SQLCommenter annotations"
+        },
+        {
+          "keys": "<%= debug @article %>",
+          "desc": "YAML dump in a <pre>"
+        }
       ]
     },
     {
@@ -111,10 +239,22 @@
         "config.web_console.allowed_ips = [\"127.0.0.1/8\", \"::1\"]"
       ],
       "rows": [
-        { "keys": "<% console %>", "desc": "Browser IRB beside the page" },
-        { "keys": "console (in controller)", "desc": "Console on rendered view" },
-        { "keys": "web_console.allowed_ips", "desc": "Who may open the console" },
-        { "keys": "web_console.whiny_requests", "desc": "Log why suppressed" }
+        {
+          "keys": "<% console %>",
+          "desc": "Browser IRB beside the page"
+        },
+        {
+          "keys": "console (in controller)",
+          "desc": "Console on rendered view"
+        },
+        {
+          "keys": "web_console.allowed_ips",
+          "desc": "Who may open the console"
+        },
+        {
+          "keys": "web_console.whiny_requests",
+          "desc": "Log why suppressed"
+        }
       ],
       "note": "In default dev Gemfile; auto-shows on error pages. NEVER enable in production — runs remote Ruby."
     },
@@ -122,38 +262,98 @@
       "tool": "diag",
       "title": "Diagnostic commands",
       "rows": [
-        { "keys": "bin/rails about", "desc": "Versions, adapter, schema, env" },
-        { "keys": "bin/rails middleware", "desc": "Rack stack in execution order" },
-        { "keys": "bin/rails runner \"CODE\"", "desc": "Run code in app context" },
-        { "keys": "bin/rails runner script.rb", "desc": "Run a Ruby file" },
-        { "keys": "bin/rails runner -e test \"...\"", "desc": "Pick environment" },
-        { "keys": "bin/rails runner --skip-executor", "desc": "Opt out of Rails Executor" },
-        { "keys": "bin/rails notes", "desc": "Scan for FIXME/OPTIMIZE/TODO" },
-        { "keys": "bin/rails notes -a TESTME", "desc": "Custom annotation tags" }
+        {
+          "keys": "bin/rails about",
+          "desc": "Versions, adapter, schema, env"
+        },
+        {
+          "keys": "bin/rails middleware",
+          "desc": "Rack stack in execution order"
+        },
+        {
+          "keys": "bin/rails runner \"CODE\"",
+          "desc": "Run code in app context"
+        },
+        {
+          "keys": "bin/rails runner script.rb",
+          "desc": "Run a Ruby file"
+        },
+        {
+          "keys": "bin/rails runner -e test \"...\"",
+          "desc": "Pick environment"
+        },
+        {
+          "keys": "bin/rails runner --skip-executor",
+          "desc": "Opt out of Rails Executor"
+        },
+        {
+          "keys": "bin/rails notes",
+          "desc": "Scan for FIXME/OPTIMIZE/TODO"
+        },
+        {
+          "keys": "bin/rails notes -a TESTME",
+          "desc": "Custom annotation tags"
+        }
       ]
     },
     {
       "tool": "diag",
       "title": "Routes",
       "rows": [
-        { "keys": "bin/rails routes", "desc": "All routes" },
-        { "keys": "bin/rails routes -g comment", "desc": "Grep by pattern" },
-        { "keys": "bin/rails routes -c Posts", "desc": "Routes for a controller" },
-        { "keys": "bin/rails routes -E", "desc": "Expanded vertical layout" },
-        { "keys": "bin/rails routes -u", "desc": "Unused (no matching action)" }
+        {
+          "keys": "bin/rails routes",
+          "desc": "All routes"
+        },
+        {
+          "keys": "bin/rails routes -g comment",
+          "desc": "Grep by pattern"
+        },
+        {
+          "keys": "bin/rails routes -c Posts",
+          "desc": "Routes for a controller"
+        },
+        {
+          "keys": "bin/rails routes -E",
+          "desc": "Expanded vertical layout"
+        },
+        {
+          "keys": "bin/rails routes -u",
+          "desc": "Unused (no matching action)"
+        }
       ]
     },
     {
       "tool": "db",
       "title": "Database commands",
       "rows": [
-        { "keys": "bin/rails db:migrate", "desc": "Run pending (VERSION=x)" },
-        { "keys": "bin/rails db:migrate:status", "desc": "List migrations up/down" },
-        { "keys": "bin/rails db:rollback", "desc": "Revert last (STEP=n)" },
-        { "keys": "bin/rails db:version", "desc": "Current schema version" },
-        { "keys": "bin/rails db:schema:dump", "desc": "Write schema.rb / structure.sql" },
-        { "keys": "bin/rails db:prepare", "desc": "Setup or migrate (idempotent)" },
-        { "keys": "bin/rails db:reset", "desc": "Drop + recreate + seed" }
+        {
+          "keys": "bin/rails db:migrate",
+          "desc": "Run pending (VERSION=x)"
+        },
+        {
+          "keys": "bin/rails db:migrate:status",
+          "desc": "List migrations up/down"
+        },
+        {
+          "keys": "bin/rails db:rollback",
+          "desc": "Revert last (STEP=n)"
+        },
+        {
+          "keys": "bin/rails db:version",
+          "desc": "Current schema version"
+        },
+        {
+          "keys": "bin/rails db:schema:dump",
+          "desc": "Write schema.rb / structure.sql"
+        },
+        {
+          "keys": "bin/rails db:prepare",
+          "desc": "Setup or migrate (idempotent)"
+        },
+        {
+          "keys": "bin/rails db:reset",
+          "desc": "Drop + recreate + seed"
+        }
       ]
     },
     {
@@ -164,9 +364,18 @@
         "# => [\"/path/active_record/persistence.rb\", 55]"
       ],
       "rows": [
-        { "keys": "method(:x).source_location", "desc": "[file, line]" },
-        { "keys": "User.instance_method(:name).source_location", "desc": "Instance method" },
-        { "keys": "(rdbg) outline", "desc": "What's callable in scope" }
+        {
+          "keys": "method(:x).source_location",
+          "desc": "[file, line]"
+        },
+        {
+          "keys": "User.instance_method(:name).source_location",
+          "desc": "Instance method"
+        },
+        {
+          "keys": "(rdbg) outline",
+          "desc": "What's callable in scope"
+        }
       ],
       "note": "Returns nil for C-defined or dynamically-defined methods — don't assume an array."
     }

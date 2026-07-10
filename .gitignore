@@ -2,6 +2,10 @@
 refcards/.venv/
 refcards/*.html
 
+# Python bytecode
+__pycache__/
+*.pyc
+
 # OS / editor noise
 .DS_Store
 *.swp

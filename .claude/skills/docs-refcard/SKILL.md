@@ -31,7 +31,11 @@ Workflow: **read the docs → curate a JSON content spec → run the renderer �
 - Content is grouped into **color-coded cards**. Each card has a colored top
   border, a bold title, and an uppercase pill tag naming its group/component.
 - A **header banner** with title, subtitle, and a small legend (top-right).
-- **Two-column** flowing A4 layout by default; cards never split across columns.
+- **Single-column** A4 layout by default (best readability + text wrapping); a spec
+  may set `page.columns` higher for a denser sheet. Cards never split across columns.
+- **Syntax-highlighted code** — code blocks (dark theme) and command pills (light
+  theme) are colored via Pygments. Language is auto-detected (Ruby/ERB/YAML/JSON/
+  shell) per snippet; set `lang` explicitly on a `code` block or `cmd` row to force it.
 - Three ways to show a "key" per row (the `kind` field):
   - `kind: "cmd"` → a **monospace pill** — the default for docs. Use for methods,
     commands, config keys, API calls: `params.expect(...)`, `bin/rails db:migrate`,

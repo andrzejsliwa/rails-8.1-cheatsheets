@@ -2,18 +2,47 @@
   "title": "Rails 8.1 · Propshaft & Assets",
   "subtitle": "Default asset pipeline: serve, digest & serve static assets",
   "footer": "Source: guides.rubyonrails.org (The Asset Pipeline) · Rails 8.1.3",
-  "page": { "size": "A4", "orientation": "portrait", "columns": 2 },
+  "page": {
+    "size": "A4",
+    "orientation": "portrait",
+    "columns": 1
+  },
   "palette": {
-    "layout":  { "label": "layout",   "color": "#1f6feb" },
-    "digest":  { "label": "digesting","color": "#0e8a8f" },
-    "helpers": { "label": "helpers",  "color": "#b9650b" },
-    "config":  { "label": "config",   "color": "#6d28d9" },
-    "tasks":   { "label": "tasks",    "color": "#0a7d63" },
-    "css":     { "label": "--css",    "color": "#c2255c" },
-    "migrate": { "label": "migration","color": "#475569" }
+    "layout": {
+      "label": "layout",
+      "color": "#1f6feb"
+    },
+    "digest": {
+      "label": "digesting",
+      "color": "#0e8a8f"
+    },
+    "helpers": {
+      "label": "helpers",
+      "color": "#b9650b"
+    },
+    "config": {
+      "label": "config",
+      "color": "#6d28d9"
+    },
+    "tasks": {
+      "label": "tasks",
+      "color": "#0a7d63"
+    },
+    "css": {
+      "label": "--css",
+      "color": "#c2255c"
+    },
+    "migrate": {
+      "label": "migration",
+      "color": "#475569"
+    }
   },
   "legend": [
-    { "cap": "cmd", "cls": "", "text": "= helper / task / directive" }
+    {
+      "cap": "cmd",
+      "cls": "",
+      "text": "= helper / task / directive"
+    }
   ],
   "sections": [
     {
@@ -37,10 +66,22 @@
         "  -> url(\"/assets/bg/pattern-2169cbef.svg\")"
       ],
       "rows": [
-        { "keys": ".manifest.json", "desc": "logical -> digested name map" },
-        { "keys": "-[digest].digested.js", "desc": "Pre-digested, not re-digested" },
-        { "keys": "url(...) rewrite", "desc": "CSS refs rewritten at precompile" },
-        { "keys": "RAILS_ASSET_URL(\"/icons/x.svg\")", "desc": "JS macro -> digested path" }
+        {
+          "keys": ".manifest.json",
+          "desc": "logical -> digested name map"
+        },
+        {
+          "keys": "-[digest].digested.js",
+          "desc": "Pre-digested, not re-digested"
+        },
+        {
+          "keys": "url(...) rewrite",
+          "desc": "CSS refs rewritten at precompile"
+        },
+        {
+          "keys": "RAILS_ASSET_URL(\"/icons/x.svg\")",
+          "desc": "JS macro -> digested path"
+        }
       ],
       "note": "Content hash appended so a content change busts caches automatically."
     },
@@ -53,9 +94,18 @@
         "image_tag \"icons/rails.png\", alt: \"Rails\""
       ],
       "rows": [
-        { "keys": "asset_path \"smile.png\"", "desc": "/assets/smile-<digest>.png" },
-        { "keys": "asset_url \"smile.png\"", "desc": "Absolute, honors asset_host" },
-        { "keys": "image_url \"logo.png\"", "desc": "Absolute image URL" }
+        {
+          "keys": "asset_path \"smile.png\"",
+          "desc": "/assets/smile-<digest>.png"
+        },
+        {
+          "keys": "asset_url \"smile.png\"",
+          "desc": "Absolute, honors asset_host"
+        },
+        {
+          "keys": "image_url \"logo.png\"",
+          "desc": "Absolute image URL"
+        }
       ],
       "note": "In un-bundled CSS use root-relative url(\"/logo.png\"); Propshaft finds & digests it."
     },
@@ -69,11 +119,26 @@
         "config.assets.integrity_hash_algorithm = \"sha256\""
       ],
       "rows": [
-        { "keys": "config.assets.paths <<", "desc": "Add a load path" },
-        { "keys": "config.assets.excluded_paths", "desc": "Exclude (e.g. Sass inputs)" },
-        { "keys": "config.asset_host", "desc": "CDN / asset host" },
-        { "keys": "config.public_file_server.headers", "desc": "Cache-Control headers" },
-        { "keys": "config.assets.integrity_hash_algorithm", "desc": "SRI hashes for pins" }
+        {
+          "keys": "config.assets.paths <<",
+          "desc": "Add a load path"
+        },
+        {
+          "keys": "config.assets.excluded_paths",
+          "desc": "Exclude (e.g. Sass inputs)"
+        },
+        {
+          "keys": "config.asset_host",
+          "desc": "CDN / asset host"
+        },
+        {
+          "keys": "config.public_file_server.headers",
+          "desc": "Cache-Control headers"
+        },
+        {
+          "keys": "config.assets.integrity_hash_algorithm",
+          "desc": "SRI hashes for pins"
+        }
       ]
     },
     {
@@ -84,10 +149,22 @@
         "RAILS_ENV=production SECRET_KEY_BASE_DUMMY=1 rails assets:precompile"
       ],
       "rows": [
-        { "keys": "rails assets:precompile", "desc": "Copy, rewrite CSS, write manifest" },
-        { "keys": "rails assets:clobber", "desc": "Delete public/assets + manifest" },
-        { "keys": "rails assets:reveal", "desc": "List logical -> resolved paths" },
-        { "keys": "rails assets:reveal:full", "desc": "Full disk paths" }
+        {
+          "keys": "rails assets:precompile",
+          "desc": "Copy, rewrite CSS, write manifest"
+        },
+        {
+          "keys": "rails assets:clobber",
+          "desc": "Delete public/assets + manifest"
+        },
+        {
+          "keys": "rails assets:reveal",
+          "desc": "List logical -> resolved paths"
+        },
+        {
+          "keys": "rails assets:reveal:full",
+          "desc": "Full disk paths"
+        }
       ],
       "note": "SECRET_KEY_BASE_DUMMY=1 builds without real secrets (Docker/CI)."
     },
@@ -99,8 +176,14 @@
         "bin/dev                        # Rails + CSS watch (Procfile.dev)"
       ],
       "rows": [
-        { "keys": "--css tailwind", "desc": "tailwindcss-rails, no Node" },
-        { "keys": "--css bootstrap|bulma|postcss|sass", "desc": "cssbundling-rails, needs Node/Bun" }
+        {
+          "keys": "--css tailwind",
+          "desc": "tailwindcss-rails, no Node"
+        },
+        {
+          "keys": "--css bootstrap|bulma|postcss|sass",
+          "desc": "cssbundling-rails, needs Node/Bun"
+        }
       ],
       "note": "Both emit CSS that Propshaft fingerprints; cssbundling hooks assets:precompile."
     },
@@ -111,10 +194,22 @@
         "bundle remove sprockets sprockets-rails sass-rails"
       ],
       "rows": [
-        { "keys": "Delete app/assets/config/manifest.js", "desc": "Drop //= require directives" },
-        { "keys": "image-url(\"logo.png\") -> url(\"/logo.png\")", "desc": "Replace Sass asset helpers" },
-        { "keys": "Add propshaft gem", "desc": "Default in new apps" },
-        { "keys": "Add jsbundling/cssbundling", "desc": "For transpilation" }
+        {
+          "keys": "Delete app/assets/config/manifest.js",
+          "desc": "Drop //= require directives"
+        },
+        {
+          "keys": "image-url(\"logo.png\") -> url(\"/logo.png\")",
+          "desc": "Replace Sass asset helpers"
+        },
+        {
+          "keys": "Add propshaft gem",
+          "desc": "Default in new apps"
+        },
+        {
+          "keys": "Add jsbundling/cssbundling",
+          "desc": "For transpilation"
+        }
       ],
       "note": "8.1: Propshaft is default, Sprockets is legacy. Propshaft won't transpile TS/JSX/SCSS - pair with a bundler. Running assets:precompile in dev flips to precompiled serving; fix with assets:clobber."
     }

@@ -2,16 +2,39 @@
   "title": "Rails 8.1 · Model / Unit Testing",
   "subtitle": "ActiveSupport::TestCase — lifecycle & the full assertion catalog",
   "footer": "Source: guides.rubyonrails.org/testing.html · Rails 8.1.3",
-  "page": { "size": "A4", "orientation": "portrait", "columns": 2 },
+  "page": {
+    "size": "A4",
+    "orientation": "portrait",
+    "columns": 1
+  },
   "palette": {
-    "struct":   { "label": "structure",    "color": "#1f6feb" },
-    "core":     { "label": "minitest",     "color": "#0e8a8f" },
-    "rails":    { "label": "rails asserts","color": "#b9650b" },
-    "patterns": { "label": "patterns",     "color": "#6d28d9" },
-    "lint":     { "label": "lint",         "color": "#0a7d63" }
+    "struct": {
+      "label": "structure",
+      "color": "#1f6feb"
+    },
+    "core": {
+      "label": "minitest",
+      "color": "#0e8a8f"
+    },
+    "rails": {
+      "label": "rails asserts",
+      "color": "#b9650b"
+    },
+    "patterns": {
+      "label": "patterns",
+      "color": "#6d28d9"
+    },
+    "lint": {
+      "label": "lint",
+      "color": "#0a7d63"
+    }
   },
   "legend": [
-    { "cap": "cmd", "cls": "", "text": "= assertion / helper" }
+    {
+      "cap": "cmd",
+      "cls": "",
+      "text": "= assertion / helper"
+    }
   ],
   "sections": [
     {
@@ -27,10 +50,22 @@
         "end"
       ],
       "rows": [
-        { "keys": "test \"desc\" do ... end", "desc": "Defines test_desc method (preferred)" },
-        { "keys": "def test_name", "desc": "Classic method form" },
-        { "keys": "setup { } / setup :method", "desc": "Run before each test (block/symbol)" },
-        { "keys": "teardown { }", "desc": "Run after each test" }
+        {
+          "keys": "test \"desc\" do ... end",
+          "desc": "Defines test_desc method (preferred)"
+        },
+        {
+          "keys": "def test_name",
+          "desc": "Classic method form"
+        },
+        {
+          "keys": "setup { } / setup :method",
+          "desc": "Run before each test (block/symbol)"
+        },
+        {
+          "keys": "teardown { }",
+          "desc": "Run after each test"
+        }
       ],
       "note": "Duplicate descriptions raise at load; empty body auto-skips. Callbacks run in registration order."
     },
@@ -38,9 +73,18 @@
       "tool": "struct",
       "title": "Transactional tests",
       "rows": [
-        { "keys": "self.use_transactional_tests = true", "desc": "Default: rollback after each test" },
-        { "keys": "self.use_transactional_tests = false", "desc": "Disable — clean up manually" },
-        { "keys": "self.use_instantiated_fixtures = true", "desc": "Legacy @fixture_name ivars (off)" }
+        {
+          "keys": "self.use_transactional_tests = true",
+          "desc": "Default: rollback after each test"
+        },
+        {
+          "keys": "self.use_transactional_tests = false",
+          "desc": "Disable — clean up manually"
+        },
+        {
+          "keys": "self.use_instantiated_fixtures = true",
+          "desc": "Legacy @fixture_name ivars (off)"
+        }
       ],
       "note": "Separate connections (system tests) don't see uncommitted data; after_commit may not fire mid-test."
     },
@@ -48,41 +92,146 @@
       "tool": "core",
       "title": "Minitest core assertions",
       "rows": [
-        { "keys": "assert(test, msg=nil)", "desc": "test is truthy" },
-        { "keys": "assert_not(test) / refute", "desc": "test is falsy (nil/false)" },
-        { "keys": "assert_equal(exp, act)", "desc": "exp == act" },
-        { "keys": "assert_not_equal(exp, act)", "desc": "exp != act" },
-        { "keys": "assert_nil(obj)", "desc": "obj.nil?" },
-        { "keys": "assert_not_nil(obj)", "desc": "not nil" },
-        { "keys": "assert_empty(obj)", "desc": "obj.empty?" },
-        { "keys": "assert_not_empty(obj)", "desc": "not empty" },
-        { "keys": "assert_includes(coll, obj)", "desc": "coll.include?(obj)" },
-        { "keys": "assert_not_includes(coll, obj)", "desc": "does not include" },
-        { "keys": "assert_match(matcher, obj)", "desc": "matcher =~ obj (Regexp/String)" },
-        { "keys": "assert_no_match(matcher, obj)", "desc": "no match" },
-        { "keys": "assert_instance_of(cls, obj)", "desc": "obj.class == cls (exact)" },
-        { "keys": "assert_not_instance_of(cls, obj)", "desc": "class not exactly cls" },
-        { "keys": "assert_kind_of(cls, obj)", "desc": "obj.is_a?(cls), incl. subclasses" },
-        { "keys": "assert_not_kind_of(cls, obj)", "desc": "not a kind of cls" },
-        { "keys": "assert_respond_to(obj, meth)", "desc": "obj.respond_to?(meth)" },
-        { "keys": "assert_not_respond_to(obj, meth)", "desc": "doesn't respond" },
-        { "keys": "assert_predicate(obj, :meth)", "desc": "obj.send(meth) truthy (e.g. :valid?)" },
-        { "keys": "assert_not_predicate(obj, :meth)", "desc": "predicate falsy" },
-        { "keys": "assert_operator(o1, op, o2)", "desc": "o1.send(op, o2) truthy (e.g. :>)" },
-        { "keys": "assert_not_operator(o1, op, o2)", "desc": "operator falsy" },
-        { "keys": "assert_same(exp, act)", "desc": "same object identity (equal?)" },
-        { "keys": "assert_not_same(exp, act)", "desc": "different identity" },
-        { "keys": "assert_in_delta(exp, act, delta)", "desc": "|exp-act| <= delta (floats)" },
-        { "keys": "assert_not_in_delta(exp, act, delta)", "desc": "outside delta" },
-        { "keys": "assert_in_epsilon(exp, act, eps)", "desc": "relative-error tolerance" },
-        { "keys": "assert_not_in_epsilon(exp, act, eps)", "desc": "outside epsilon" },
-        { "keys": "assert_raises(*exp) { }", "desc": "block raises; returns the exception" },
-        { "keys": "assert_throws(sym) { }", "desc": "block throws sym" },
-        { "keys": "assert_output(stdout, stderr) { }", "desc": "block writes matching output" },
-        { "keys": "assert_silent { }", "desc": "block writes nothing" },
-        { "keys": "assert_mock(mock)", "desc": "all mock.expectations met" },
-        { "keys": "flunk(msg) / pass(msg)", "desc": "always fail / always pass" },
-        { "keys": "skip(msg)", "desc": "skip rest, report as skipped" }
+        {
+          "keys": "assert(test, msg=nil)",
+          "desc": "test is truthy"
+        },
+        {
+          "keys": "assert_not(test) / refute",
+          "desc": "test is falsy (nil/false)"
+        },
+        {
+          "keys": "assert_equal(exp, act)",
+          "desc": "exp == act"
+        },
+        {
+          "keys": "assert_not_equal(exp, act)",
+          "desc": "exp != act"
+        },
+        {
+          "keys": "assert_nil(obj)",
+          "desc": "obj.nil?"
+        },
+        {
+          "keys": "assert_not_nil(obj)",
+          "desc": "not nil"
+        },
+        {
+          "keys": "assert_empty(obj)",
+          "desc": "obj.empty?"
+        },
+        {
+          "keys": "assert_not_empty(obj)",
+          "desc": "not empty"
+        },
+        {
+          "keys": "assert_includes(coll, obj)",
+          "desc": "coll.include?(obj)"
+        },
+        {
+          "keys": "assert_not_includes(coll, obj)",
+          "desc": "does not include"
+        },
+        {
+          "keys": "assert_match(matcher, obj)",
+          "desc": "matcher =~ obj (Regexp/String)"
+        },
+        {
+          "keys": "assert_no_match(matcher, obj)",
+          "desc": "no match"
+        },
+        {
+          "keys": "assert_instance_of(cls, obj)",
+          "desc": "obj.class == cls (exact)"
+        },
+        {
+          "keys": "assert_not_instance_of(cls, obj)",
+          "desc": "class not exactly cls"
+        },
+        {
+          "keys": "assert_kind_of(cls, obj)",
+          "desc": "obj.is_a?(cls), incl. subclasses"
+        },
+        {
+          "keys": "assert_not_kind_of(cls, obj)",
+          "desc": "not a kind of cls"
+        },
+        {
+          "keys": "assert_respond_to(obj, meth)",
+          "desc": "obj.respond_to?(meth)"
+        },
+        {
+          "keys": "assert_not_respond_to(obj, meth)",
+          "desc": "doesn't respond"
+        },
+        {
+          "keys": "assert_predicate(obj, :meth)",
+          "desc": "obj.send(meth) truthy (e.g. :valid?)"
+        },
+        {
+          "keys": "assert_not_predicate(obj, :meth)",
+          "desc": "predicate falsy"
+        },
+        {
+          "keys": "assert_operator(o1, op, o2)",
+          "desc": "o1.send(op, o2) truthy (e.g. :>)"
+        },
+        {
+          "keys": "assert_not_operator(o1, op, o2)",
+          "desc": "operator falsy"
+        },
+        {
+          "keys": "assert_same(exp, act)",
+          "desc": "same object identity (equal?)"
+        },
+        {
+          "keys": "assert_not_same(exp, act)",
+          "desc": "different identity"
+        },
+        {
+          "keys": "assert_in_delta(exp, act, delta)",
+          "desc": "|exp-act| <= delta (floats)"
+        },
+        {
+          "keys": "assert_not_in_delta(exp, act, delta)",
+          "desc": "outside delta"
+        },
+        {
+          "keys": "assert_in_epsilon(exp, act, eps)",
+          "desc": "relative-error tolerance"
+        },
+        {
+          "keys": "assert_not_in_epsilon(exp, act, eps)",
+          "desc": "outside epsilon"
+        },
+        {
+          "keys": "assert_raises(*exp) { }",
+          "desc": "block raises; returns the exception"
+        },
+        {
+          "keys": "assert_throws(sym) { }",
+          "desc": "block throws sym"
+        },
+        {
+          "keys": "assert_output(stdout, stderr) { }",
+          "desc": "block writes matching output"
+        },
+        {
+          "keys": "assert_silent { }",
+          "desc": "block writes nothing"
+        },
+        {
+          "keys": "assert_mock(mock)",
+          "desc": "all mock.expectations met"
+        },
+        {
+          "keys": "flunk(msg) / pass(msg)",
+          "desc": "always fail / always pass"
+        },
+        {
+          "keys": "skip(msg)",
+          "desc": "skip rest, report as skipped"
+        }
       ],
       "note": "Every assert_* has a refute_* twin; assert_not is Rails' alias for refute."
     },
@@ -90,18 +239,54 @@
       "tool": "rails",
       "title": "Active Support / Active Record assertions",
       "rows": [
-        { "keys": "assert_difference(expr, n=1) { }", "desc": "expr changes by n (String/lambda/Array/Hash)" },
-        { "keys": "assert_no_difference(expr) { }", "desc": "expr unchanged" },
-        { "keys": "assert_changes(expr, from:, to:) { }", "desc": "value changes (optionally from to)" },
-        { "keys": "assert_no_changes(expr, from:) { }", "desc": "value stays the same" },
-        { "keys": "assert_nothing_raised { }", "desc": "block raises nothing" },
-        { "keys": "assert_raise(*exp) { }", "desc": "alias of assert_raises" },
-        { "keys": "assert_queries_count(n, include_schema:) { }", "desc": "exactly n SQL queries" },
-        { "keys": "assert_no_queries(include_schema:) { }", "desc": "zero SQL queries" },
-        { "keys": "assert_queries_match(pattern, count:) { }", "desc": "queries match Regexp pattern" },
-        { "keys": "assert_no_queries_match(pattern) { }", "desc": "no query matches pattern" },
-        { "keys": "assert_error_reported(cls) { }", "desc": "block reports via Rails.error" },
-        { "keys": "assert_no_error_reported { }", "desc": "no error reported" }
+        {
+          "keys": "assert_difference(expr, n=1) { }",
+          "desc": "expr changes by n (String/lambda/Array/Hash)"
+        },
+        {
+          "keys": "assert_no_difference(expr) { }",
+          "desc": "expr unchanged"
+        },
+        {
+          "keys": "assert_changes(expr, from:, to:) { }",
+          "desc": "value changes (optionally from to)"
+        },
+        {
+          "keys": "assert_no_changes(expr, from:) { }",
+          "desc": "value stays the same"
+        },
+        {
+          "keys": "assert_nothing_raised { }",
+          "desc": "block raises nothing"
+        },
+        {
+          "keys": "assert_raise(*exp) { }",
+          "desc": "alias of assert_raises"
+        },
+        {
+          "keys": "assert_queries_count(n, include_schema:) { }",
+          "desc": "exactly n SQL queries"
+        },
+        {
+          "keys": "assert_no_queries(include_schema:) { }",
+          "desc": "zero SQL queries"
+        },
+        {
+          "keys": "assert_queries_match(pattern, count:) { }",
+          "desc": "queries match Regexp pattern"
+        },
+        {
+          "keys": "assert_no_queries_match(pattern) { }",
+          "desc": "no query matches pattern"
+        },
+        {
+          "keys": "assert_error_reported(cls) { }",
+          "desc": "block reports via Rails.error"
+        },
+        {
+          "keys": "assert_no_error_reported { }",
+          "desc": "no error reported"
+        }
       ],
       "note": "Query assertions live in ActiveRecord::Assertions::QueryAssertions. Prefer callable/lambda forms; string form is eval'd in the test binding."
     },
@@ -114,14 +299,38 @@
         "end"
       ],
       "rows": [
-        { "keys": "assert_predicate article, :invalid?", "desc": "Nicer failure than assert invalid?" },
-        { "keys": "article.errors[:title]", "desc": "Array of messages for the attribute" },
-        { "keys": "errors.of_kind?(:title, :blank)", "desc": "Assert error type, not text (i18n-safe)" },
-        { "keys": "errors.full_messages", "desc": "Humanized strings" },
-        { "keys": "assert_includes Model.published, rec", "desc": "Scope includes record" },
-        { "keys": "assert_predicate article, :draft?", "desc": "Enum predicate" },
-        { "keys": "article.published!", "desc": "Enum bang setter" },
-        { "keys": "assert_changes -> { obj.status }, from:, to:", "desc": "State transition" }
+        {
+          "keys": "assert_predicate article, :invalid?",
+          "desc": "Nicer failure than assert invalid?"
+        },
+        {
+          "keys": "article.errors[:title]",
+          "desc": "Array of messages for the attribute"
+        },
+        {
+          "keys": "errors.of_kind?(:title, :blank)",
+          "desc": "Assert error type, not text (i18n-safe)"
+        },
+        {
+          "keys": "errors.full_messages",
+          "desc": "Humanized strings"
+        },
+        {
+          "keys": "assert_includes Model.published, rec",
+          "desc": "Scope includes record"
+        },
+        {
+          "keys": "assert_predicate article, :draft?",
+          "desc": "Enum predicate"
+        },
+        {
+          "keys": "article.published!",
+          "desc": "Enum bang setter"
+        },
+        {
+          "keys": "assert_changes -> { obj.status }, from:, to:",
+          "desc": "State transition"
+        }
       ],
       "note": "Prefer error symbols / of_kind? over exact message strings so i18n changes don't break tests."
     },
@@ -135,10 +344,22 @@
         "end"
       ],
       "rows": [
-        { "keys": "include ActiveModel::Lint::Tests", "desc": "API-conformance test suite" },
-        { "keys": "@model = obj", "desc": "Object under test (responds to to_model)" },
-        { "keys": "to_model, errors[], model_name", "desc": "Required API methods checked" },
-        { "keys": "persisted?, to_key, to_param, to_partial_path", "desc": "More required methods" }
+        {
+          "keys": "include ActiveModel::Lint::Tests",
+          "desc": "API-conformance test suite"
+        },
+        {
+          "keys": "@model = obj",
+          "desc": "Object under test (responds to to_model)"
+        },
+        {
+          "keys": "to_model, errors[], model_name",
+          "desc": "Required API methods checked"
+        },
+        {
+          "keys": "persisted?, to_key, to_param, to_partial_path",
+          "desc": "More required methods"
+        }
       ],
       "note": "Checks semantics, not correctness. include ActiveModel::Model (or ::API) to satisfy it."
     }

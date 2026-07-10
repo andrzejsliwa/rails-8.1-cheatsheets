@@ -8,8 +8,9 @@ VENV="$REFCARDS/.venv"
 
 echo "==> Creating venv at $VENV"
 python3 -m venv "$VENV"
-"$VENV/bin/pip" install --quiet --upgrade pip
-"$VENV/bin/pip" install --quiet playwright
+# Invoke pip via `python -m pip` so it keeps working even if the venv is later moved.
+"$VENV/bin/python" -m pip install --quiet --upgrade pip
+"$VENV/bin/python" -m pip install --quiet playwright pygments   # pygments = syntax highlighting
 
 echo "==> Downloading Chromium for Playwright (~150 MB, one time)"
 "$VENV/bin/python" -m playwright install chromium

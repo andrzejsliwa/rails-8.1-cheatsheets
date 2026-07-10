@@ -2,29 +2,73 @@
   "title": "Rails 8.1 · Autoloading & Zeitwerk",
   "subtitle": "Constant mapping, eager loading, reloading & inflections",
   "footer": "Source: guides.rubyonrails.org/autoloading_and_reloading_constants.html · Rails 8.1.3",
-  "page": { "size": "A4", "orientation": "portrait", "columns": 2 },
+  "page": {
+    "size": "A4",
+    "orientation": "portrait",
+    "columns": 1
+  },
   "palette": {
-    "map":     { "label": "mapping",     "color": "#1f6feb" },
-    "paths":   { "label": "paths",       "color": "#0e8a8f" },
-    "eager":   { "label": "eager/lazy",  "color": "#b9650b" },
-    "reload":  { "label": "reloading",   "color": "#6d28d9" },
-    "loaders": { "label": "autoloaders", "color": "#c2255c" },
-    "inflect": { "label": "inflections", "color": "#0a7d63" },
-    "shape":   { "label": "ignore/collapse", "color": "#475569" }
+    "map": {
+      "label": "mapping",
+      "color": "#1f6feb"
+    },
+    "paths": {
+      "label": "paths",
+      "color": "#0e8a8f"
+    },
+    "eager": {
+      "label": "eager/lazy",
+      "color": "#b9650b"
+    },
+    "reload": {
+      "label": "reloading",
+      "color": "#6d28d9"
+    },
+    "loaders": {
+      "label": "autoloaders",
+      "color": "#c2255c"
+    },
+    "inflect": {
+      "label": "inflections",
+      "color": "#0a7d63"
+    },
+    "shape": {
+      "label": "ignore/collapse",
+      "color": "#475569"
+    }
   },
   "legend": [
-    { "cap": "cmd", "cls": "", "text": "= method / config key" }
+    {
+      "cap": "cmd",
+      "cls": "",
+      "text": "= method / config key"
+    }
   ],
   "sections": [
     {
       "tool": "map",
       "title": "File ↔ constant mapping",
       "rows": [
-        { "keys": "app/models/user.rb", "desc": "→ User" },
-        { "keys": "app/controllers/users_controller.rb", "desc": "→ UsersController" },
-        { "keys": "admin/payments_controller.rb", "desc": "→ Admin::PaymentsController" },
-        { "keys": "concerns/trackable.rb", "desc": "→ Trackable (collapsed root)" },
-        { "keys": "lib/my_gem/parser.rb", "desc": "→ MyGem::Parser (if lib autoloaded)" }
+        {
+          "keys": "app/models/user.rb",
+          "desc": "→ User"
+        },
+        {
+          "keys": "app/controllers/users_controller.rb",
+          "desc": "→ UsersController"
+        },
+        {
+          "keys": "admin/payments_controller.rb",
+          "desc": "→ Admin::PaymentsController"
+        },
+        {
+          "keys": "concerns/trackable.rb",
+          "desc": "→ Trackable (collapsed root)"
+        },
+        {
+          "keys": "lib/my_gem/parser.rb",
+          "desc": "→ MyGem::Parser (if lib autoloaded)"
+        }
       ],
       "note": "Paths → constant paths via String#camelize. One top-level constant per file. Directories autovivify namespace modules — no explicit foo.rb needed."
     },
@@ -37,11 +81,26 @@
         "config.eager_load_paths     # eager at boot"
       ],
       "rows": [
-        { "keys": "autoload_paths", "desc": "Autoloaded + reloaded (main)" },
-        { "keys": "autoload_once_paths", "desc": "Autoloaded, NOT reloaded (once)" },
-        { "keys": "eager_load_paths", "desc": "Eager-loaded when eager_load=true" },
-        { "keys": "config.autoload_lib(ignore: %w[...])", "desc": "Autoload + eager-load lib (7.1+)" },
-        { "keys": "config.autoload_lib_once(ignore:)", "desc": "Non-reloadable lib" }
+        {
+          "keys": "autoload_paths",
+          "desc": "Autoloaded + reloaded (main)"
+        },
+        {
+          "keys": "autoload_once_paths",
+          "desc": "Autoloaded, NOT reloaded (once)"
+        },
+        {
+          "keys": "eager_load_paths",
+          "desc": "Eager-loaded when eager_load=true"
+        },
+        {
+          "keys": "config.autoload_lib(ignore: %w[...])",
+          "desc": "Autoload + eager-load lib (7.1+)"
+        },
+        {
+          "keys": "config.autoload_lib_once(ignore:)",
+          "desc": "Non-reloadable lib"
+        }
       ],
       "note": "All app/* except assets/javascript/views are in autoload + eager paths. Set at boot in application.rb; never mutate with << after boot."
     },
@@ -53,11 +112,26 @@
         "Rails.autoloaders.main.eager_load_dir(\"#{Rails.root}/app/models/shapes\")"
       ],
       "rows": [
-        { "keys": "config.eager_load", "desc": "false dev/test, true production" },
-        { "keys": "config.rake_eager_load", "desc": "false — rake skips eager load" },
-        { "keys": "lazy (dev/test)", "desc": "Load on first reference" },
-        { "keys": "eager (prod)", "desc": "eager_load_all at boot; surfaces NameError" },
-        { "keys": "eager_load_dir(path)", "desc": "Force-load one dir" }
+        {
+          "keys": "config.eager_load",
+          "desc": "false dev/test, true production"
+        },
+        {
+          "keys": "config.rake_eager_load",
+          "desc": "false — rake skips eager load"
+        },
+        {
+          "keys": "lazy (dev/test)",
+          "desc": "Load on first reference"
+        },
+        {
+          "keys": "eager (prod)",
+          "desc": "eager_load_all at boot; surfaces NameError"
+        },
+        {
+          "keys": "eager_load_dir(path)",
+          "desc": "Force-load one dir"
+        }
       ],
       "note": "Eager needed for thread safety and to discover STI / registered subclasses."
     },
@@ -70,11 +144,26 @@
         "end"
       ],
       "rows": [
-        { "keys": "config.enable_reloading", "desc": "true dev, false prod" },
-        { "keys": "reload! (console)", "desc": "Unload + re-autoload" },
-        { "keys": "Rails.application.reloader.reload!", "desc": "Manual reload" },
-        { "keys": "config.to_prepare do", "desc": "Runs on boot + each reload" },
-        { "keys": "config.after_initialize do", "desc": "Boot only" }
+        {
+          "keys": "config.enable_reloading",
+          "desc": "true dev, false prod"
+        },
+        {
+          "keys": "reload! (console)",
+          "desc": "Unload + re-autoload"
+        },
+        {
+          "keys": "Rails.application.reloader.reload!",
+          "desc": "Manual reload"
+        },
+        {
+          "keys": "config.to_prepare do",
+          "desc": "Runs on boot + each reload"
+        },
+        {
+          "keys": "config.after_initialize do",
+          "desc": "Boot only"
+        }
       ],
       "note": "Never cache reloadable classes — old object is stale after reload. Reference reloadable constants by name at call time."
     },
@@ -82,12 +171,30 @@
       "tool": "loaders",
       "title": "Rails.autoloaders",
       "rows": [
-        { "keys": "Rails.autoloaders.main", "desc": "Reloadable loader (autoload_paths)" },
-        { "keys": "Rails.autoloaders.once", "desc": "Non-reloadable (autoload_once_paths)" },
-        { "keys": "Rails.autoloaders.each { |l| }", "desc": "Iterate both" },
-        { "keys": "Rails.autoloaders.zeitwerk_enabled?", "desc": "true (always in 8.1)" },
-        { "keys": "Rails.autoloaders.log!", "desc": "Trace to $stdout" },
-        { "keys": "Rails.autoloaders.logger = Rails.logger", "desc": "Custom logger" }
+        {
+          "keys": "Rails.autoloaders.main",
+          "desc": "Reloadable loader (autoload_paths)"
+        },
+        {
+          "keys": "Rails.autoloaders.once",
+          "desc": "Non-reloadable (autoload_once_paths)"
+        },
+        {
+          "keys": "Rails.autoloaders.each { |l| }",
+          "desc": "Iterate both"
+        },
+        {
+          "keys": "Rails.autoloaders.zeitwerk_enabled?",
+          "desc": "true (always in 8.1)"
+        },
+        {
+          "keys": "Rails.autoloaders.log!",
+          "desc": "Trace to $stdout"
+        },
+        {
+          "keys": "Rails.autoloaders.logger = Rails.logger",
+          "desc": "Custom logger"
+        }
       ]
     },
     {
@@ -99,9 +206,18 @@
         "end"
       ],
       "rows": [
-        { "keys": "inflect.acronym \"HTML\"", "desc": "Global (also String#camelize)" },
-        { "keys": "autoloader.inflector.inflect(hash)", "desc": "Per-loader (file→constant only)" },
-        { "keys": "autoloader.inflector = Zeitwerk::Inflector.new", "desc": "Plain, no ActiveSupport" }
+        {
+          "keys": "inflect.acronym \"HTML\"",
+          "desc": "Global (also String#camelize)"
+        },
+        {
+          "keys": "autoloader.inflector.inflect(hash)",
+          "desc": "Per-loader (file→constant only)"
+        },
+        {
+          "keys": "autoloader.inflector = Zeitwerk::Inflector.new",
+          "desc": "Plain, no ActiveSupport"
+        }
       ],
       "note": "html_parser.rb → HtmlParser by default; teach inflector for HTMLParser. Put overrides in initializers (or application.rb if once loader is used)."
     },
@@ -113,9 +229,18 @@
         "Rails.autoloaders.main.push_dir(\"#{Rails.root}/app/services\", namespace: Services)"
       ],
       "rows": [
-        { "keys": "main.ignore(*paths)", "desc": "Exclude paths (globs ok)" },
-        { "keys": "main.collapse(*paths)", "desc": "Dir contributes no namespace" },
-        { "keys": "main.push_dir(path, namespace:)", "desc": "Map dir to a module" }
+        {
+          "keys": "main.ignore(*paths)",
+          "desc": "Exclude paths (globs ok)"
+        },
+        {
+          "keys": "main.collapse(*paths)",
+          "desc": "Dir contributes no namespace"
+        },
+        {
+          "keys": "main.push_dir(path, namespace:)",
+          "desc": "Map dir to a module"
+        }
       ],
       "note": "collapse/push_dir/ignore belong in application.rb (before autoloaders set up)."
     },
@@ -127,8 +252,14 @@
         "bin/rails runner 'Rails.autoloaders.main.dirs'"
       ],
       "rows": [
-        { "keys": "bin/rails zeitwerk:check", "desc": "Eager-load, report mismatches" },
-        { "keys": "Rails.autoloaders.main.dirs", "desc": "Inspect roots" }
+        {
+          "keys": "bin/rails zeitwerk:check",
+          "desc": "Eager-load, report mismatches"
+        },
+        {
+          "keys": "Rails.autoloaders.main.dirs",
+          "desc": "Inspect roots"
+        }
       ],
       "note": "Classic autoloader fully removed — no require_dependency, no classic mode. zeitwerk:check fails if a file doesn't define its expected constant."
     }

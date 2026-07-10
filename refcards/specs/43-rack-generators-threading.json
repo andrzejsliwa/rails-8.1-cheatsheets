@@ -2,19 +2,50 @@
   "title": "Rails 8.1 · Rack, Generators & Threading",
   "subtitle": "Middleware stack, custom generators/templates, and the code-execution contract",
   "footer": "Source: guides.rubyonrails.org (Rails on Rack · Generators · Threading) · Rails 8.1.3",
-  "page": { "size": "A4", "orientation": "portrait", "columns": 2 },
+  "page": {
+    "size": "A4",
+    "orientation": "portrait",
+    "columns": 1
+  },
   "palette": {
-    "rack":    { "label": "rack",      "color": "#1f6feb" },
-    "stack":   { "label": "stack",     "color": "#0e8a8f" },
-    "gen":     { "label": "generators","color": "#b9650b" },
-    "actions": { "label": "actions",   "color": "#6d28d9" },
-    "exec":    { "label": "executor",  "color": "#0a7d63" },
-    "current": { "label": "current",   "color": "#c2255c" },
-    "api":     { "label": "API",       "color": "#475569" }
+    "rack": {
+      "label": "rack",
+      "color": "#1f6feb"
+    },
+    "stack": {
+      "label": "stack",
+      "color": "#0e8a8f"
+    },
+    "gen": {
+      "label": "generators",
+      "color": "#b9650b"
+    },
+    "actions": {
+      "label": "actions",
+      "color": "#6d28d9"
+    },
+    "exec": {
+      "label": "executor",
+      "color": "#0a7d63"
+    },
+    "current": {
+      "label": "current",
+      "color": "#c2255c"
+    },
+    "api": {
+      "label": "API",
+      "color": "#475569"
+    }
   },
   "legend": [
-    { "cap": "cmd", "cls": "", "text": "= command / class / method" },
-    { "text": "N, NAME = fill in your value" }
+    {
+      "cap": "cmd",
+      "cls": "",
+      "text": "= command / class / method"
+    },
+    {
+      "text": "N, NAME = fill in your value"
+    }
   ],
   "sections": [
     {
@@ -26,9 +57,18 @@
         "run Rails.application"
       ],
       "rows": [
-        { "keys": "Rails.application.call(env)", "desc": "App IS the Rack app object" },
-        { "keys": "bin/rails middleware", "desc": "List whole stack, top = outermost" },
-        { "keys": "Rails::Server < Rack::Server", "desc": "Booted by bin/rails server" }
+        {
+          "keys": "Rails.application.call(env)",
+          "desc": "App IS the Rack app object"
+        },
+        {
+          "keys": "bin/rails middleware",
+          "desc": "List whole stack, top = outermost"
+        },
+        {
+          "keys": "Rails::Server < Rack::Server",
+          "desc": "Booted by bin/rails server"
+        }
       ]
     },
     {
@@ -40,28 +80,76 @@
         "config.middleware.insert_after   Rack::Runtime, MyMiddleware, \"arg\""
       ],
       "rows": [
-        { "keys": "use KLASS, *args, &block", "desc": "Append to bottom of stack" },
-        { "keys": "insert_before TARGET, KLASS", "desc": "Place above a target" },
-        { "keys": "insert_after TARGET, KLASS", "desc": "Place below a target" },
-        { "keys": "swap TARGET, KLASS", "desc": "Replace one middleware" },
-        { "keys": "move_before / move_after", "desc": "Relocate an existing entry" },
-        { "keys": "delete KLASS / delete! KLASS", "desc": "Remove (silent / raises if absent)" }
+        {
+          "keys": "use KLASS, *args, &block",
+          "desc": "Append to bottom of stack"
+        },
+        {
+          "keys": "insert_before TARGET, KLASS",
+          "desc": "Place above a target"
+        },
+        {
+          "keys": "insert_after TARGET, KLASS",
+          "desc": "Place below a target"
+        },
+        {
+          "keys": "swap TARGET, KLASS",
+          "desc": "Replace one middleware"
+        },
+        {
+          "keys": "move_before / move_after",
+          "desc": "Relocate an existing entry"
+        },
+        {
+          "keys": "delete KLASS / delete! KLASS",
+          "desc": "Remove (silent / raises if absent)"
+        }
       ]
     },
     {
       "tool": "stack",
       "title": "Default stack (8.1, outermost first)",
       "rows": [
-        { "keys": "ActionDispatch::HostAuthorization", "desc": "Host header allow-list" },
-        { "keys": "ActionDispatch::Static", "desc": "Serve public/ files" },
-        { "keys": "ActionDispatch::Executor", "desc": "Wrap request in the Executor" },
-        { "keys": "Rack::MethodOverride", "desc": "_method => PUT/PATCH/DELETE" },
-        { "keys": "ActionDispatch::RequestId / RemoteIp", "desc": "request_id, remote_ip" },
-        { "keys": "Rails::Rack::Logger", "desc": "Request + tagged logging" },
-        { "keys": "ActionDispatch::ShowExceptions", "desc": "Rescue -> error pages" },
-        { "keys": "ActionDispatch::Reloader / Callbacks", "desc": "Reload prep + to_prepare" },
-        { "keys": "Cookies / Session / Flash", "desc": "Session state middleware" },
-        { "keys": "run <YourApp>.routes", "desc": "The router endpoint" }
+        {
+          "keys": "ActionDispatch::HostAuthorization",
+          "desc": "Host header allow-list"
+        },
+        {
+          "keys": "ActionDispatch::Static",
+          "desc": "Serve public/ files"
+        },
+        {
+          "keys": "ActionDispatch::Executor",
+          "desc": "Wrap request in the Executor"
+        },
+        {
+          "keys": "Rack::MethodOverride",
+          "desc": "_method => PUT/PATCH/DELETE"
+        },
+        {
+          "keys": "ActionDispatch::RequestId / RemoteIp",
+          "desc": "request_id, remote_ip"
+        },
+        {
+          "keys": "Rails::Rack::Logger",
+          "desc": "Request + tagged logging"
+        },
+        {
+          "keys": "ActionDispatch::ShowExceptions",
+          "desc": "Rescue -> error pages"
+        },
+        {
+          "keys": "ActionDispatch::Reloader / Callbacks",
+          "desc": "Reload prep + to_prepare"
+        },
+        {
+          "keys": "Cookies / Session / Flash",
+          "desc": "Session state middleware"
+        },
+        {
+          "keys": "run <YourApp>.routes",
+          "desc": "The router endpoint"
+        }
       ]
     },
     {
@@ -94,42 +182,114 @@
         "end"
       ],
       "rows": [
-        { "keys": "Rails::Generators::Base", "desc": "No required argument" },
-        { "keys": "Rails::Generators::NamedBase", "desc": "First arg -> name, file_name, class_name" },
-        { "keys": "source_root PATH", "desc": "Where template/copy_file look" },
-        { "keys": "class_option / argument", "desc": "CLI option / positional arg" }
+        {
+          "keys": "Rails::Generators::Base",
+          "desc": "No required argument"
+        },
+        {
+          "keys": "Rails::Generators::NamedBase",
+          "desc": "First arg -> name, file_name, class_name"
+        },
+        {
+          "keys": "source_root PATH",
+          "desc": "Where template/copy_file look"
+        },
+        {
+          "keys": "class_option / argument",
+          "desc": "CLI option / positional arg"
+        }
       ]
     },
     {
       "tool": "actions",
       "title": "File-manipulation actions",
       "rows": [
-        { "keys": "create_file(path, content, opts)", "desc": "Write a new file" },
-        { "keys": "copy_file(src, dest)", "desc": "Verbatim copy from source_root" },
-        { "keys": "template(src, dest)", "desc": "Render ERB (.tt) with binding" },
-        { "keys": "directory(src, dest)", "desc": "Recursively copy/render a tree" },
-        { "keys": "gsub_file(path, /re/, repl)", "desc": "Regex replace in a file" },
-        { "keys": "inject_into_file(path, after:)", "desc": "Insert content at anchor" },
-        { "keys": "inject_into_class(path, Klass, c)", "desc": "Insert into a class body" },
-        { "keys": "append_to_file / prepend_to_file", "desc": "Add at end / start" },
-        { "keys": "remove_file(path)", "desc": "Delete a file" },
-        { "keys": "in_root / inside(dir)", "desc": "Run block in app root / a dir" }
+        {
+          "keys": "create_file(path, content, opts)",
+          "desc": "Write a new file"
+        },
+        {
+          "keys": "copy_file(src, dest)",
+          "desc": "Verbatim copy from source_root"
+        },
+        {
+          "keys": "template(src, dest)",
+          "desc": "Render ERB (.tt) with binding"
+        },
+        {
+          "keys": "directory(src, dest)",
+          "desc": "Recursively copy/render a tree"
+        },
+        {
+          "keys": "gsub_file(path, /re/, repl)",
+          "desc": "Regex replace in a file"
+        },
+        {
+          "keys": "inject_into_file(path, after:)",
+          "desc": "Insert content at anchor"
+        },
+        {
+          "keys": "inject_into_class(path, Klass, c)",
+          "desc": "Insert into a class body"
+        },
+        {
+          "keys": "append_to_file / prepend_to_file",
+          "desc": "Add at end / start"
+        },
+        {
+          "keys": "remove_file(path)",
+          "desc": "Delete a file"
+        },
+        {
+          "keys": "in_root / inside(dir)",
+          "desc": "Run block in app root / a dir"
+        }
       ]
     },
     {
       "tool": "actions",
       "title": "Application-template actions",
       "rows": [
-        { "keys": "gem(name, *args) / gem_group", "desc": "Add gem(s) to Gemfile" },
-        { "keys": "add_source(url) { }", "desc": "Add a gem source" },
-        { "keys": "environment(data, env:)", "desc": "Insert into application.rb / env" },
-        { "keys": "initializer(filename, data)", "desc": "Create config/initializers/*" },
-        { "keys": "route(routing_code)", "desc": "Prepend to config/routes.rb" },
-        { "keys": "generate(what, *args)", "desc": "Invoke another generator" },
-        { "keys": "rails_command(cmd) / rake(cmd)", "desc": "Run bin/rails / rake" },
-        { "keys": "run(cmd) / git(cmd)", "desc": "Shell / git command" },
-        { "keys": "after_bundle { }", "desc": "Fires once bundle install done" },
-        { "keys": "ask / yes? / no?", "desc": "Interactive prompts" }
+        {
+          "keys": "gem(name, *args) / gem_group",
+          "desc": "Add gem(s) to Gemfile"
+        },
+        {
+          "keys": "add_source(url) { }",
+          "desc": "Add a gem source"
+        },
+        {
+          "keys": "environment(data, env:)",
+          "desc": "Insert into application.rb / env"
+        },
+        {
+          "keys": "initializer(filename, data)",
+          "desc": "Create config/initializers/*"
+        },
+        {
+          "keys": "route(routing_code)",
+          "desc": "Prepend to config/routes.rb"
+        },
+        {
+          "keys": "generate(what, *args)",
+          "desc": "Invoke another generator"
+        },
+        {
+          "keys": "rails_command(cmd) / rake(cmd)",
+          "desc": "Run bin/rails / rake"
+        },
+        {
+          "keys": "run(cmd) / git(cmd)",
+          "desc": "Shell / git command"
+        },
+        {
+          "keys": "after_bundle { }",
+          "desc": "Fires once bundle install done"
+        },
+        {
+          "keys": "ask / yes? / no?",
+          "desc": "Interactive prompts"
+        }
       ]
     },
     {
@@ -147,11 +307,26 @@
         "end"
       ],
       "rows": [
-        { "keys": "hook_for :test_framework", "desc": "Invoke configured generator" },
-        { "keys": "invoke / invoke_all", "desc": "Run one / all hooked generators" },
-        { "keys": "lib/templates/<gen_path>/*.tt", "desc": "Override built-in templates" },
-        { "keys": "rails new blog -m ~/template.rb", "desc": "Apply template at creation" },
-        { "keys": "bin/rails app:template LOCATION=", "desc": "Apply template to existing app" }
+        {
+          "keys": "hook_for :test_framework",
+          "desc": "Invoke configured generator"
+        },
+        {
+          "keys": "invoke / invoke_all",
+          "desc": "Run one / all hooked generators"
+        },
+        {
+          "keys": "lib/templates/<gen_path>/*.tt",
+          "desc": "Override built-in templates"
+        },
+        {
+          "keys": "rails new blog -m ~/template.rb",
+          "desc": "Apply template at creation"
+        },
+        {
+          "keys": "bin/rails app:template LOCATION=",
+          "desc": "Apply template to existing app"
+        }
       ]
     },
     {
@@ -169,9 +344,18 @@
         "end"
       ],
       "rows": [
-        { "keys": "assert_file / assert_no_file", "desc": "File presence assertions" },
-        { "keys": "assert_migration", "desc": "A migration was created" },
-        { "keys": "assert_class_method / _instance_", "desc": "Generated method assertions" }
+        {
+          "keys": "assert_file / assert_no_file",
+          "desc": "File presence assertions"
+        },
+        {
+          "keys": "assert_migration",
+          "desc": "A migration was created"
+        },
+        {
+          "keys": "assert_class_method / _instance_",
+          "desc": "Generated method assertions"
+        }
       ]
     },
     {
@@ -186,11 +370,26 @@
         "end"
       ],
       "rows": [
-        { "keys": "executor.wrap { ... }", "desc": "One safe unit of app work" },
-        { "keys": "executor.run! / state.complete!", "desc": "Manual streaming boundaries" },
-        { "keys": "to_run / to_complete", "desc": "Before / after callbacks" },
-        { "keys": "reloader.wrap { ... }", "desc": "Loop picking up code reloads" },
-        { "keys": "before/after_class_unload", "desc": "Reloader-only unload hooks" }
+        {
+          "keys": "executor.wrap { ... }",
+          "desc": "One safe unit of app work"
+        },
+        {
+          "keys": "executor.run! / state.complete!",
+          "desc": "Manual streaming boundaries"
+        },
+        {
+          "keys": "to_run / to_complete",
+          "desc": "Before / after callbacks"
+        },
+        {
+          "keys": "reloader.wrap { ... }",
+          "desc": "Loop picking up code reloads"
+        },
+        {
+          "keys": "before/after_class_unload",
+          "desc": "Reloader-only unload hooks"
+        }
       ],
       "note": "Library invoking app code -> executor.wrap; long-running process wanting reloads -> reloader.wrap."
     },
@@ -203,9 +402,18 @@
         "end"
       ],
       "rows": [
-        { "keys": "interlock.permit_concurrent_loads", "desc": "Allow autoloads during blocking I/O" },
-        { "keys": "interlock.loading / running", "desc": "Serialize autoload vs run threads" },
-        { "keys": "config.allow_concurrency", "desc": "Only matters when reloading on" }
+        {
+          "keys": "interlock.permit_concurrent_loads",
+          "desc": "Allow autoloads during blocking I/O"
+        },
+        {
+          "keys": "interlock.loading / running",
+          "desc": "Serialize autoload vs run threads"
+        },
+        {
+          "keys": "config.allow_concurrency",
+          "desc": "Only matters when reloading on"
+        }
       ],
       "note": "In production classes are eager-loaded; the interlock is a no-op."
     },
@@ -223,11 +431,26 @@
         "Current.user = authenticated_user"
       ],
       "rows": [
-        { "keys": "attribute :account, :user", "desc": "Declare per-request globals" },
-        { "keys": "resets { ... }", "desc": "Cleanup run on reset" },
-        { "keys": "Current.reset / Current.set(...) {}", "desc": "Manual / scoped reset" },
-        { "keys": "ForkTracker.after_fork(&block)", "desc": "Children reconnect AR pool" },
-        { "keys": "clear_all_connections!", "desc": "In child when forking manually" }
+        {
+          "keys": "attribute :account, :user",
+          "desc": "Declare per-request globals"
+        },
+        {
+          "keys": "resets { ... }",
+          "desc": "Cleanup run on reset"
+        },
+        {
+          "keys": "Current.reset / Current.set(...) {}",
+          "desc": "Manual / scoped reset"
+        },
+        {
+          "keys": "ForkTracker.after_fork(&block)",
+          "desc": "Children reconnect AR pool"
+        },
+        {
+          "keys": "clear_all_connections!",
+          "desc": "In child when forking manually"
+        }
       ],
       "note": "Storage is per-thread; auto-reset before/after every request and job. Don't overload it as a global store."
     },
@@ -235,15 +458,42 @@
       "tool": "api",
       "title": "Key API — classes & methods",
       "rows": [
-        { "keys": "ActiveSupport::Executor", "desc": "wrap, run!, complete!, to_run, to_complete" },
-        { "keys": "ActiveSupport::Reloader", "desc": "wrap, check!, reload!, class-unload hooks" },
-        { "keys": "ActiveSupport::CurrentAttributes", "desc": "attribute, resets, .reset, .set, .instance" },
-        { "keys": "Dependencies::Interlock", "desc": "permit_concurrent_loads, loading, running" },
-        { "keys": "ActiveSupport::ForkTracker", "desc": "after_fork(&block)" },
-        { "keys": "ActionDispatch::MiddlewareStack", "desc": "use, insert_*, swap, move_*, delete" },
-        { "keys": "Rails::Generators::Base", "desc": "source_root, hook_for, class_option, argument" },
-        { "keys": "Rails::Generators::NamedBase", "desc": "name, file_name, class_name, namespaced?" },
-        { "keys": "Rails::Generators::Actions", "desc": "gem, route, initializer, after_bundle" }
+        {
+          "keys": "ActiveSupport::Executor",
+          "desc": "wrap, run!, complete!, to_run, to_complete"
+        },
+        {
+          "keys": "ActiveSupport::Reloader",
+          "desc": "wrap, check!, reload!, class-unload hooks"
+        },
+        {
+          "keys": "ActiveSupport::CurrentAttributes",
+          "desc": "attribute, resets, .reset, .set, .instance"
+        },
+        {
+          "keys": "Dependencies::Interlock",
+          "desc": "permit_concurrent_loads, loading, running"
+        },
+        {
+          "keys": "ActiveSupport::ForkTracker",
+          "desc": "after_fork(&block)"
+        },
+        {
+          "keys": "ActionDispatch::MiddlewareStack",
+          "desc": "use, insert_*, swap, move_*, delete"
+        },
+        {
+          "keys": "Rails::Generators::Base",
+          "desc": "source_root, hook_for, class_option, argument"
+        },
+        {
+          "keys": "Rails::Generators::NamedBase",
+          "desc": "name, file_name, class_name, namespaced?"
+        },
+        {
+          "keys": "Rails::Generators::Actions",
+          "desc": "gem, route, initializer, after_bundle"
+        }
       ]
     }
   ]

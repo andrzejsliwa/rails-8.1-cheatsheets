@@ -2,18 +2,47 @@
   "title": "Rails 8.1 · Controller & Integration Testing",
   "subtitle": "ActionDispatch::IntegrationTest — requests, responses, routing, JSON & auth",
   "footer": "Source: guides.rubyonrails.org/testing.html · Rails 8.1.3",
-  "page": { "size": "A4", "orientation": "portrait", "columns": 3 },
+  "page": {
+    "size": "A4",
+    "orientation": "portrait",
+    "columns": 1
+  },
   "palette": {
-    "helpers":  { "label": "requests",     "color": "#1f6feb" },
-    "session":  { "label": "sessions",     "color": "#0e8a8f" },
-    "response": { "label": "response",     "color": "#b9650b" },
-    "status":   { "label": "status codes", "color": "#c2255c" },
-    "routing":  { "label": "routing",      "color": "#6d28d9" },
-    "json":     { "label": "json/upload",  "color": "#0a7d63" },
-    "auth":     { "label": "auth",         "color": "#475569" }
+    "helpers": {
+      "label": "requests",
+      "color": "#1f6feb"
+    },
+    "session": {
+      "label": "sessions",
+      "color": "#0e8a8f"
+    },
+    "response": {
+      "label": "response",
+      "color": "#b9650b"
+    },
+    "status": {
+      "label": "status codes",
+      "color": "#c2255c"
+    },
+    "routing": {
+      "label": "routing",
+      "color": "#6d28d9"
+    },
+    "json": {
+      "label": "json/upload",
+      "color": "#0a7d63"
+    },
+    "auth": {
+      "label": "auth",
+      "color": "#475569"
+    }
   },
   "legend": [
-    { "cap": "cmd", "cls": "", "text": "= assertion / helper" }
+    {
+      "cap": "cmd",
+      "cls": "",
+      "text": "= assertion / helper"
+    }
   ],
   "sections": [
     {
@@ -25,13 +54,34 @@
         "get url, xhr: true, headers: {...}"
       ],
       "rows": [
-        { "keys": "get(path, params:, headers:, env:, xhr:, as:)", "desc": "GET through full stack" },
-        { "keys": "post/patch/put/delete/head/options", "desc": "Same signature, other verbs" },
-        { "keys": "process(method, path, ...)", "desc": "Underlying primitive; returns status" },
-        { "keys": "params: (Hash/String)", "desc": "Query for GET, body for POST" },
-        { "keys": "headers: { \"HTTP_REFERER\" => ... }", "desc": "Rack env headers" },
-        { "keys": "xhr: true", "desc": "Simulate XMLHttpRequest" },
-        { "keys": "as: :json", "desc": "Encode body + set Content-Type/Accept" }
+        {
+          "keys": "get(path, params:, headers:, env:, xhr:, as:)",
+          "desc": "GET through full stack"
+        },
+        {
+          "keys": "post/patch/put/delete/head/options",
+          "desc": "Same signature, other verbs"
+        },
+        {
+          "keys": "process(method, path, ...)",
+          "desc": "Underlying primitive; returns status"
+        },
+        {
+          "keys": "params: (Hash/String)",
+          "desc": "Query for GET, body for POST"
+        },
+        {
+          "keys": "headers: { \"HTTP_REFERER\" => ... }",
+          "desc": "Rack env headers"
+        },
+        {
+          "keys": "xhr: true",
+          "desc": "Simulate XMLHttpRequest"
+        },
+        {
+          "keys": "as: :json",
+          "desc": "Encode body + set Content-Type/Accept"
+        }
       ],
       "note": "Use *_url / *_path helpers; drives a real request through middleware + router."
     },
@@ -39,12 +89,30 @@
       "tool": "session",
       "title": "Redirects & sessions",
       "rows": [
-        { "keys": "follow_redirect!", "desc": "Follow ONE redirect (re-issues as GET)" },
-        { "keys": "open_session { |s| }", "desc": "Fresh isolated session (cookies/session)" },
-        { "keys": "https!(true) / https?", "desc": "Use HTTPS for requests" },
-        { "keys": "host!(\"my.example.com\")", "desc": "Set Host for generated URLs" },
-        { "keys": "reset!", "desc": "Wipe cookies/session state" },
-        { "keys": "cookies", "desc": "Cookie jar from last response" }
+        {
+          "keys": "follow_redirect!",
+          "desc": "Follow ONE redirect (re-issues as GET)"
+        },
+        {
+          "keys": "open_session { |s| }",
+          "desc": "Fresh isolated session (cookies/session)"
+        },
+        {
+          "keys": "https!(true) / https?",
+          "desc": "Use HTTPS for requests"
+        },
+        {
+          "keys": "host!(\"my.example.com\")",
+          "desc": "Set Host for generated URLs"
+        },
+        {
+          "keys": "reset!",
+          "desc": "Wipe cookies/session state"
+        },
+        {
+          "keys": "cookies",
+          "desc": "Cookie jar from last response"
+        }
       ],
       "note": "307/308 preserve the verb. One implicit session per test; session/cookies/flash persist across requests."
     },
@@ -52,14 +120,38 @@
       "tool": "response",
       "title": "Response & request objects",
       "rows": [
-        { "keys": "response.status", "desc": "Integer status code" },
-        { "keys": "response.body", "desc": "Raw body string" },
-        { "keys": "response.parsed_body", "desc": "Parsed per Content-Type (Hash/Nokogiri)" },
-        { "keys": "response.media_type", "desc": "Type without charset" },
-        { "keys": "response.content_type", "desc": "Full header with charset" },
-        { "keys": "response.headers[\"Location\"]", "desc": "Headers / redirect target" },
-        { "keys": "flash[:notice] / session[:user_id]", "desc": "Flash / session set by action" },
-        { "keys": "cookies[:remember]", "desc": "Cookie jar (read set / seed request)" }
+        {
+          "keys": "response.status",
+          "desc": "Integer status code"
+        },
+        {
+          "keys": "response.body",
+          "desc": "Raw body string"
+        },
+        {
+          "keys": "response.parsed_body",
+          "desc": "Parsed per Content-Type (Hash/Nokogiri)"
+        },
+        {
+          "keys": "response.media_type",
+          "desc": "Type without charset"
+        },
+        {
+          "keys": "response.content_type",
+          "desc": "Full header with charset"
+        },
+        {
+          "keys": "response.headers[\"Location\"]",
+          "desc": "Headers / redirect target"
+        },
+        {
+          "keys": "flash[:notice] / session[:user_id]",
+          "desc": "Flash / session set by action"
+        },
+        {
+          "keys": "cookies[:remember]",
+          "desc": "Cookie jar (read set / seed request)"
+        }
       ],
       "note": "Use response.parsed_body, not JSON.parse(response.body) — it respects Content-Type."
     },
@@ -67,15 +159,42 @@
       "tool": "response",
       "title": "Response assertions",
       "rows": [
-        { "keys": "assert_response :success", "desc": "Status 200-299" },
-        { "keys": "assert_response :redirect", "desc": "Status 300-399" },
-        { "keys": "assert_response :missing", "desc": "Status 404" },
-        { "keys": "assert_response :error", "desc": "Status 500-599" },
-        { "keys": "assert_response 201", "desc": "Exact integer code" },
-        { "keys": "assert_response :created", "desc": "Symbolic code" },
-        { "keys": "assert_redirected_to path", "desc": "Redirects to URL/route/object" },
-        { "keys": "assert_redirected_to @article", "desc": "Model -> its show path" },
-        { "keys": "assert_redirected_to \"/x\", status: :moved_permanently", "desc": "Optional status" }
+        {
+          "keys": "assert_response :success",
+          "desc": "Status 200-299"
+        },
+        {
+          "keys": "assert_response :redirect",
+          "desc": "Status 300-399"
+        },
+        {
+          "keys": "assert_response :missing",
+          "desc": "Status 404"
+        },
+        {
+          "keys": "assert_response :error",
+          "desc": "Status 500-599"
+        },
+        {
+          "keys": "assert_response 201",
+          "desc": "Exact integer code"
+        },
+        {
+          "keys": "assert_response :created",
+          "desc": "Symbolic code"
+        },
+        {
+          "keys": "assert_redirected_to path",
+          "desc": "Redirects to URL/route/object"
+        },
+        {
+          "keys": "assert_redirected_to @article",
+          "desc": "Model -> its show path"
+        },
+        {
+          "keys": "assert_redirected_to \"/x\", status: :moved_permanently",
+          "desc": "Optional status"
+        }
       ],
       "note": "assert_template / assigns were removed from core — assert on rendered output or observable behavior."
     },
@@ -83,17 +202,50 @@
       "tool": "status",
       "title": "Status symbols (Rack)",
       "rows": [
-        { "keys": ":ok 200 / :created 201", "desc": "Success" },
-        { "keys": ":accepted 202 / :no_content 204", "desc": "Success" },
-        { "keys": ":moved_permanently 301 / :found 302", "desc": "Redirect" },
-        { "keys": ":see_other 303 / :not_modified 304", "desc": "Redirect" },
-        { "keys": ":temporary_redirect 307 / :permanent_redirect 308", "desc": "Redirect (verb-preserving)" },
-        { "keys": ":bad_request 400 / :unauthorized 401", "desc": "Client error" },
-        { "keys": ":forbidden 403 / :not_found 404", "desc": "Client error" },
-        { "keys": ":method_not_allowed 405 / :not_acceptable 406", "desc": "Client error" },
-        { "keys": ":conflict 409 / :unprocessable_content 422", "desc": "Client error (8.1 name)" },
-        { "keys": ":too_many_requests 429", "desc": "Rate limited" },
-        { "keys": ":internal_server_error 500 / :service_unavailable 503", "desc": "Server error" }
+        {
+          "keys": ":ok 200 / :created 201",
+          "desc": "Success"
+        },
+        {
+          "keys": ":accepted 202 / :no_content 204",
+          "desc": "Success"
+        },
+        {
+          "keys": ":moved_permanently 301 / :found 302",
+          "desc": "Redirect"
+        },
+        {
+          "keys": ":see_other 303 / :not_modified 304",
+          "desc": "Redirect"
+        },
+        {
+          "keys": ":temporary_redirect 307 / :permanent_redirect 308",
+          "desc": "Redirect (verb-preserving)"
+        },
+        {
+          "keys": ":bad_request 400 / :unauthorized 401",
+          "desc": "Client error"
+        },
+        {
+          "keys": ":forbidden 403 / :not_found 404",
+          "desc": "Client error"
+        },
+        {
+          "keys": ":method_not_allowed 405 / :not_acceptable 406",
+          "desc": "Client error"
+        },
+        {
+          "keys": ":conflict 409 / :unprocessable_content 422",
+          "desc": "Client error (8.1 name)"
+        },
+        {
+          "keys": ":too_many_requests 429",
+          "desc": "Rate limited"
+        },
+        {
+          "keys": ":internal_server_error 500 / :service_unavailable 503",
+          "desc": "Server error"
+        }
       ],
       "note": "422 canonical symbol is :unprocessable_content (8.1); :unprocessable_entity still aliases to 422."
     },
@@ -107,10 +259,22 @@
         "assert_routing \"/home\", controller: \"home\", action: \"index\""
       ],
       "rows": [
-        { "keys": "assert_generates(path, options)", "desc": "options -> path" },
-        { "keys": "assert_recognizes(options, path)", "desc": "path -> options ({path:, method:})" },
-        { "keys": "assert_routing(path, options)", "desc": "Round-trips both ways" },
-        { "keys": "with_routing { |set| }", "desc": "Swap temporary RouteSet in block" }
+        {
+          "keys": "assert_generates(path, options)",
+          "desc": "options -> path"
+        },
+        {
+          "keys": "assert_recognizes(options, path)",
+          "desc": "path -> options ({path:, method:})"
+        },
+        {
+          "keys": "assert_routing(path, options)",
+          "desc": "Round-trips both ways"
+        },
+        {
+          "keys": "with_routing { |set| }",
+          "desc": "Swap temporary RouteSet in block"
+        }
       ]
     },
     {
@@ -122,11 +286,26 @@
         "body = response.parsed_body"
       ],
       "rows": [
-        { "keys": "as: :json", "desc": "Encode params + set Content-Type/Accept" },
-        { "keys": "response.parsed_body", "desc": "Parsed Hash (no JSON.parse)" },
-        { "keys": "assert_response :unprocessable_content", "desc": "422 on invalid (8.1)" },
-        { "keys": "assert_difference(\"Model.count\") { }", "desc": "Assert row created around request" },
-        { "keys": "assert_equal \"application/json\", response.media_type", "desc": "Assert content type" }
+        {
+          "keys": "as: :json",
+          "desc": "Encode params + set Content-Type/Accept"
+        },
+        {
+          "keys": "response.parsed_body",
+          "desc": "Parsed Hash (no JSON.parse)"
+        },
+        {
+          "keys": "assert_response :unprocessable_content",
+          "desc": "422 on invalid (8.1)"
+        },
+        {
+          "keys": "assert_difference(\"Model.count\") { }",
+          "desc": "Assert row created around request"
+        },
+        {
+          "keys": "assert_equal \"application/json\", response.media_type",
+          "desc": "Assert content type"
+        }
       ]
     },
     {
@@ -137,10 +316,22 @@
         "patch user_url(@user), params: { user: { avatar: file } }"
       ],
       "rows": [
-        { "keys": "fixture_file_upload(path, mime, binary=false)", "desc": "Rack::Test::UploadedFile" },
-        { "keys": "file_fixture_upload(...)", "desc": "Alias" },
-        { "keys": "(path)", "desc": "Relative to test/fixtures/files" },
-        { "keys": "assert @user.reload.avatar.attached?", "desc": "Active Storage assertion" }
+        {
+          "keys": "fixture_file_upload(path, mime, binary=false)",
+          "desc": "Rack::Test::UploadedFile"
+        },
+        {
+          "keys": "file_fixture_upload(...)",
+          "desc": "Alias"
+        },
+        {
+          "keys": "(path)",
+          "desc": "Relative to test/fixtures/files"
+        },
+        {
+          "keys": "assert @user.reload.avatar.attached?",
+          "desc": "Active Storage assertion"
+        }
       ]
     },
     {
@@ -151,11 +342,26 @@
         "  HttpAuthentication::Basic.encode_credentials(\"user\",\"pw\") }"
       ],
       "rows": [
-        { "keys": "headers: { \"HTTP_REFERER\" => ... }", "desc": "Custom referer / headers" },
-        { "keys": "get url, xhr: true", "desc": "AJAX; request.xhr? is true" },
-        { "keys": "Basic.encode_credentials(user, pw)", "desc": "HTTP Basic auth header" },
-        { "keys": "Token.encode_credentials(\"SECRET\")", "desc": "Token auth header" },
-        { "keys": "sign_in_as(user) via post session_url", "desc": "Log in through the real endpoint" }
+        {
+          "keys": "headers: { \"HTTP_REFERER\" => ... }",
+          "desc": "Custom referer / headers"
+        },
+        {
+          "keys": "get url, xhr: true",
+          "desc": "AJAX; request.xhr? is true"
+        },
+        {
+          "keys": "Basic.encode_credentials(user, pw)",
+          "desc": "HTTP Basic auth header"
+        },
+        {
+          "keys": "Token.encode_credentials(\"SECRET\")",
+          "desc": "Token auth header"
+        },
+        {
+          "keys": "sign_in_as(user) via post session_url",
+          "desc": "Log in through the real endpoint"
+        }
       ],
       "note": "Rails 8 auth: post session_url sets the signed cookie the middleware reads next request."
     }

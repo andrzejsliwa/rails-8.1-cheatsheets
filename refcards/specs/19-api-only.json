@@ -2,18 +2,47 @@
   "title": "Rails 8.1 · API-only Applications",
   "subtitle": "--api apps, ActionController::API, JSON",
   "footer": "Source: guides.rubyonrails.org (Using Rails for API-only Applications) · Rails 8.1.3",
-  "page": { "size": "A4", "orientation": "portrait", "columns": 2 },
+  "page": {
+    "size": "A4",
+    "orientation": "portrait",
+    "columns": 1
+  },
   "palette": {
-    "setup":      { "label": "setup",         "color": "#1f6feb" },
-    "middleware": { "label": "middleware",    "color": "#0e8a8f" },
-    "controller": { "label": "API controller","color": "#b9650b" },
-    "json":       { "label": "render json",   "color": "#6d28d9" },
-    "serialize":  { "label": "serialization", "color": "#0a7d63" },
-    "routes":     { "label": "versioning/CORS","color": "#c2255c" },
-    "errors":     { "label": "errors/auth",   "color": "#475569" }
+    "setup": {
+      "label": "setup",
+      "color": "#1f6feb"
+    },
+    "middleware": {
+      "label": "middleware",
+      "color": "#0e8a8f"
+    },
+    "controller": {
+      "label": "API controller",
+      "color": "#b9650b"
+    },
+    "json": {
+      "label": "render json",
+      "color": "#6d28d9"
+    },
+    "serialize": {
+      "label": "serialization",
+      "color": "#0a7d63"
+    },
+    "routes": {
+      "label": "versioning/CORS",
+      "color": "#c2255c"
+    },
+    "errors": {
+      "label": "errors/auth",
+      "color": "#475569"
+    }
   },
   "legend": [
-    { "cap": "cmd", "cls": "", "text": "= method / route" }
+    {
+      "cap": "cmd",
+      "cls": "",
+      "text": "= method / route"
+    }
   ],
   "sections": [
     {
@@ -25,9 +54,18 @@
         "config.api_only = true"
       ],
       "rows": [
-        { "keys": "rails new my_api --api", "desc": "Generate an API-only app" },
-        { "keys": "config.api_only = true", "desc": "Convert an existing app" },
-        { "keys": "ApplicationController < ActionController::API", "desc": "Base for API controllers" }
+        {
+          "keys": "rails new my_api --api",
+          "desc": "Generate an API-only app"
+        },
+        {
+          "keys": "config.api_only = true",
+          "desc": "Convert an existing app"
+        },
+        {
+          "keys": "ApplicationController < ActionController::API",
+          "desc": "Base for API controllers"
+        }
       ],
       "note": "config.api_only = true also sets debug_exception_response_format = :api (JSON error bodies in dev, no HTML debug page)."
     },
@@ -40,11 +78,26 @@
         "config.middleware.delete Rack::Sendfile"
       ],
       "rows": [
-        { "keys": "bin/rails middleware", "desc": "Inspect the middleware stack" },
-        { "keys": "config.middleware.use ActionDispatch::Cookies", "desc": "Add cookies back" },
-        { "keys": "config.middleware.use ActionDispatch::Session::CookieStore", "desc": "Add sessions back" },
-        { "keys": "config.middleware.use Rack::MethodOverride", "desc": "Add method override" },
-        { "keys": "config.middleware.delete X", "desc": "Remove middleware" }
+        {
+          "keys": "bin/rails middleware",
+          "desc": "Inspect the middleware stack"
+        },
+        {
+          "keys": "config.middleware.use ActionDispatch::Cookies",
+          "desc": "Add cookies back"
+        },
+        {
+          "keys": "config.middleware.use ActionDispatch::Session::CookieStore",
+          "desc": "Add sessions back"
+        },
+        {
+          "keys": "config.middleware.use Rack::MethodOverride",
+          "desc": "Add method override"
+        },
+        {
+          "keys": "config.middleware.delete X",
+          "desc": "Remove middleware"
+        }
       ],
       "note": "Excluded vs full stack: Cookies, Session, Flash, MethodOverride, ContentSecurityPolicy. Kept: RequestId, RemoteIp, ServerTiming, Rack::ETag / ConditionalGet, etc."
     },
@@ -58,10 +111,22 @@
         "end"
       ],
       "rows": [
-        { "keys": "include ...HttpAuthentication::Token::ControllerMethods", "desc": "Add token auth" },
-        { "keys": "include ActionController::Cookies", "desc": "Add cookies (needs middleware)" },
-        { "keys": "include AbstractController::Translation", "desc": "Add t() / l()" },
-        { "keys": "include ActionController::Live", "desc": "Add live streaming" }
+        {
+          "keys": "include ...HttpAuthentication::Token::ControllerMethods",
+          "desc": "Add token auth"
+        },
+        {
+          "keys": "include ActionController::Cookies",
+          "desc": "Add cookies (needs middleware)"
+        },
+        {
+          "keys": "include AbstractController::Translation",
+          "desc": "Add t() / l()"
+        },
+        {
+          "keys": "include ActionController::Live",
+          "desc": "Add live streaming"
+        }
       ],
       "note": "Leaner than Base: no layouts, views, cookies, flash, CSRF, browser HTTP caching. Included: UrlFor, Redirecting, Renderers::All, ConditionalGet, StrongParameters, DataStreaming, Rescue, ParamsWrapper, Head."
     },
@@ -74,10 +139,22 @@
         "render json: { errors: group.errors }, status: :unprocessable_content"
       ],
       "rows": [
-        { "keys": "render json: Group.all", "desc": "Array/Relation → JSON" },
-        { "keys": "render json: obj, status: :created, location:", "desc": "Created + Location header" },
-        { "keys": "render json: { errors: ... }, status: :unprocessable_content", "desc": "422 errors (8.1 name)" },
-        { "keys": "params.expect(group: [:name, :description])", "desc": "Strong params for the API" }
+        {
+          "keys": "render json: Group.all",
+          "desc": "Array/Relation → JSON"
+        },
+        {
+          "keys": "render json: obj, status: :created, location:",
+          "desc": "Created + Location header"
+        },
+        {
+          "keys": "render json: { errors: ... }, status: :unprocessable_content",
+          "desc": "422 errors (8.1 name)"
+        },
+        {
+          "keys": "params.expect(group: [:name, :description])",
+          "desc": "Strong params for the API"
+        }
       ],
       "note": "8.1: :unprocessable_entity renamed :unprocessable_content (both = 422). JSON request bodies auto-parsed into params; render json: calls to_json (honors as_json)."
     },
@@ -90,9 +167,18 @@
         "json.members @group.members, :id, :email"
       ],
       "rows": [
-        { "keys": "def as_json(opts={}) = super(only:, methods:)", "desc": "Override on the model" },
-        { "keys": "json.extract! @group, :id, :name", "desc": "Jbuilder view" },
-        { "keys": "render json: GroupSerializer.new(@group).to_json", "desc": "Serializer gem" }
+        {
+          "keys": "def as_json(opts={}) = super(only:, methods:)",
+          "desc": "Override on the model"
+        },
+        {
+          "keys": "json.extract! @group, :id, :name",
+          "desc": "Jbuilder view"
+        },
+        {
+          "keys": "render json: GroupSerializer.new(@group).to_json",
+          "desc": "Serializer gem"
+        }
       ],
       "note": "Options: ActiveModel::Serializers, alba, blueprinter (all gems)."
     },
@@ -106,9 +192,18 @@
         "end"
       ],
       "rows": [
-        { "keys": "namespace :api do namespace :v1 do ...", "desc": "Path-based versioning" },
-        { "keys": "scope module: :v1, constraints: ApiVersion.new(1)", "desc": "Header/Accept versioning" },
-        { "keys": "defaults: { format: :json }", "desc": "Default response format" }
+        {
+          "keys": "namespace :api do namespace :v1 do ...",
+          "desc": "Path-based versioning"
+        },
+        {
+          "keys": "scope module: :v1, constraints: ApiVersion.new(1)",
+          "desc": "Header/Accept versioning"
+        },
+        {
+          "keys": "defaults: { format: :json }",
+          "desc": "Default response format"
+        }
       ],
       "note": "ApiVersion#matches?(req) checks req.headers[\"Accept\"] for a vendor MIME like application/vnd.myapp.v1."
     },
@@ -126,11 +221,26 @@
         "end"
       ],
       "rows": [
-        { "keys": "gem \"rack-cors\"", "desc": "Add the gem" },
-        { "keys": "insert_before 0, Rack::Cors do ...", "desc": "Register CORS middleware" },
-        { "keys": "origins \"example.com\"", "desc": "Allowed origins" },
-        { "keys": "resource \"*\", headers: :any, methods: [...]", "desc": "Per-resource rules" },
-        { "keys": "expose: %w[Authorization], credentials: false", "desc": "Expose headers / creds" }
+        {
+          "keys": "gem \"rack-cors\"",
+          "desc": "Add the gem"
+        },
+        {
+          "keys": "insert_before 0, Rack::Cors do ...",
+          "desc": "Register CORS middleware"
+        },
+        {
+          "keys": "origins \"example.com\"",
+          "desc": "Allowed origins"
+        },
+        {
+          "keys": "resource \"*\", headers: :any, methods: [...]",
+          "desc": "Per-resource rules"
+        },
+        {
+          "keys": "expose: %w[Authorization], credentials: false",
+          "desc": "Expose headers / creds"
+        }
       ],
       "note": "--api apps ship this initializer commented out. origins \"*\" is incompatible with credentials: true."
     },
@@ -143,10 +253,22 @@
         "end"
       ],
       "rows": [
-        { "keys": "rescue_from Error do |e| render json: ...", "desc": "JSON error handler" },
-        { "keys": "authenticate_or_request_with_http_token { |token, _| ... }", "desc": "Token auth" },
-        { "keys": "stale?(group, public: true)", "desc": "Conditional GET (works in API)" },
-        { "keys": "rate_limit to: 100, within: 1.minute", "desc": "Rate limiting (works in API)" }
+        {
+          "keys": "rescue_from Error do |e| render json: ...",
+          "desc": "JSON error handler"
+        },
+        {
+          "keys": "authenticate_or_request_with_http_token { |token, _| ... }",
+          "desc": "Token auth"
+        },
+        {
+          "keys": "stale?(group, public: true)",
+          "desc": "Conditional GET (works in API)"
+        },
+        {
+          "keys": "rate_limit to: 100, within: 1.minute",
+          "desc": "Rate limiting (works in API)"
+        }
       ],
       "note": "No cookies/session/flash/CSRF by default — use token/JWT auth, not protect_from_forgery. rate_limit, ETags, send_file work; live streaming & cookies must be included. render json: model.errors → {field: [msgs]}; wrap it for a stable contract."
     }

@@ -2,32 +2,85 @@
   "title": "Rails 8.1 · Project Structure & Config",
   "subtitle": "Directory layout, application.rb, environments, load_defaults 8.1, ci.rb, deploy.yml",
   "footer": "Source: guides.rubyonrails.org/configuring.html · Rails 8.1.3",
-  "page": { "size": "A4", "orientation": "portrait", "columns": 2 },
+  "page": {
+    "size": "A4",
+    "orientation": "portrait",
+    "columns": 1
+  },
   "palette": {
-    "layout":  { "label": "layout",   "color": "#475569" },
-    "app":     { "label": "app config", "color": "#1f6feb" },
-    "env":     { "label": "environments", "color": "#6d28d9" },
-    "defaults":{ "label": "8.1 defaults", "color": "#c2255c" },
-    "ci":      { "label": "ci (8.1)", "color": "#0a7d63" },
-    "deploy":  { "label": "deploy",   "color": "#b9650b" }
+    "layout": {
+      "label": "layout",
+      "color": "#475569"
+    },
+    "app": {
+      "label": "app config",
+      "color": "#1f6feb"
+    },
+    "env": {
+      "label": "environments",
+      "color": "#6d28d9"
+    },
+    "defaults": {
+      "label": "8.1 defaults",
+      "color": "#c2255c"
+    },
+    "ci": {
+      "label": "ci (8.1)",
+      "color": "#0a7d63"
+    },
+    "deploy": {
+      "label": "deploy",
+      "color": "#b9650b"
+    }
   },
   "legend": [
-    { "cap": "cmd", "cls": "", "text": "= config key / method / path" }
+    {
+      "cap": "cmd",
+      "cls": "",
+      "text": "= config key / method / path"
+    }
   ],
   "sections": [
     {
       "tool": "layout",
       "title": "Directory layout",
       "rows": [
-        { "keys": "app/", "desc": "controllers, models, views, jobs, mailers" },
-        { "keys": "bin/", "desc": "setup, dev, rails, ci, rubocop, kamal" },
-        { "keys": "config/", "desc": "application.rb, routes.rb, environments/" },
-        { "keys": "config/initializers/", "desc": "Run after frameworks, alphabetically" },
-        { "keys": "config/credentials.yml.enc", "desc": "Encrypted secrets + master.key" },
-        { "keys": "config/ci.rb", "desc": "Local CI pipeline (8.1)" },
-        { "keys": "db/", "desc": "migrate/, schema.rb, seeds.rb" },
-        { "keys": "lib/", "desc": "tasks/*.rake, templates (NOT autoloaded)" },
-        { "keys": "test/", "desc": "models/, controllers/, system/, fixtures/" }
+        {
+          "keys": "app/",
+          "desc": "controllers, models, views, jobs, mailers"
+        },
+        {
+          "keys": "bin/",
+          "desc": "setup, dev, rails, ci, rubocop, kamal"
+        },
+        {
+          "keys": "config/",
+          "desc": "application.rb, routes.rb, environments/"
+        },
+        {
+          "keys": "config/initializers/",
+          "desc": "Run after frameworks, alphabetically"
+        },
+        {
+          "keys": "config/credentials.yml.enc",
+          "desc": "Encrypted secrets + master.key"
+        },
+        {
+          "keys": "config/ci.rb",
+          "desc": "Local CI pipeline (8.1)"
+        },
+        {
+          "keys": "db/",
+          "desc": "migrate/, schema.rb, seeds.rb"
+        },
+        {
+          "keys": "lib/",
+          "desc": "tasks/*.rake, templates (NOT autoloaded)"
+        },
+        {
+          "keys": "test/",
+          "desc": "models/, controllers/, system/, fixtures/"
+        }
       ],
       "note": "With Zeitwerk, lib/ is NOT autoloaded by default; add dirs to config.autoload_paths if needed."
     },
@@ -44,14 +97,38 @@
         "end"
       ],
       "rows": [
-        { "keys": "config.load_defaults 8.1", "desc": "Opt into 8.1 framework defaults" },
-        { "keys": "config.autoload_lib(ignore: [...])", "desc": "Autoload lib/ except listed" },
-        { "keys": "config.time_zone = \"UTC\"", "desc": "App time zone" },
-        { "keys": "config.eager_load_paths << path", "desc": "Add eager-load dir" },
-        { "keys": "config.autoload_paths << path", "desc": "Add autoload dir (lib-style)" },
-        { "keys": "config.i18n.default_locale = :en", "desc": "Default locale" },
-        { "keys": "config.active_record.schema_format", "desc": ":ruby or :sql" },
-        { "keys": "config.generators { |g| ... }", "desc": "Generator defaults" }
+        {
+          "keys": "config.load_defaults 8.1",
+          "desc": "Opt into 8.1 framework defaults"
+        },
+        {
+          "keys": "config.autoload_lib(ignore: [...])",
+          "desc": "Autoload lib/ except listed"
+        },
+        {
+          "keys": "config.time_zone = \"UTC\"",
+          "desc": "App time zone"
+        },
+        {
+          "keys": "config.eager_load_paths << path",
+          "desc": "Add eager-load dir"
+        },
+        {
+          "keys": "config.autoload_paths << path",
+          "desc": "Add autoload dir (lib-style)"
+        },
+        {
+          "keys": "config.i18n.default_locale = :en",
+          "desc": "Default locale"
+        },
+        {
+          "keys": "config.active_record.schema_format",
+          "desc": ":ruby or :sql"
+        },
+        {
+          "keys": "config.generators { |g| ... }",
+          "desc": "Generator defaults"
+        }
       ]
     },
     {
@@ -64,12 +141,30 @@
         "config.force_ssl = true"
       ],
       "rows": [
-        { "keys": "environments/development.rb", "desc": "Reload on, verbose errors" },
-        { "keys": "environments/production.rb", "desc": "Eager load, caching, SSL" },
-        { "keys": "environments/test.rb", "desc": "Deterministic, cache off" },
-        { "keys": "RAILS_ENV=production", "desc": "Select env (or -e)" },
-        { "keys": "config.eager_load = true", "desc": "Load all code at boot" },
-        { "keys": "config.assume_ssl / force_ssl", "desc": "SSL termination / redirect" }
+        {
+          "keys": "environments/development.rb",
+          "desc": "Reload on, verbose errors"
+        },
+        {
+          "keys": "environments/production.rb",
+          "desc": "Eager load, caching, SSL"
+        },
+        {
+          "keys": "environments/test.rb",
+          "desc": "Deterministic, cache off"
+        },
+        {
+          "keys": "RAILS_ENV=production",
+          "desc": "Select env (or -e)"
+        },
+        {
+          "keys": "config.eager_load = true",
+          "desc": "Load all code at boot"
+        },
+        {
+          "keys": "config.assume_ssl / force_ssl",
+          "desc": "SSL termination / redirect"
+        }
       ],
       "note": "Custom envs: copy an environment file and set RAILS_ENV."
     },
@@ -77,12 +172,30 @@
       "tool": "defaults",
       "title": "load_defaults 8.1 — what flips on",
       "rows": [
-        { "keys": "config.yjit", "desc": "Enabled (non-local envs)" },
-        { "keys": "action_on_path_relative_redirect", "desc": ":raise on relative redirects" },
-        { "keys": "remove_hidden_field_autocomplete", "desc": "true (Action View)" },
-        { "keys": "raise_on_missing_required_finder_order", "desc": "true — add explicit .order" },
-        { "keys": "Regexp.timeout = 1", "desc": "Carried from 8.0" },
-        { "keys": "strict_freshness = true", "desc": "Carried from 8.0" }
+        {
+          "keys": "config.yjit",
+          "desc": "Enabled (non-local envs)"
+        },
+        {
+          "keys": "action_on_path_relative_redirect",
+          "desc": ":raise on relative redirects"
+        },
+        {
+          "keys": "remove_hidden_field_autocomplete",
+          "desc": "true (Action View)"
+        },
+        {
+          "keys": "raise_on_missing_required_finder_order",
+          "desc": "true — add explicit .order"
+        },
+        {
+          "keys": "Regexp.timeout = 1",
+          "desc": "Carried from 8.0"
+        },
+        {
+          "keys": "strict_freshness = true",
+          "desc": "Carried from 8.0"
+        }
       ],
       "note": "8.1 deltas live in config/initializers/new_framework_defaults_8_1.rb — flip individually when upgrading, then bump load_defaults. YJIT on and path-relative redirects raise: audit relative redirect_to. Rails.event.notify(...) is new for instrumentation."
     },
@@ -99,8 +212,14 @@
         "end"
       ],
       "rows": [
-        { "keys": "bin/ci", "desc": "Run the whole pipeline locally" },
-        { "keys": "step \"label\", \"cmd\"", "desc": "One step (non-zero = fail)" }
+        {
+          "keys": "bin/ci",
+          "desc": "Run the whole pipeline locally"
+        },
+        {
+          "keys": "step \"label\", \"cmd\"",
+          "desc": "One step (non-zero = fail)"
+        }
       ],
       "note": "New in 8.1 — a canonical local CI runner replacing ad-hoc scripts."
     },
@@ -116,11 +235,26 @@
         "    - RAILS_MASTER_KEY"
       ],
       "rows": [
-        { "keys": "bin/kamal setup", "desc": "First-time server provision" },
-        { "keys": "bin/kamal deploy", "desc": "Build, push, boot (Thruster fronts Puma)" },
-        { "keys": ".ruby-version", "desc": "Pins Ruby (rbenv/rvm/chruby)" },
-        { "keys": "ruby file: \".ruby-version\"", "desc": "Gemfile reads pinned version" },
-        { "keys": "gem \"rails\", \"~> 8.1.3\"", "desc": "Rails version constraint" }
+        {
+          "keys": "bin/kamal setup",
+          "desc": "First-time server provision"
+        },
+        {
+          "keys": "bin/kamal deploy",
+          "desc": "Build, push, boot (Thruster fronts Puma)"
+        },
+        {
+          "keys": ".ruby-version",
+          "desc": "Pins Ruby (rbenv/rvm/chruby)"
+        },
+        {
+          "keys": "ruby file: \".ruby-version\"",
+          "desc": "Gemfile reads pinned version"
+        },
+        {
+          "keys": "gem \"rails\", \"~> 8.1.3\"",
+          "desc": "Rails version constraint"
+        }
       ]
     }
   ]

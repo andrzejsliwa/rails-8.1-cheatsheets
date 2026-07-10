@@ -162,7 +162,8 @@ auto-update a PDF — you re-curate/adjust that card's spec, then re-render.
 
 ### 2a. One-time environment setup
 Homebrew's Python is PEP-668 "externally managed", so the renderer runs in a
-project-local venv with Playwright + Chromium:
+project-local venv with Playwright + Chromium (for PDF) and Pygments (syntax
+highlighting):
 ```bash
 cd refcards
 bin/setup.sh          # creates refcards/.venv, installs playwright, downloads chromium (~150 MB)
@@ -194,7 +195,10 @@ writes the `.html` only (open it in a browser and Print → PDF).
   put multi-line snippets in the card `code` array; keep rows to one-liners.
 - `palette`: one group id per component/area, using the project color set
   `#1f6feb #0e8a8f #b9650b #6d28d9 #0a7d63 #c2255c #475569`.
-- Dense cards use `page.orientation:"landscape"` + `page.columns:3`.
+- Layout is **single-column A4 portrait** (`page.columns:1`) for readability +
+  wrapping. A spec may raise `columns` for a denser sheet.
+- Code is **syntax-highlighted** (Pygments): language is auto-detected per snippet;
+  set `"lang"` on a `code` block or `cmd` row to force it.
 
 ### 2e. Verification
 ```bash

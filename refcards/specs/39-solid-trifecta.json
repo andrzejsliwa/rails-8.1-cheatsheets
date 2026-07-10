@@ -2,16 +2,39 @@
   "title": "Rails 8.1 · The Solid Trifecta",
   "subtitle": "DB-backed Queue, Cache & Cable — Redis-free by default",
   "footer": "Source: github.com/rails solid_queue / solid_cache / solid_cable · Rails 8.1.3",
-  "page": { "size": "A4", "orientation": "landscape", "columns": 3 },
+  "page": {
+    "size": "A4",
+    "orientation": "portrait",
+    "columns": 1
+  },
   "palette": {
-    "db":    { "label": "database.yml", "color": "#1f6feb" },
-    "queue": { "label": "solid_queue",  "color": "#0e8a8f" },
-    "cache": { "label": "solid_cache",  "color": "#b9650b" },
-    "cable": { "label": "solid_cable",  "color": "#6d28d9" },
-    "redis": { "label": "vs redis",     "color": "#c2255c" }
+    "db": {
+      "label": "database.yml",
+      "color": "#1f6feb"
+    },
+    "queue": {
+      "label": "solid_queue",
+      "color": "#0e8a8f"
+    },
+    "cache": {
+      "label": "solid_cache",
+      "color": "#b9650b"
+    },
+    "cable": {
+      "label": "solid_cable",
+      "color": "#6d28d9"
+    },
+    "redis": {
+      "label": "vs redis",
+      "color": "#c2255c"
+    }
   },
   "legend": [
-    { "cap": "cmd", "cls": "", "text": "= command / config" }
+    {
+      "cap": "cmd",
+      "cls": "",
+      "text": "= command / config"
+    }
   ],
   "sections": [
     {
@@ -44,9 +67,18 @@
         "bin/jobs   # run the supervisor (worker CMD)"
       ],
       "rows": [
-        { "keys": "queue_adapter = :solid_queue", "desc": "Set in production.rb" },
-        { "keys": "connects_to = { writing: :queue }", "desc": "Point at queue DB" },
-        { "keys": "bin/jobs", "desc": "Supervisor: forks workers + dispatchers" }
+        {
+          "keys": "queue_adapter = :solid_queue",
+          "desc": "Set in production.rb"
+        },
+        {
+          "keys": "connects_to = { writing: :queue }",
+          "desc": "Point at queue DB"
+        },
+        {
+          "keys": "bin/jobs",
+          "desc": "Supervisor: forks workers + dispatchers"
+        }
       ],
       "note": "Supervisor forks workers (run ready jobs), dispatchers (scheduled->ready, concurrency), scheduler (recurring). Heartbeats detect dead procs."
     },
@@ -66,9 +98,18 @@
         "      polling_interval: 0.1"
       ],
       "rows": [
-        { "keys": "limits_concurrency to:, key:, duration:", "desc": "Per-job concurrency cap" },
-        { "keys": "config/recurring.yml", "desc": "Cron: class, args, schedule" },
-        { "keys": "SOLID_QUEUE_IN_PUMA=true", "desc": "Run jobs inside Puma (small app)" }
+        {
+          "keys": "limits_concurrency to:, key:, duration:",
+          "desc": "Per-job concurrency cap"
+        },
+        {
+          "keys": "config/recurring.yml",
+          "desc": "Cron: class, args, schedule"
+        },
+        {
+          "keys": "SOLID_QUEUE_IN_PUMA=true",
+          "desc": "Run jobs inside Puma (small app)"
+        }
       ]
     },
     {
@@ -88,9 +129,18 @@
         "    max_size: <%= 256.gigabytes %>"
       ],
       "rows": [
-        { "keys": "max_age / max_size / max_entries", "desc": "Trimming caps (LRW on writes)" },
-        { "keys": "solid_cache.encrypt = true", "desc": "Optional AR encryption" },
-        { "keys": "databases: [shard1, shard2]", "desc": "Shard via Maglev hashing" }
+        {
+          "keys": "max_age / max_size / max_entries",
+          "desc": "Trimming caps (LRW on writes)"
+        },
+        {
+          "keys": "solid_cache.encrypt = true",
+          "desc": "Optional AR encryption"
+        },
+        {
+          "keys": "databases: [shard1, shard2]",
+          "desc": "Shard via Maglev hashing"
+        }
       ],
       "note": "Disk-backed => far larger than RAM-only Redis/Memcached; SSD latency negligible for most reads. Read-heavy? Use expiry_method: :job to offload trimming."
     },
@@ -110,9 +160,18 @@
         "  autotrim: true"
       ],
       "rows": [
-        { "keys": "polling_interval", "desc": "Lower toward 0.01s = Redis-like latency" },
-        { "keys": "message_retention", "desc": "How long messages are kept" },
-        { "keys": "autotrim: true", "desc": "Delete messages past retention" }
+        {
+          "keys": "polling_interval",
+          "desc": "Lower toward 0.01s = Redis-like latency"
+        },
+        {
+          "keys": "message_retention",
+          "desc": "How long messages are kept"
+        },
+        {
+          "keys": "autotrim: true",
+          "desc": "Delete messages past retention"
+        }
       ],
       "note": "Keeps pub/sub messages in a table and polls for new rows. Comparable to Redis at default polling."
     },
@@ -120,11 +179,26 @@
       "tool": "redis",
       "title": "Replacing Redis",
       "rows": [
-        { "keys": "Sidekiq/Resque -> Solid Queue", "desc": "Background jobs on DB" },
-        { "keys": ":redis_cache_store -> Solid Cache", "desc": "Cache store on DB" },
-        { "keys": "adapter: redis -> Solid Cable", "desc": "Action Cable on DB" },
-        { "keys": "bin/rails db:prepare", "desc": "Create/migrate all solid DBs" },
-        { "keys": "job role cmd: bin/jobs", "desc": "Kamal worker (or IN_PUMA)" }
+        {
+          "keys": "Sidekiq/Resque -> Solid Queue",
+          "desc": "Background jobs on DB"
+        },
+        {
+          "keys": ":redis_cache_store -> Solid Cache",
+          "desc": "Cache store on DB"
+        },
+        {
+          "keys": "adapter: redis -> Solid Cable",
+          "desc": "Action Cable on DB"
+        },
+        {
+          "keys": "bin/rails db:prepare",
+          "desc": "Create/migrate all solid DBs"
+        },
+        {
+          "keys": "job role cmd: bin/jobs",
+          "desc": "Kamal worker (or IN_PUMA)"
+        }
       ],
       "note": "Removes an ops dependency; trade-off is SQL load. Isolate solid DBs and size the pool (RAILS_MAX_THREADS). connects_to names must exist in database.yml. Prefer PG/MySQL for high queue/cable write throughput."
     }

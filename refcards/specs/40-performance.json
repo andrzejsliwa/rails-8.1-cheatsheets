@@ -2,27 +2,65 @@
   "title": "Rails 8.1 · Performance & Deployment Tuning",
   "subtitle": "Puma sizing, YJIT, memory, DB pools, queries & benchmarking",
   "footer": "Source: guides.rubyonrails.org (Tuning Performance for Deployment) · Rails 8.1.3",
-  "page": { "size": "A4", "orientation": "landscape", "columns": 3 },
+  "page": {
+    "size": "A4",
+    "orientation": "portrait",
+    "columns": 1
+  },
   "palette": {
-    "levers": { "label": "levers",     "color": "#1f6feb" },
-    "puma":   { "label": "puma",       "color": "#0e8a8f" },
-    "mem":    { "label": "yjit/memory", "color": "#b9650b" },
-    "pool":   { "label": "db pool",    "color": "#6d28d9" },
-    "query":  { "label": "queries",    "color": "#0a7d63" },
-    "cache":  { "label": "caching",    "color": "#c2255c" },
-    "bench":  { "label": "benchmark",  "color": "#475569" }
+    "levers": {
+      "label": "levers",
+      "color": "#1f6feb"
+    },
+    "puma": {
+      "label": "puma",
+      "color": "#0e8a8f"
+    },
+    "mem": {
+      "label": "yjit/memory",
+      "color": "#b9650b"
+    },
+    "pool": {
+      "label": "db pool",
+      "color": "#6d28d9"
+    },
+    "query": {
+      "label": "queries",
+      "color": "#0a7d63"
+    },
+    "cache": {
+      "label": "caching",
+      "color": "#c2255c"
+    },
+    "bench": {
+      "label": "benchmark",
+      "color": "#475569"
+    }
   },
   "legend": [
-    { "cap": "cmd", "cls": "", "text": "= command / config / method" }
+    {
+      "cap": "cmd",
+      "cls": "",
+      "text": "= command / config / method"
+    }
   ],
   "sections": [
     {
       "tool": "levers",
       "title": "The three levers (trade off)",
       "rows": [
-        { "keys": "threads/worker", "desc": "+throughput, -latency (GIL)" },
-        { "keys": "workers (procs)", "desc": "+core parallelism, -memory" },
-        { "keys": "YJIT", "desc": "+CPU throughput, -memory" }
+        {
+          "keys": "threads/worker",
+          "desc": "+throughput, -latency (GIL)"
+        },
+        {
+          "keys": "workers (procs)",
+          "desc": "+core parallelism, -memory"
+        },
+        {
+          "keys": "YJIT",
+          "desc": "+CPU throughput, -memory"
+        }
       ],
       "note": "Measure throughput (req/s) AND latency percentiles P50/P90/P99 — never rely on the average."
     },
@@ -37,10 +75,22 @@
         "preload_app!"
       ],
       "rows": [
-        { "keys": "threads default 3", "desc": "GIL: >3 helps only I/O-bound apps" },
-        { "keys": "WEB_CONCURRENCY=auto", "desc": "Match CPUs; set explicit on cloud" },
-        { "keys": "one worker per core", "desc": "Rule of thumb when multithreaded" },
-        { "keys": "preload_app!", "desc": "Copy-on-write across forks" }
+        {
+          "keys": "threads default 3",
+          "desc": "GIL: >3 helps only I/O-bound apps"
+        },
+        {
+          "keys": "WEB_CONCURRENCY=auto",
+          "desc": "Match CPUs; set explicit on cloud"
+        },
+        {
+          "keys": "one worker per core",
+          "desc": "Rule of thumb when multithreaded"
+        },
+        {
+          "keys": "preload_app!",
+          "desc": "Copy-on-write across forks"
+        }
       ],
       "note": "Fewer, bigger servers win on memory: 2x32 procs use less memory per core than many small hosts."
     },
@@ -52,10 +102,22 @@
         "MALLOC_ARENA_MAX=2   # glibc, no jemalloc"
       ],
       "rows": [
-        { "keys": "YJIT on by default", "desc": "Rails 7.2+ on Ruby 3.3+" },
-        { "keys": "--yjit-exec-mem-size", "desc": "Cap YJIT RAM before disabling" },
-        { "keys": "jemalloc via LD_PRELOAD", "desc": "Fights fragmentation (default Dockerfile)" },
-        { "keys": "MALLOC_ARENA_MAX=2", "desc": "glibc fallback, slightly slower" }
+        {
+          "keys": "YJIT on by default",
+          "desc": "Rails 7.2+ on Ruby 3.3+"
+        },
+        {
+          "keys": "--yjit-exec-mem-size",
+          "desc": "Cap YJIT RAM before disabling"
+        },
+        {
+          "keys": "jemalloc via LD_PRELOAD",
+          "desc": "Fights fragmentation (default Dockerfile)"
+        },
+        {
+          "keys": "MALLOC_ARENA_MAX=2",
+          "desc": "glibc fallback, slightly slower"
+        }
       ]
     },
     {
@@ -67,10 +129,22 @@
         "  pool: <%= ENV.fetch(\"RAILS_MAX_THREADS\", 3) %>"
       ],
       "rows": [
-        { "keys": "pool >= threads/process", "desc": "At least concurrent threads" },
-        { "keys": "bump above RAILS_MAX_THREADS", "desc": "If Solid Queue shares the worker" },
-        { "keys": "ConnectionTimeoutError", "desc": "Symptom: pool too small" },
-        { "keys": "max_connections", "desc": "= workers x pool x servers" }
+        {
+          "keys": "pool >= threads/process",
+          "desc": "At least concurrent threads"
+        },
+        {
+          "keys": "bump above RAILS_MAX_THREADS",
+          "desc": "If Solid Queue shares the worker"
+        },
+        {
+          "keys": "ConnectionTimeoutError",
+          "desc": "Symptom: pool too small"
+        },
+        {
+          "keys": "max_connections",
+          "desc": "= workers x pool x servers"
+        }
       ]
     },
     {
@@ -83,12 +157,30 @@
         "User.where(active: true).select(:id, :email)"
       ],
       "rows": [
-        { "keys": "includes(:assoc)", "desc": "Eager load, kills N+1" },
-        { "keys": "find_each / in_batches", "desc": "Constant memory over big tables" },
-        { "keys": "select(:cols)", "desc": "Fetch only needed columns" },
-        { "keys": "count / exists?", "desc": "Don't load records to check" },
-        { "keys": "strict_loading_by_default = true", "desc": "Surface accidental lazy loads" },
-        { "keys": "load_async", "desc": "Parallel independent queries" }
+        {
+          "keys": "includes(:assoc)",
+          "desc": "Eager load, kills N+1"
+        },
+        {
+          "keys": "find_each / in_batches",
+          "desc": "Constant memory over big tables"
+        },
+        {
+          "keys": "select(:cols)",
+          "desc": "Fetch only needed columns"
+        },
+        {
+          "keys": "count / exists?",
+          "desc": "Don't load records to check"
+        },
+        {
+          "keys": "strict_loading_by_default = true",
+          "desc": "Surface accidental lazy loads"
+        },
+        {
+          "keys": "load_async",
+          "desc": "Parallel independent queries"
+        }
       ],
       "note": "Add indexes for where/order/join columns; check EXPLAIN."
     },
@@ -100,21 +192,48 @@
         "Rails.cache.fetch(key, expires_in:) { ... }"
       ],
       "rows": [
-        { "keys": "fragment / Russian-doll", "desc": "View-level caching" },
-        { "keys": "Rails.cache.fetch", "desc": "Low-level, backed by Solid Cache" },
-        { "keys": "fresh_when / stale? + ETags", "desc": "HTTP conditional GETs" },
-        { "keys": "counter_cache", "desc": "Association counts w/o queries" }
+        {
+          "keys": "fragment / Russian-doll",
+          "desc": "View-level caching"
+        },
+        {
+          "keys": "Rails.cache.fetch",
+          "desc": "Low-level, backed by Solid Cache"
+        },
+        {
+          "keys": "fresh_when / stale? + ETags",
+          "desc": "HTTP conditional GETs"
+        },
+        {
+          "keys": "counter_cache",
+          "desc": "Association counts w/o queries"
+        }
       ]
     },
     {
       "tool": "bench",
       "title": "Benchmark & load test",
       "rows": [
-        { "keys": "benchmark-ips / Benchmark.measure", "desc": "Micro benchmarks" },
-        { "keys": "wrk / k6 / hey / oha", "desc": "Load tools; report P50/P90/P99" },
-        { "keys": "rack-mini-profiler / stackprof", "desc": "In-app profiling" },
-        { "keys": "memory_profiler / derailed_benchmarks", "desc": "Memory profiling" },
-        { "keys": "Rails.event", "desc": "8.1: structured machine-readable metrics" }
+        {
+          "keys": "benchmark-ips / Benchmark.measure",
+          "desc": "Micro benchmarks"
+        },
+        {
+          "keys": "wrk / k6 / hey / oha",
+          "desc": "Load tools; report P50/P90/P99"
+        },
+        {
+          "keys": "rack-mini-profiler / stackprof",
+          "desc": "In-app profiling"
+        },
+        {
+          "keys": "memory_profiler / derailed_benchmarks",
+          "desc": "Memory profiling"
+        },
+        {
+          "keys": "Rails.event",
+          "desc": "8.1: structured machine-readable metrics"
+        }
       ],
       "note": "Run on production-equivalent hardware; warm up before measuring; sweep thread/worker counts to find the throughput/latency knee. Active Job Continuations (8.1) let long jobs checkpoint across Kamal's ~30s shutdown."
     }

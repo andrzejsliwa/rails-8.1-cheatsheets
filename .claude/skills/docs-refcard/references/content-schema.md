@@ -12,7 +12,7 @@ The renderer (`scripts/render_refcard.py`) takes one JSON file. Same shape as th
   "page": {                                   // optional
     "size": "A4",                             // "A4" | "Letter"
     "orientation": "portrait",                // "portrait" | "landscape"
-    "columns": 2                              // newspaper columns
+    "columns": 1                              // newspaper columns (default 1 = single column)
   },
   "palette": {                                // group id -> color (+ optional label)
     "new":        { "label": "rails new",   "color": "#1f6feb" },
@@ -36,10 +36,13 @@ The renderer (`scripts/render_refcard.py`) takes one JSON file. Same shape as th
   "tool": "generators",              // required — must be a palette group id
   "title": "Generators",             // required — card heading
   "tag": "generate",                 // optional — pill label (defaults to palette label, else id)
-  "code": [                          // optional — lines in a dark monospace block
+  "code": [                          // optional — lines in a dark, syntax-highlighted block
     "bin/rails g model Article title:string body:text",
     "bin/rails g scaffold Post name:string"
   ],
+  // "code" may also be an object to force the language:
+  //   "code": { "lang": "yaml", "lines": ["production:", "  adapter: sqlite3"] }
+  // Otherwise the language is auto-detected (ruby | console | erb | yaml | json | html).
   "rows": [ /* see below */ ],
   "note": "Prefix with bin/ to use the app's bundled binstubs."  // optional footnote
 }
@@ -51,7 +54,8 @@ The renderer (`scripts/render_refcard.py`) takes one JSON file. Same shape as th
 {
   "keys": "bin/rails db:migrate",    // the command / method / config key
   "desc": "Run pending migrations",  // short description (3-7 words)
-  "kind": "cmd"                      // "cmd" (monospace pill, DEFAULT) | "keys" (keycaps)
+  "kind": "cmd",                     // "cmd" (monospace pill, DEFAULT) | "keys" (keycaps)
+  "lang": "console"                  // optional — force highlighting language (else auto-detected)
 }
 ```
 

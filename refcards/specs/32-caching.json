@@ -2,18 +2,47 @@
   "title": "Rails 8.1 · Caching",
   "subtitle": "Fragment, low-level, Solid Cache, HTTP & query caching",
   "footer": "Source: guides.rubyonrails.org/caching_with_rails.html · Rails 8.1.3",
-  "page": { "size": "A4", "orientation": "portrait", "columns": 2 },
+  "page": {
+    "size": "A4",
+    "orientation": "portrait",
+    "columns": 1
+  },
   "palette": {
-    "enable":   { "label": "enable",     "color": "#1f6feb" },
-    "fragment": { "label": "fragment",   "color": "#0e8a8f" },
-    "lowlevel": { "label": "low-level",  "color": "#b9650b" },
-    "keys":     { "label": "keys",       "color": "#6d28d9" },
-    "stores":   { "label": "stores",     "color": "#0a7d63" },
-    "http":     { "label": "HTTP cache", "color": "#c2255c" },
-    "counter":  { "label": "counter/SQL", "color": "#475569" }
+    "enable": {
+      "label": "enable",
+      "color": "#1f6feb"
+    },
+    "fragment": {
+      "label": "fragment",
+      "color": "#0e8a8f"
+    },
+    "lowlevel": {
+      "label": "low-level",
+      "color": "#b9650b"
+    },
+    "keys": {
+      "label": "keys",
+      "color": "#6d28d9"
+    },
+    "stores": {
+      "label": "stores",
+      "color": "#0a7d63"
+    },
+    "http": {
+      "label": "HTTP cache",
+      "color": "#c2255c"
+    },
+    "counter": {
+      "label": "counter/SQL",
+      "color": "#475569"
+    }
   },
   "legend": [
-    { "cap": "cmd", "cls": "", "text": "= method / config key" }
+    {
+      "cap": "cmd",
+      "cls": "",
+      "text": "= method / config key"
+    }
   ],
   "sections": [
     {
@@ -24,9 +53,18 @@
         "config.action_controller.perform_caching = true"
       ],
       "rows": [
-        { "keys": "development", "desc": ":memory_store (or :null_store)" },
-        { "keys": "test", "desc": ":null_store" },
-        { "keys": "production", "desc": ":solid_cache_store (8.x default)" }
+        {
+          "keys": "development",
+          "desc": ":memory_store (or :null_store)"
+        },
+        {
+          "keys": "test",
+          "desc": ":null_store"
+        },
+        {
+          "keys": "production",
+          "desc": ":solid_cache_store (8.x default)"
+        }
       ],
       "note": "perform_caching affects fragment/action caching only. Rails.cache (low-level) is always on."
     },
@@ -40,12 +78,30 @@
         "<% cache [ \"v2\", product, current_user.locale ] do %>..<% end %>"
       ],
       "rows": [
-        { "keys": "cache product do", "desc": "Expires on cache_key_with_version" },
-        { "keys": "cache_if admin?, product do", "desc": "Conditional" },
-        { "keys": "cache_unless logged_in?, obj do", "desc": "Conditional (negated)" },
-        { "keys": "cache(product, skip_digest: true)", "desc": "Opt out of template digest" },
-        { "keys": "cache product, expires_in: 5.minutes", "desc": "TTL on fragment" },
-        { "keys": "render partial:, collection:, cached: true", "desc": "Batched collection caching" }
+        {
+          "keys": "cache product do",
+          "desc": "Expires on cache_key_with_version"
+        },
+        {
+          "keys": "cache_if admin?, product do",
+          "desc": "Conditional"
+        },
+        {
+          "keys": "cache_unless logged_in?, obj do",
+          "desc": "Conditional (negated)"
+        },
+        {
+          "keys": "cache(product, skip_digest: true)",
+          "desc": "Opt out of template digest"
+        },
+        {
+          "keys": "cache product, expires_in: 5.minutes",
+          "desc": "TTL on fragment"
+        },
+        {
+          "keys": "render partial:, collection:, cached: true",
+          "desc": "Batched collection caching"
+        }
       ],
       "note": "Key: views/products/show:<digest>/products/233-<version>. Digest auto-busts on markup change."
     },
@@ -61,9 +117,18 @@
         "<% end %>"
       ],
       "rows": [
-        { "keys": "belongs_to :product, touch: true", "desc": "Bubble updated_at to parent" },
-        { "keys": "<%# Template Dependency: x/y %>", "desc": "Explicit dep for hidden renders" },
-        { "keys": "<%# Template Dependency: events/* %>", "desc": "Wildcard whole directory" }
+        {
+          "keys": "belongs_to :product, touch: true",
+          "desc": "Bubble updated_at to parent"
+        },
+        {
+          "keys": "<%# Template Dependency: x/y %>",
+          "desc": "Explicit dep for hidden renders"
+        },
+        {
+          "keys": "<%# Template Dependency: events/* %>",
+          "desc": "Wildcard whole directory"
+        }
       ],
       "note": "Inner fragments reused when the outer regenerates."
     },
@@ -75,16 +140,46 @@
         "Rails.cache.fetch(key, race_condition_ttl: 10.seconds) { slow! }"
       ],
       "rows": [
-        { "keys": "Rails.cache.fetch(key) { }", "desc": "Read-or-compute-and-write" },
-        { "keys": "Rails.cache.write(key, val)", "desc": "Write with options" },
-        { "keys": "Rails.cache.read(key)", "desc": "Value or nil" },
-        { "keys": "Rails.cache.delete(key)", "desc": "Remove entry" },
-        { "keys": "Rails.cache.exist?(key)", "desc": "true / false" },
-        { "keys": "Rails.cache.delete_matched(\"views/*\")", "desc": "file/redis stores" },
-        { "keys": "Rails.cache.increment/decrement(key)", "desc": "Atomic (redis/memcache/solid)" },
-        { "keys": "Rails.cache.read_multi(a, b)", "desc": "Batch read → hash" },
-        { "keys": "Rails.cache.fetch_multi(a, b) { |k| }", "desc": "Fill misses via block" },
-        { "keys": "Rails.cache.cleanup / clear", "desc": "Purge expired / wipe all" }
+        {
+          "keys": "Rails.cache.fetch(key) { }",
+          "desc": "Read-or-compute-and-write"
+        },
+        {
+          "keys": "Rails.cache.write(key, val)",
+          "desc": "Write with options"
+        },
+        {
+          "keys": "Rails.cache.read(key)",
+          "desc": "Value or nil"
+        },
+        {
+          "keys": "Rails.cache.delete(key)",
+          "desc": "Remove entry"
+        },
+        {
+          "keys": "Rails.cache.exist?(key)",
+          "desc": "true / false"
+        },
+        {
+          "keys": "Rails.cache.delete_matched(\"views/*\")",
+          "desc": "file/redis stores"
+        },
+        {
+          "keys": "Rails.cache.increment/decrement(key)",
+          "desc": "Atomic (redis/memcache/solid)"
+        },
+        {
+          "keys": "Rails.cache.read_multi(a, b)",
+          "desc": "Batch read → hash"
+        },
+        {
+          "keys": "Rails.cache.fetch_multi(a, b) { |k| }",
+          "desc": "Fill misses via block"
+        },
+        {
+          "keys": "Rails.cache.cleanup / clear",
+          "desc": "Purge expired / wipe all"
+        }
       ],
       "note": "fetch opts: expires_in/at, version, force, skip_nil, race_condition_ttl, compress, namespace. Cache primitives/ids, NOT AR objects."
     },
@@ -92,10 +187,22 @@
       "tool": "keys",
       "title": "Cache keys & versioning",
       "rows": [
-        { "keys": "product.cache_key", "desc": "\"products/233\" (stable, no timestamp)" },
-        { "keys": "product.cache_version", "desc": "From updated_at" },
-        { "keys": "product.cache_key_with_version", "desc": "\"products/233-<version>\"" },
-        { "keys": "config.active_record.cache_versioning", "desc": "Recyclable keys (default true)" }
+        {
+          "keys": "product.cache_key",
+          "desc": "\"products/233\" (stable, no timestamp)"
+        },
+        {
+          "keys": "product.cache_version",
+          "desc": "From updated_at"
+        },
+        {
+          "keys": "product.cache_key_with_version",
+          "desc": "\"products/233-<version>\""
+        },
+        {
+          "keys": "config.active_record.cache_versioning",
+          "desc": "Recyclable keys (default true)"
+        }
       ],
       "note": "Recyclable keys: version travels inside the entry, so updates reuse the slot (no orphans). Keys may be strings/arrays/hashes."
     },
@@ -110,10 +217,22 @@
         "    max_size: <%= 256.megabytes %>"
       ],
       "rows": [
-        { "keys": "config.cache_store = :solid_cache_store", "desc": "DB-backed, SSD-friendly" },
-        { "keys": "cache: DB in database.yml", "desc": "Dedicated cache database" },
-        { "keys": "databases: [ shard1, shard2 ]", "desc": "Shard across DBs" },
-        { "keys": "encrypt: true", "desc": "Transparent encryption" }
+        {
+          "keys": "config.cache_store = :solid_cache_store",
+          "desc": "DB-backed, SSD-friendly"
+        },
+        {
+          "keys": "cache: DB in database.yml",
+          "desc": "Dedicated cache database"
+        },
+        {
+          "keys": "databases: [ shard1, shard2 ]",
+          "desc": "Shard across DBs"
+        },
+        {
+          "keys": "encrypt: true",
+          "desc": "Transparent encryption"
+        }
       ],
       "note": "Bundled + enabled by default (8.x); opt out with rails new --skip-solid. FIFO eviction by max_age/max_size, not strict LRU."
     },
@@ -121,13 +240,34 @@
       "tool": "stores",
       "title": "Other cache stores",
       "rows": [
-        { "keys": ":memory_store, { size: 64.megabytes }", "desc": "In-process, per-process, LRU" },
-        { "keys": ":file_store, \"/path\"", "desc": "Host-shared; needs cleanup" },
-        { "keys": ":mem_cache_store, \"h:11211\"", "desc": "Dalli; connection pooling" },
-        { "keys": ":redis_cache_store, { url: }", "desc": "Needs redis gem; LRU/TTL" },
-        { "keys": ":null_store", "desc": "No-op (test/dev)" },
-        { "keys": "{ pool: { size: 32, timeout: 1 } }", "desc": "Pooling (memcache/redis)" },
-        { "keys": "error_handler: ->(...)", "desc": "Resilient redis handling" }
+        {
+          "keys": ":memory_store, { size: 64.megabytes }",
+          "desc": "In-process, per-process, LRU"
+        },
+        {
+          "keys": ":file_store, \"/path\"",
+          "desc": "Host-shared; needs cleanup"
+        },
+        {
+          "keys": ":mem_cache_store, \"h:11211\"",
+          "desc": "Dalli; connection pooling"
+        },
+        {
+          "keys": ":redis_cache_store, { url: }",
+          "desc": "Needs redis gem; LRU/TTL"
+        },
+        {
+          "keys": ":null_store",
+          "desc": "No-op (test/dev)"
+        },
+        {
+          "keys": "{ pool: { size: 32, timeout: 1 } }",
+          "desc": "Pooling (memcache/redis)"
+        },
+        {
+          "keys": "error_handler: ->(...)",
+          "desc": "Resilient redis handling"
+        }
       ],
       "note": "Redis has no default key expiry — set maxmemory-policy allkeys-lru or entries never evict."
     },
@@ -141,13 +281,34 @@
         "end"
       ],
       "rows": [
-        { "keys": "fresh_when etag:, last_modified:", "desc": "Set validators; auto-304 if fresh" },
-        { "keys": "stale?(@product)", "desc": "true when client cache stale" },
-        { "keys": ":public", "desc": "Allow proxy/CDN (else private)" },
-        { "keys": ":strong_etag", "desc": "Byte-exact (range requests)" },
-        { "keys": "expires_in 1.hour, public: true", "desc": "Cache-Control + max-age" },
-        { "keys": "expires_now", "desc": "Cache-Control: no-cache" },
-        { "keys": "http_cache_forever(public: true) { }", "desc": "Never-changing content" }
+        {
+          "keys": "fresh_when etag:, last_modified:",
+          "desc": "Set validators; auto-304 if fresh"
+        },
+        {
+          "keys": "stale?(@product)",
+          "desc": "true when client cache stale"
+        },
+        {
+          "keys": ":public",
+          "desc": "Allow proxy/CDN (else private)"
+        },
+        {
+          "keys": ":strong_etag",
+          "desc": "Byte-exact (range requests)"
+        },
+        {
+          "keys": "expires_in 1.hour, public: true",
+          "desc": "Cache-Control + max-age"
+        },
+        {
+          "keys": "expires_now",
+          "desc": "Cache-Control: no-cache"
+        },
+        {
+          "keys": "http_cache_forever(public: true) { }",
+          "desc": "Never-changing content"
+        }
       ],
       "note": "Weak ETags (W/\"..\") are the default. expires_in opts: :public, :must_revalidate, :stale_while_revalidate, :immutable."
     },
@@ -160,10 +321,22 @@
         "end"
       ],
       "rows": [
-        { "keys": "post.comments_count", "desc": "Cached count, no COUNT query" },
-        { "keys": "Post.reset_counters(id, :comments)", "desc": "Recompute from rows" },
-        { "keys": "Post.update_counters(id, col: 1)", "desc": "Manual delta" },
-        { "keys": "counter_cache: { active: false }", "desc": "Backfill without live updates" }
+        {
+          "keys": "post.comments_count",
+          "desc": "Cached count, no COUNT query"
+        },
+        {
+          "keys": "Post.reset_counters(id, :comments)",
+          "desc": "Recompute from rows"
+        },
+        {
+          "keys": "Post.update_counters(id, col: 1)",
+          "desc": "Manual delta"
+        },
+        {
+          "keys": "counter_cache: { active: false }",
+          "desc": "Backfill without live updates"
+        }
       ],
       "note": "Add integer column default: 0, null: false."
     },
@@ -175,9 +348,18 @@
         "Product.uncached { Product.first; Product.first } # 2 queries"
       ],
       "rows": [
-        { "keys": "auto per request", "desc": "Identical SQL → cached result set" },
-        { "keys": "Model.cache { }", "desc": "Enable around a block" },
-        { "keys": "Model.uncached { }", "desc": "Bypass query cache" }
+        {
+          "keys": "auto per request",
+          "desc": "Identical SQL → cached result set"
+        },
+        {
+          "keys": "Model.cache { }",
+          "desc": "Enable around a block"
+        },
+        {
+          "keys": "Model.uncached { }",
+          "desc": "Bypass query cache"
+        }
       ],
       "note": "Enabled automatically per action/request and inside jobs."
     }
