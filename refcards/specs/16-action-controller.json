@@ -1,0 +1,188 @@
+{
+  "title": "Rails 8.1 · Action Controller",
+  "subtitle": "Actions, params, sessions, cookies, flash, filters",
+  "footer": "Source: guides.rubyonrails.org (Action Controller Overview) · Rails 8.1.3",
+  "page": { "size": "A4", "orientation": "portrait", "columns": 2 },
+  "palette": {
+    "render":  { "label": "rendering", "color": "#1f6feb" },
+    "params":  { "label": "params",    "color": "#0e8a8f" },
+    "session": { "label": "session",   "color": "#b9650b" },
+    "flash":   { "label": "flash",     "color": "#6d28d9" },
+    "filters": { "label": "filters",   "color": "#0a7d63" },
+    "respond": { "label": "respond",   "color": "#c2255c" },
+    "io":      { "label": "req/res",   "color": "#475569" }
+  },
+  "legend": [
+    { "cap": "cmd", "cls": "", "text": "= method / route" }
+  ],
+  "sections": [
+    {
+      "tool": "render",
+      "title": "Actions & rendering",
+      "code": [
+        "def index",
+        "  @articles = Article.all   # implicit render \"index\"",
+        "end"
+      ],
+      "rows": [
+        { "keys": "render :edit", "desc": "Render a named template" },
+        { "keys": "render json: @obj, status: :created", "desc": "Render JSON + status" },
+        { "keys": "render plain: \"ok\", status: 204", "desc": "Render plain text" },
+        { "keys": "render partial: \"form\", locals: {...}", "desc": "Render a partial" },
+        { "keys": "head :no_content", "desc": "Response with no body" },
+        { "keys": "redirect_to @article, notice: \"Saved\"", "desc": "302 redirect + flash" },
+        { "keys": "redirect_to url, status: :moved_permanently", "desc": "301 redirect" },
+        { "keys": "redirect_back fallback_location: root_path", "desc": "Back via Referer header" }
+      ],
+      "note": "One render/redirect per action or DoubleRenderError — use `return` / `and return`."
+    },
+    {
+      "tool": "params",
+      "title": "Params & Strong Parameters",
+      "code": [
+        "# expect — recommended in 8.x (raises 400 on mismatch)",
+        "params.expect(user: [:name, :email, tags: [], address: [:city, :zip]])"
+      ],
+      "rows": [
+        { "keys": "params[:id]", "desc": "Scalar access" },
+        { "keys": "params.fetch(:page, 1)", "desc": "Read with default" },
+        { "keys": "params.dig(:user, :address, :city)", "desc": "Nested read" },
+        { "keys": "params.expect(:id)", "desc": "Scalar; expect(ids: []) for array" },
+        { "keys": "params.expect(user: [...])", "desc": "Require + filter, 400 on bad shape" },
+        { "keys": "params.require(:user).permit(:name)", "desc": "Classic require/permit pair" },
+        { "keys": "params.permit(:name, tags: [])", "desc": "tags: [] = array of scalars" },
+        { "keys": "params.permit(prefs: {})", "desc": "prefs: {} = arbitrary hash" },
+        { "keys": "params.permit!", "desc": "Permit everything (dangerous)" }
+      ],
+      "note": "8.1: prefer params.expect — rejects array-where-hash-expected with 400. JSON bodies auto-wrapped under the controller name by ParamsWrapper."
+    },
+    {
+      "tool": "session",
+      "title": "Sessions",
+      "tag": "session",
+      "code": [
+        "# config/initializers/session_store.rb",
+        "config.session_store :cookie_store, key: \"_app_session\""
+      ],
+      "rows": [
+        { "keys": "session[:user_id] = user.id", "desc": "Write to session" },
+        { "keys": "session[:user_id]", "desc": "Read from session" },
+        { "keys": "session.delete(:user_id)", "desc": "Remove a key" },
+        { "keys": "reset_session", "desc": "Rotate session (login/logout)" }
+      ],
+      "note": "Stores: :cookie_store (default, 4KB signed+encrypted), :cache_store, :active_record_store. reset_session guards against session fixation."
+    },
+    {
+      "tool": "session",
+      "title": "Cookies",
+      "tag": "cookies",
+      "rows": [
+        { "keys": "cookies[:name] = \"value\"", "desc": "Session cookie" },
+        { "keys": "cookies[:name] = { value:, expires:, httponly: }", "desc": "Cookie with options" },
+        { "keys": "cookies.permanent[:locale] = \"fr\"", "desc": "~20 year expiry" },
+        { "keys": "cookies.signed[:uid] = id", "desc": "Tamper-proof" },
+        { "keys": "cookies.encrypted[:token] = secret", "desc": "Signed + encrypted" },
+        { "keys": "cookies.permanent.signed[:uid] = ...", "desc": "Chainable" },
+        { "keys": "cookies.delete(:name)", "desc": "Delete a cookie" }
+      ]
+    },
+    {
+      "tool": "flash",
+      "title": "Flash",
+      "rows": [
+        { "keys": "flash[:notice] = \"Saved\"", "desc": "Shown on the NEXT request" },
+        { "keys": "flash.now[:alert] = \"Oops\"", "desc": "Shown in THIS request only" },
+        { "keys": "redirect_to root_path, notice: \"Hi\"", "desc": "notice:/alert: shortcuts" },
+        { "keys": "flash.keep", "desc": "Carry all through a redirect" },
+        { "keys": "flash.keep(:notice)", "desc": "Carry one key" },
+        { "keys": "add_flash_types :info, :warning", "desc": "Register custom flash types" }
+      ],
+      "note": "add_flash_types :info gives redirect_to x, info: \"...\" plus an info view helper."
+    },
+    {
+      "tool": "filters",
+      "title": "Filters (callbacks)",
+      "code": [
+        "before_action :set_article, only: %i[show edit update destroy]",
+        "skip_before_action :verify_authenticity_token, only: :webhook"
+      ],
+      "rows": [
+        { "keys": "before_action :require_login", "desc": "Run before actions" },
+        { "keys": "after_action :log_access", "desc": "Run after the action" },
+        { "keys": "around_action :with_timing", "desc": "Wrap the action (yield)" },
+        { "keys": "skip_before_action :require_login, only: :index", "desc": "Skip an inherited filter" },
+        { "keys": "before_action { |c| c.send(:load) }", "desc": "Block form" },
+        { "keys": "before_action AuthFilter", "desc": "Class form" }
+      ],
+      "note": "Options: only:, except:, if:, unless:, prepend:. A before_action that renders/redirects HALTS the chain (afters run only if not halted)."
+    },
+    {
+      "tool": "respond",
+      "title": "Responders",
+      "tag": "respond",
+      "code": [
+        "respond_to do |format|",
+        "  format.html",
+        "  format.json { render json: @article }",
+        "end"
+      ],
+      "rows": [
+        { "keys": "format.html", "desc": "HTML template" },
+        { "keys": "format.json { render json: @obj }", "desc": "JSON response" },
+        { "keys": "format.any(:xml, :atom) { ... }", "desc": "Multiple formats at once" }
+      ],
+      "note": "respond_with / class-level respond_to now live in the responders gem (extracted from core)."
+    },
+    {
+      "tool": "respond",
+      "title": "Exception handling",
+      "tag": "rescue",
+      "code": [
+        "rescue_from ActiveRecord::RecordNotFound, with: :not_found",
+        "rescue_from User::NotAuthorized do |ex|",
+        "  redirect_to root_path, alert: ex.message",
+        "end"
+      ],
+      "rows": [
+        { "keys": "rescue_from Error, with: :handler", "desc": "Map exception to a method" },
+        { "keys": "rescue_from Error do |ex| ... end", "desc": "Inline handler block" },
+        { "keys": "render file: \"public/404.html\", status: :not_found", "desc": "Render a static error page" }
+      ],
+      "note": "Handlers checked bottom-up; put the most specific class last."
+    },
+    {
+      "tool": "io",
+      "title": "Sending files & data",
+      "tag": "send",
+      "code": [
+        "send_data pdf, filename: \"report.pdf\", type: \"application/pdf\"",
+        "send_file \"/path/file.pdf\", disposition: \"inline\""
+      ],
+      "rows": [
+        { "keys": "send_data bytes, filename:, type:", "desc": "Send in-memory data" },
+        { "keys": "send_file path, type:, disposition:", "desc": "Send a file from disk" },
+        { "keys": "disposition: \"attachment\" / \"inline\"", "desc": "Download vs display" },
+        { "keys": "self.response_body = Enumerator.new { ... }", "desc": "Stream an enumerable body" }
+      ],
+      "note": "send_file uses Rack::Sendfile + X-Sendfile / X-Accel-Redirect when the front server supports it."
+    },
+    {
+      "tool": "io",
+      "title": "Request & Response",
+      "tag": "req/res",
+      "rows": [
+        { "keys": "request.get? / post? / xhr?", "desc": "HTTP method checks" },
+        { "keys": "request.format", "desc": "Requested MIME format" },
+        { "keys": "request.headers[\"Authorization\"]", "desc": "Read a request header" },
+        { "keys": "request.remote_ip", "desc": "Client IP" },
+        { "keys": "request.query_parameters", "desc": "GET query params" },
+        { "keys": "request.request_parameters", "desc": "POST body params" },
+        { "keys": "request.path_parameters", "desc": "Route path params" },
+        { "keys": "response.status = 201", "desc": "Set the status" },
+        { "keys": "response.headers[\"X-Custom\"] = \"1\"", "desc": "Set a response header" },
+        { "keys": "response.content_type = \"application/json\"", "desc": "Set the content type" }
+      ],
+      "note": "8.1: leading-bracket param parsing removed ([foo]=bar → key \"[foo]\"); semicolon query separators removed (a=1;b=2 keeps \";\" literal)."
+    }
+  ]
+}

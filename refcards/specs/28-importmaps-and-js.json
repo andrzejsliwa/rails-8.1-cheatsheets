@@ -1,0 +1,110 @@
+{
+  "title": "Rails 8.1 · Import Maps & JavaScript",
+  "subtitle": "Ship JS with import maps (default) or a bundler",
+  "footer": "Source: guides.rubyonrails.org (Working with JavaScript) / rails/importmap-rails · Rails 8.1.3",
+  "page": { "size": "A4", "orientation": "portrait", "columns": 2 },
+  "palette": {
+    "layout":  { "label": "layout",   "color": "#1f6feb" },
+    "pin":     { "label": "importmap.rb","color": "#0e8a8f" },
+    "cli":     { "label": "bin/importmap","color": "#b9650b" },
+    "helpers": { "label": "helpers",  "color": "#6d28d9" },
+    "config":  { "label": "config",   "color": "#0a7d63" },
+    "bundle":  { "label": "jsbundling","color": "#c2255c" }
+  },
+  "legend": [
+    { "cap": "cmd", "cls": "", "text": "= directive / command / helper" }
+  ],
+  "sections": [
+    {
+      "tool": "layout",
+      "title": "Where JS lives",
+      "code": [
+        "app/javascript/",
+        "  application.js          # entry (pinned \"application\")",
+        "  controllers/            # Stimulus (pin_all_from)",
+        "config/importmap.rb       # the pin declarations"
+      ],
+      "note": "Import maps map logical names to versioned files loaded by the browser via <script type=\"module\"> - no Node, no bundling, no transpilation."
+    },
+    {
+      "tool": "pin",
+      "title": "config/importmap.rb",
+      "code": [
+        "pin \"application\", preload: true",
+        "pin \"@hotwired/turbo-rails\", to: \"turbo.min.js\"",
+        "pin_all_from \"app/javascript/controllers\", under: \"controllers\""
+      ],
+      "rows": [
+        { "keys": "pin \"application\", preload: true", "desc": "Declare + preload a module" },
+        { "keys": "pin \"react\"", "desc": "Version auto-detected" },
+        { "keys": "pin \"admin\", to: \"admin.js\"", "desc": "Map to a local file" },
+        { "keys": "pin_all_from dir, under: \"controllers\"", "desc": "Map a whole directory" },
+        { "keys": "pin \"x\", preload: false", "desc": "Skip modulepreload" },
+        { "keys": "pin \"md5\", preload: \"application\"", "desc": "Preload only for entry point" },
+        { "keys": "enable_integrity!", "desc": "Turn on SRI hashing" },
+        { "keys": "pin \"pkg\", integrity: \"sha384-...\"", "desc": "Explicit SRI hash" }
+      ]
+    },
+    {
+      "tool": "cli",
+      "title": "bin/importmap CLI",
+      "rows": [
+        { "keys": "bin/importmap pin react react-dom", "desc": "Add package(s)" },
+        { "keys": "bin/importmap pin react --from unpkg", "desc": "CDN: jspm|jsdelivr|unpkg" },
+        { "keys": "bin/importmap pin react --download", "desc": "Vendor into vendor/javascript" },
+        { "keys": "bin/importmap unpin react", "desc": "Remove a pin" },
+        { "keys": "bin/importmap update react", "desc": "Bump to latest" },
+        { "keys": "bin/importmap outdated", "desc": "Check npm for newer versions" },
+        { "keys": "bin/importmap audit", "desc": "Security vulnerability scan" },
+        { "keys": "bin/importmap packages", "desc": "List pinned packages" },
+        { "keys": "bin/importmap json", "desc": "Print generated import map JSON" },
+        { "keys": "bin/importmap pristine", "desc": "Reset downloaded packages" }
+      ]
+    },
+    {
+      "tool": "helpers",
+      "title": "View helpers",
+      "code": [
+        "javascript_importmap_tags              # entry \"application\"",
+        "javascript_importmap_tags \"alternate\"  # alternate entry",
+        "content_for(:head) { javascript_import_module_tag \"checkout\" }"
+      ],
+      "rows": [
+        { "keys": "javascript_importmap_tags", "desc": "importmap JSON + preload + module" },
+        { "keys": "javascript_importmap_tags \"alt\"", "desc": "Alternate entry point" },
+        { "keys": "javascript_import_module_tag \"x\"", "desc": "Extra module for some pages" }
+      ],
+      "note": "Emits <script type=\"importmap\">, <link rel=\"modulepreload\">, and the module entry; es-module-shims polyfill for legacy browsers."
+    },
+    {
+      "tool": "config",
+      "title": "Config & controller",
+      "code": [
+        "config.importmap.sweep_cache = true",
+        "config.importmap.paths << Engine.root.join(\"config/importmap.rb\")",
+        "config.assets.integrity_hash_algorithm = \"sha256\""
+      ],
+      "rows": [
+        { "keys": "config.importmap.sweep_cache", "desc": "Reload map on change (dev)" },
+        { "keys": "config.importmap.paths <<", "desc": "Add engine importmap files" },
+        { "keys": "config.importmap.cache_sweepers <<", "desc": "Watch extra dirs" },
+        { "keys": "stale_when_importmap_changes", "desc": "Include map in ETag/cache-key" }
+      ]
+    },
+    {
+      "tool": "bundle",
+      "title": "Bundling (jsbundling-rails)",
+      "code": [
+        "rails new app --javascript esbuild   # esbuild|bun|rollup|webpack",
+        "bundle add jsbundling-rails && rails javascript:install:esbuild"
+      ],
+      "rows": [
+        { "keys": "--javascript esbuild|bun|rollup|webpack", "desc": "Opt out of import maps" },
+        { "keys": "app/assets/builds/", "desc": "Output, then Propshaft digests" },
+        { "keys": "javascript_include_tag \"application\"", "desc": "Not importmap tags" },
+        { "keys": "bin/dev", "desc": "Rails + JS watch (Procfile.dev)" }
+      ],
+      "note": "8.1: import maps are default; bundlers are opt-in via --javascript. Import maps don't transpile - no TS/JSX. Use jsbundling for transpilation; it hooks assets:precompile."
+    }
+  ]
+}

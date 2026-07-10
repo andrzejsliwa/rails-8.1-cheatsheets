@@ -1,0 +1,218 @@
+{
+  "title": "Rails 8.1 · Routing",
+  "subtitle": "The routing DSL — config/routes.rb",
+  "footer": "Source: guides.rubyonrails.org (Routing) · Rails 8.1.3",
+  "page": { "size": "A4", "orientation": "landscape", "columns": 3 },
+  "palette": {
+    "resources":   { "label": "resources",       "color": "#1f6feb" },
+    "nested":      { "label": "nested",           "color": "#0e8a8f" },
+    "member":      { "label": "member/coll",      "color": "#b9650b" },
+    "constraints": { "label": "constraints",      "color": "#6d28d9" },
+    "scope":       { "label": "namespace/scope",  "color": "#0a7d63" },
+    "match":       { "label": "non-REST",         "color": "#c2255c" },
+    "special":     { "label": "root/mount",       "color": "#475569" }
+  },
+  "legend": [
+    { "cap": "cmd", "cls": "", "text": "= method / route" }
+  ],
+  "sections": [
+    {
+      "tool": "resources",
+      "title": "Resourceful routing",
+      "code": [
+        "resources :photos   # index new create show edit update destroy",
+        "resource  :profile  # singular: no index, no :id"
+      ],
+      "rows": [
+        { "keys": "resources :photos", "desc": "7 RESTful routes" },
+        { "keys": "resource :profile", "desc": "Singular (no index, no :id)" },
+        { "keys": "resources :photos, :books", "desc": "Multiple at once" },
+        { "keys": "only: %i[index show]", "desc": "Restrict to named actions" },
+        { "keys": "except: :destroy", "desc": "Exclude an action" }
+      ],
+      "note": "Helpers: photos_path, new_photo_path, edit_photo_path(id), photo_path(id). First match wins, top-to-bottom."
+    },
+    {
+      "tool": "nested",
+      "title": "Nested & shallow",
+      "code": [
+        "resources :magazines do",
+        "  resources :ads   # /magazines/:magazine_id/ads/:id",
+        "end"
+      ],
+      "rows": [
+        { "keys": "resources :x do resources :y end", "desc": "Nested route" },
+        { "keys": "resources :articles, shallow: true", "desc": "Shallow nesting" },
+        { "keys": "resources :comments, shallow: true", "desc": "Per-child shallow" },
+        { "keys": "scope shallow_path: \"sekret\"", "desc": "Path prefix for shallow members" },
+        { "keys": "scope shallow_prefix: \"sekret\"", "desc": "Helper name prefix" }
+      ],
+      "note": "Shallow: collection routes stay nested, member routes go flat. Avoid nesting deeper than one level."
+    },
+    {
+      "tool": "member",
+      "title": "Member & collection",
+      "code": [
+        "resources :photos do",
+        "  member     { get :preview }",
+        "  collection { get :search }",
+        "end"
+      ],
+      "rows": [
+        { "keys": "member { get :preview }", "desc": "/photos/:id/preview" },
+        { "keys": "collection { get :search }", "desc": "/photos/search" },
+        { "keys": "get :stats, on: :member", "desc": "Member shorthand" },
+        { "keys": "get :archived, on: :collection", "desc": "Collection shorthand" },
+        { "keys": "get :featured, on: :new", "desc": "/photos/new/featured" }
+      ]
+    },
+    {
+      "tool": "constraints",
+      "title": "Constraints",
+      "code": [
+        "resources :photos, constraints: { id: /[A-Z]\\d{5}/ }",
+        "constraints(id: /\\d+/) { resources :photos }"
+      ],
+      "rows": [
+        { "keys": "constraints: { id: /\\d+/ }", "desc": "Segment regex constraint" },
+        { "keys": "get \"photos/:id\", ..., id: /\\d+/", "desc": "Inline segment constraint" },
+        { "keys": "constraints subdomain: \"admin\" do ... end", "desc": "Request-based (subdomain)" },
+        { "keys": "constraints: { format: \"json\" }", "desc": "Constrain by format" },
+        { "keys": "constraints: ->(req) { ... }", "desc": "Lambda with #matches?" },
+        { "keys": "constraints: Allowlist.new", "desc": "Object with #matches?(request)" }
+      ]
+    },
+    {
+      "tool": "resources",
+      "title": "Concerns",
+      "tag": "concerns",
+      "code": [
+        "concern :commentable { resources :comments }",
+        "resources :articles, concerns: %i[commentable imageable]"
+      ],
+      "rows": [
+        { "keys": "concern :name { ... }", "desc": "Define a reusable concern" },
+        { "keys": "concerns: %i[commentable imageable]", "desc": "Apply multiple concerns" },
+        { "keys": "concerns: :commentable", "desc": "Apply one concern" },
+        { "keys": "concerns :commentable", "desc": "Inside namespace/scope" }
+      ]
+    },
+    {
+      "tool": "scope",
+      "title": "namespace / scope / module",
+      "code": [
+        "namespace :admin { resources :articles }  # path+module+helper",
+        "scope module: \"admin\" { resources :articles }  # module only"
+      ],
+      "rows": [
+        { "keys": "namespace :admin do ... end", "desc": "path + module + helper prefix" },
+        { "keys": "scope module: \"admin\" do ... end", "desc": "Module only" },
+        { "keys": "resources :articles, module: \"admin\"", "desc": "Module shorthand" },
+        { "keys": "scope \"/admin\" do ... end", "desc": "Path only" },
+        { "keys": "resources :x, path: \"/admin/x\"", "desc": "Path shorthand" },
+        { "keys": "scope \"admin\", as: \"admin\" do ... end", "desc": "Path + helper, no module" },
+        { "keys": "scope \":account_id\", as: \"account\"", "desc": "Dynamic scope segment" }
+      ],
+      "note": "namespace = path+module+helper; scope module: = module only; scope \"/path\" = path only. Mixing them is the usual source of uninitialized-constant / wrong-helper bugs."
+    },
+    {
+      "tool": "match",
+      "title": "Non-resourceful & options",
+      "code": [
+        "get \"profile\", to: \"users#show\"",
+        "match \"photos\", to: \"photos#show\", via: %i[get post]"
+      ],
+      "rows": [
+        { "keys": "get \"profile\", to: \"users#show\"", "desc": "Simple GET route" },
+        { "keys": "match \"x\", to: \"...\", via: %i[get post]", "desc": "Multiple verbs (or via: :all)" },
+        { "keys": "get \"photos(/:id)\", to: ...", "desc": "Optional segment" },
+        { "keys": "post \"search\" => \"search#create\"", "desc": "Hash-rocket form" },
+        { "keys": "resources :photos, controller: \"images\"", "desc": "Custom controller" },
+        { "keys": "resources :photos, as: \"pics\"", "desc": "Custom helper name" },
+        { "keys": "resources :photos, param: :slug", "desc": "Custom param key (/:slug)" },
+        { "keys": "resources :photos, path_names: { new: \"make\" }", "desc": "Rename path segments" },
+        { "keys": "resources :photos, path: \"fotos\"", "desc": "Localized path segment" }
+      ],
+      "note": "8.1: routing to multiple paths removed — match [\"/a\", \"/b\"], ... no longer works; declare separate routes."
+    },
+    {
+      "tool": "constraints",
+      "title": "Defaults & globbing",
+      "tag": "defaults/glob",
+      "code": [
+        "get \"photos/:id\", to: \"photos#show\", defaults: { format: \"json\" }",
+        "get \"photos/*other\", to: \"photos#unknown\"  # /a/b/c -> :other"
+      ],
+      "rows": [
+        { "keys": "defaults: { format: \"json\" }", "desc": "Per-route default params" },
+        { "keys": "defaults format: :json do ... end", "desc": "Block-level defaults" },
+        { "keys": "get \"photos/*other\", to: ...", "desc": "Wildcard glob segment" },
+        { "keys": "get \"books/*section/:title\"", "desc": "Glob + trailing segment" },
+        { "keys": "get \"*pages\", ..., format: false", "desc": "Don't strip .ext into :format" }
+      ],
+      "note": "8.1: wildcard segments capture \".\" into :format unless format: false."
+    },
+    {
+      "tool": "special",
+      "title": "root, redirect, mount",
+      "code": [
+        "root \"home#index\"",
+        "get \"/stories/:name\", to: redirect(\"/articles/%{name}\")",
+        "mount Sidekiq::Web => \"/sidekiq\""
+      ],
+      "rows": [
+        { "keys": "root \"home#index\"", "desc": "Top-level route (put near top)" },
+        { "keys": "namespace(:admin) { root \"...\" }", "desc": "admin_root_path" },
+        { "keys": "get \"/x\", to: redirect(\"/y\")", "desc": "Simple redirect" },
+        { "keys": "redirect(\"/articles/%{name}\")", "desc": "Redirect w/ segment interpolation" },
+        { "keys": "redirect(status: 302) { |p, req| ... }", "desc": "Dynamic redirect block" },
+        { "keys": "mount RackApp => \"/path\"", "desc": "Mount a Rack app" },
+        { "keys": "mount ActionCable.server => \"/cable\"", "desc": "Mount ActionCable" },
+        { "keys": "get \"/up\", to: ->(env) { ... }", "desc": "Inline Rack endpoint" }
+      ],
+      "note": "root matches greedily by position — define it before catch-alls / globs."
+    },
+    {
+      "tool": "special",
+      "title": "Custom URL helpers",
+      "tag": "direct/resolve",
+      "code": [
+        "direct(:homepage) { \"https://rubyonrails.org\" }  # homepage_url",
+        "resolve(\"Basket\") { [:basket] }"
+      ],
+      "rows": [
+        { "keys": "direct :name do ... end", "desc": "Custom URL helper (name_url)" },
+        { "keys": "direct(:commentable) { |m| [m, anchor: ...] }", "desc": "Helper with an argument" },
+        { "keys": "resolve(\"Basket\") { [:basket] }", "desc": "Map model → route for form_with" }
+      ]
+    },
+    {
+      "tool": "special",
+      "title": "Splitting files with draw",
+      "tag": "draw",
+      "code": [
+        "# config/routes.rb",
+        "draw(:admin)   # loads config/routes/admin.rb"
+      ],
+      "rows": [
+        { "keys": "draw(:admin)", "desc": "Load config/routes/admin.rb" }
+      ],
+      "note": "Split large route files; the drawn file uses the same DSL."
+    },
+    {
+      "tool": "match",
+      "title": "Inspecting routes",
+      "tag": "inspect",
+      "rows": [
+        { "keys": "bin/rails routes", "desc": "List all routes" },
+        { "keys": "bin/rails routes --expanded", "desc": "One block per route" },
+        { "keys": "bin/rails routes -g comment", "desc": "Grep helper/path/controller" },
+        { "keys": "bin/rails routes -c photos", "desc": "Filter by controller" },
+        { "keys": "bin/rails routes --unused", "desc": "Routes with no matching action" },
+        { "keys": "app.photos_path", "desc": "Generate a path in console" },
+        { "keys": "...url_helpers.photo_url(1, host:)", "desc": "URL helper outside a request" }
+      ],
+      "note": "URL generation outside requests (mailers, jobs, console) needs host: or default_url_options."
+    }
+  ]
+}

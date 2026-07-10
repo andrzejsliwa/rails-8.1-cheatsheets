@@ -1,0 +1,110 @@
+{
+  "title": "Rails 8.1 · CLI & bin/ Scripts",
+  "subtitle": "rails new, the bin/rails surface, and generated bin/ helpers",
+  "footer": "Source: guides.rubyonrails.org/command_line.html · Rails 8.1.3",
+  "page": { "size": "A4", "orientation": "portrait", "columns": 2 },
+  "palette": {
+    "new":     { "label": "rails new",  "color": "#1f6feb" },
+    "bin":     { "label": "bin/*",      "color": "#0a7d63" },
+    "run":     { "label": "server/run", "color": "#6d28d9" },
+    "inspect": { "label": "inspect",    "color": "#475569" },
+    "db":      { "label": "db & tmp",   "color": "#b9650b" },
+    "ci":      { "label": "8.1",        "color": "#c2255c" }
+  },
+  "legend": [
+    { "cap": "cmd", "cls": "", "text": "= command you type" },
+    { "text": "NAME, ENV, PORT = fill in your value" }
+  ],
+  "sections": [
+    {
+      "tool": "new",
+      "title": "rails new — create an app",
+      "code": [
+        "rails new myapp                       # SQLite, Propshaft, importmap, Hotwire, Solid",
+        "rails new api --api                   # API-only, no views/browser middleware",
+        "rails new myapp --css=tailwind --javascript=esbuild"
+      ],
+      "rows": [
+        { "keys": "rails new NAME", "desc": "New app with 8.1 defaults" },
+        { "keys": "-d postgresql|mysql|trilogy|sqlite3", "desc": "Choose the database" },
+        { "keys": "--api", "desc": "API-only, minimal middleware" },
+        { "keys": "--css=tailwind|bootstrap|sass", "desc": "CSS bundling" },
+        { "keys": "--javascript=importmap|esbuild|bun", "desc": "JS bundling" },
+        { "keys": "--minimal", "desc": "Strip most optional frameworks" },
+        { "keys": "--skip-solid", "desc": "Skip Solid Queue/Cache/Cable" },
+        { "keys": "rails new . --name=myapp", "desc": "Generate into current dir" },
+        { "keys": "rails new --help", "desc": "Every flag with current defaults" }
+      ],
+      "note": "New apps set config.load_defaults 8.1 and ship Kamal 2 + Thruster. Many --skip-* flags (git, docker, test, brakeman, rubocop, ci, kamal) opt out of components."
+    },
+    {
+      "tool": "bin",
+      "title": "bin/ helper scripts",
+      "rows": [
+        { "keys": "bin/setup", "desc": "Install deps, prep DB, clear logs" },
+        { "keys": "bin/dev", "desc": "Boot Procfile.dev: web + watchers" },
+        { "keys": "bin/rails", "desc": "Main CLI (prefer over bare rails)" },
+        { "keys": "bin/ci", "desc": "Run local CI pipeline (8.1)" },
+        { "keys": "bin/rubocop", "desc": "Lint Ruby" },
+        { "keys": "bin/brakeman", "desc": "Security scan" },
+        { "keys": "bin/kamal", "desc": "Deploy (Kamal 2)" },
+        { "keys": "bin/thrust", "desc": "Wrap server with Thruster" }
+      ],
+      "note": "bin/rails dispatches to Rails commands and Rake tasks. List: bin/rails --help / --tasks. Use bin/* wrappers (they set up Bootsnap/Bundler)."
+    },
+    {
+      "tool": "run",
+      "title": "Server, console, runner",
+      "code": [
+        "bin/rails console --sandbox          # rolls back all DB writes on exit",
+        "bin/rails runner \"User.do\"           # or runner path/to/script.rb"
+      ],
+      "rows": [
+        { "keys": "bin/rails server", "desc": "Boot Puma (s); -p PORT -e ENV -d" },
+        { "keys": "bin/rails console", "desc": "Interactive REPL (c); -e ENV" },
+        { "keys": "bin/rails runner \"CODE\"", "desc": "Run code in app context (r)" },
+        { "keys": "bin/rails dbconsole", "desc": "Native DB shell (db)" },
+        { "keys": "app / helper / reload!", "desc": "Route helpers / views / reload code" }
+      ],
+      "note": "In console: --sandbox rolls back DB writes on exit."
+    },
+    {
+      "tool": "inspect",
+      "title": "Inspection & housekeeping",
+      "rows": [
+        { "keys": "bin/rails about", "desc": "Versions, DB adapter, schema, env" },
+        { "keys": "bin/rails routes -g PATTERN", "desc": "List/grep routes; -c, -E, -u" },
+        { "keys": "bin/rails notes", "desc": "Scan TODO/FIXME/OPTIMIZE" },
+        { "keys": "bin/rails middleware", "desc": "Print Rack middleware stack" },
+        { "keys": "bin/rails stats", "desc": "LOC/classes/methods per part" },
+        { "keys": "bin/rails initializers", "desc": "List initializers in run order" },
+        { "keys": "bin/rails secret", "desc": "Generate a secure random secret" }
+      ]
+    },
+    {
+      "tool": "db",
+      "title": "Database & tmp one-liners",
+      "rows": [
+        { "keys": "bin/rails db:create db:migrate db:seed", "desc": "Create, migrate, seed" },
+        { "keys": "bin/rails db:setup", "desc": "Create + load schema + seed" },
+        { "keys": "bin/rails db:reset", "desc": "Drop + setup" },
+        { "keys": "bin/rails db:prepare", "desc": "Create if needed, then migrate" },
+        { "keys": "bin/rails db:rollback STEP=n", "desc": "Revert last n migrations" },
+        { "keys": "bin/rails db:seed:replant", "desc": "Truncate then reseed" },
+        { "keys": "bin/rails tmp:clear", "desc": "Clear cache, sockets, screenshots" },
+        { "keys": "bin/rails assets:precompile", "desc": "Propshaft; :clobber to wipe" },
+        { "keys": "bin/rails test path:27", "desc": "Run tests (t); :line, -n /pat/" }
+      ]
+    },
+    {
+      "tool": "ci",
+      "title": "New in 8.1",
+      "rows": [
+        { "keys": "bin/ci + config/ci.rb", "desc": "First-class local CI runner" },
+        { "keys": "rails credentials:fetch KEY", "desc": "Print one credential value" },
+        { "keys": "config.load_defaults 8.1", "desc": "SQLite/Propshaft/Solid defaults" }
+      ],
+      "note": "bin/ci runs lint/security/tests locally and can gate PRs. See cards 03 and 04."
+    }
+  ]
+}

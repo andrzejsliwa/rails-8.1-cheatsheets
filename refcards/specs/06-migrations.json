@@ -1,0 +1,128 @@
+{
+  "title": "Rails 8.1 · Migrations",
+  "subtitle": "Versioned schema changes & reversibility",
+  "footer": "Source: guides.rubyonrails.org/active_record_migrations.html · Rails 8.1.3",
+  "page": { "size": "A4", "orientation": "portrait", "columns": 2 },
+  "palette": {
+    "gen":    { "label": "generators", "color": "#1f6feb" },
+    "body":   { "label": "anatomy",    "color": "#0e8a8f" },
+    "types":  { "label": "columns",    "color": "#b9650b" },
+    "ops":    { "label": "operations", "color": "#6d28d9" },
+    "idx":    { "label": "indexes/FK", "color": "#0a7d63" },
+    "run":    { "label": "run",        "color": "#c2255c" }
+  },
+  "legend": [
+    { "cap": "cmd", "cls": "", "text": "= method / macro" }
+  ],
+  "sections": [
+    {
+      "tool": "gen",
+      "title": "Generators",
+      "code": [
+        "bin/rails g migration AddPartNumberToProducts part_number:string",
+        "bin/rails g migration CreateProducts name:string 'price:decimal{10,2}'",
+        "bin/rails g migration AddUserRefToProducts user:references"
+      ],
+      "rows": [
+        { "keys": "AddXToY / RemoveXFromY", "desc": "Add / remove columns" },
+        { "keys": "CreateY name:string", "desc": "create_table migration" },
+        { "keys": "AddUserRefToY user:references", "desc": "belongs_to + FK + index" },
+        { "keys": "CreateJoinTableXY x y", "desc": "HABTM join table" },
+        { "keys": "part_number:string:index", "desc": "Add column with index" },
+        { "keys": "g model Product cat:references", "desc": "Model + migration" }
+      ],
+      "note": "Magic names auto-generate a reversible change. Files: db/migrate/YYYYMMDDHHMMSS_*.rb."
+    },
+    {
+      "tool": "body",
+      "title": "Anatomy — change / up / down",
+      "code": [
+        "class CreateProducts < ActiveRecord::Migration[8.1]",
+        "  def change",
+        "    create_table :products do |t|",
+        "      t.string  :name, null: false",
+        "      t.decimal :price, precision: 10, scale: 2",
+        "      t.references :category, null: false, foreign_key: true",
+        "      t.timestamps",
+        "    end",
+        "  end",
+        "end"
+      ],
+      "rows": [
+        { "keys": "def change", "desc": "Auto-reversible declaration" },
+        { "keys": "def up / def down", "desc": "For non-reversible changes" },
+        { "keys": "reversible do |dir|", "desc": "Mix declarative + imperative" },
+        { "keys": "revert do ... end", "desc": "Undo another migration" }
+      ],
+      "note": "Migration[8.1] version pin controls behavior compatibility — never lower it retroactively."
+    },
+    {
+      "tool": "types",
+      "title": "Column types",
+      "rows": [
+        { "keys": ":string / :text", "desc": "varchar(255) / long text" },
+        { "keys": ":integer / :bigint", "desc": "bigint default for PK/FK" },
+        { "keys": ":decimal precision: scale:", "desc": "Money / exact numeric" },
+        { "keys": ":boolean", "desc": "True / false" },
+        { "keys": ":date / :time / :datetime", "desc": "Temporal types" },
+        { "keys": ":json / :jsonb", "desc": "jsonb PostgreSQL" },
+        { "keys": ":uuid", "desc": "PostgreSQL UUID" },
+        { "keys": ":virtual as: stored:", "desc": "Generated columns" }
+      ],
+      "note": "Options: null:, default:, limit:, precision:, scale:, comment:, if_not_exists:, index:, collation:. MySQL unsigned_float/unsigned_decimal removed in 8.1 — use unsigned: true."
+    },
+    {
+      "tool": "ops",
+      "title": "Table & column operations",
+      "rows": [
+        { "keys": "create_table :x, id: :uuid", "desc": "Custom PK type" },
+        { "keys": "create_table :x, id: false", "desc": "No PK (join/composite)" },
+        { "keys": "create_join_table :a, :b", "desc": "HABTM join table" },
+        { "keys": "drop_table / rename_table", "desc": "Drop / rename table" },
+        { "keys": "add_column :t, :c, :string", "desc": "Add a column" },
+        { "keys": "change_column :t, :c, :decimal", "desc": "NOT reversible" },
+        { "keys": "change_column_null :t, :c, false", "desc": "Set NOT NULL" },
+        { "keys": "change_column_default from: to:", "desc": "Change default" },
+        { "keys": "rename_column :t, :old, :new", "desc": "Rename a column" },
+        { "keys": "remove_column :t, :c, :string", "desc": "Supply type to reverse" }
+      ]
+    },
+    {
+      "tool": "idx",
+      "title": "Indexes & foreign keys",
+      "code": [
+        "add_index :products, [:a, :b], unique: true, name: \"idx_ab\"",
+        "add_index :products, :email, unique: true, where: \"active\",",
+        "          algorithm: :concurrently"
+      ],
+      "rows": [
+        { "keys": "add_index :t, :col", "desc": "Single-column index" },
+        { "keys": "add_index :t, :c, using: :gin", "desc": "PostgreSQL GIN" },
+        { "keys": "remove_index :t, :col", "desc": "Drop index" },
+        { "keys": "add_reference :t, :sup, foreign_key: true", "desc": "Column + FK + index" },
+        { "keys": "add_reference :t, :x, polymorphic: true", "desc": "*_type + *_id" },
+        { "keys": "add_foreign_key :a, :b", "desc": "Add FK constraint" },
+        { "keys": "add_foreign_key on_delete: :cascade", "desc": "Cascade on delete" },
+        { "keys": "remove_foreign_key :a, :b", "desc": "Drop FK" }
+      ],
+      "note": "algorithm: :concurrently (PostgreSQL) requires disable_ddl_transaction! at the top of the migration."
+    },
+    {
+      "tool": "run",
+      "title": "Running & seeds",
+      "code": [
+        "# db/seeds.rb via db:seed / db:setup / db:prepare",
+        "Category.insert_all([{name: \"Drama\"}])  # fast, no callbacks"
+      ],
+      "rows": [
+        { "keys": "bin/rails db:migrate", "desc": "Up to latest, dumps schema" },
+        { "keys": "bin/rails db:migrate VERSION=...", "desc": "Migrate to version" },
+        { "keys": "bin/rails db:rollback STEP=3", "desc": "Revert last n" },
+        { "keys": "bin/rails db:migrate:redo STEP=1", "desc": "Down then up" },
+        { "keys": "db:migrate:up / :down VERSION=", "desc": "Single migration" },
+        { "keys": "find_or_create_by!(name: n)", "desc": "Idempotent seed row" }
+      ],
+      "note": "Irreversible → raise IrreversibleMigration in down. Backfilling in a schema migration locks large tables — split it out or use the strong_migrations gem."
+    }
+  ]
+}

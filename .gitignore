@@ -1,0 +1,7 @@
+# Build artifacts (regenerate with refcards/bin/setup.sh + render-all.sh)
+refcards/.venv/
+refcards/*.html
+
+# OS / editor noise
+.DS_Store
+*.swp

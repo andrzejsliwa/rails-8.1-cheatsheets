@@ -1,0 +1,183 @@
+{
+  "title": "Rails 8.1 · I18n",
+  "subtitle": "Translation, localization & locale switching",
+  "footer": "Source: guides.rubyonrails.org/i18n.html · Rails 8.1.3",
+  "page": { "size": "A4", "orientation": "portrait", "columns": 2 },
+  "palette": {
+    "files":    { "label": "locale files", "color": "#1f6feb" },
+    "lookup":   { "label": "translate",    "color": "#0e8a8f" },
+    "plural":   { "label": "interp/plural", "color": "#b9650b" },
+    "model":    { "label": "models",       "color": "#6d28d9" },
+    "locale":   { "label": "locale",       "color": "#c2255c" },
+    "localize": { "label": "localize",     "color": "#0a7d63" }
+  },
+  "legend": [
+    { "cap": "cmd", "cls": "", "text": "= method / config key" }
+  ],
+  "sections": [
+    {
+      "tool": "files",
+      "title": "Locale files",
+      "code": [
+        "# config/locales/en.yml",
+        "en:",
+        "  hello: \"Hello world\"",
+        "  greeting: \"Hi, %{name}!\"",
+        "  books: { index: { title: \"Books\" } }"
+      ],
+      "rows": [
+        { "keys": "config/locales/*.{yml,rb}", "desc": "Auto-loaded; top key = locale" },
+        { "keys": "config.i18n.load_path += Dir[...]", "desc": "Add paths (overrides gem files)" },
+        { "keys": "config.i18n.default_locale = :de", "desc": "Default locale" },
+        { "keys": "config.i18n.available_locales = [...]", "desc": "Permitted locales" },
+        { "keys": "'true' / 'false' / 'yes'", "desc": "Quote reserved YAML keys" }
+      ],
+      "note": "Nest files freely under config/locales/ — Rails loads all regardless of path."
+    },
+    {
+      "tool": "lookup",
+      "title": "translate / t",
+      "code": [
+        "I18n.t :message",
+        "I18n.t :foo, locale: :de",
+        "t :hello_world   # view/controller, current locale"
+      ],
+      "rows": [
+        { "keys": "I18n.t \"a.b.c\"", "desc": "Dotted string key" },
+        { "keys": "t :key, scope: [:a, :b]", "desc": "Scope as array or string" },
+        { "keys": "t :key, scope: \"a.b\"", "desc": "Dotted scope" },
+        { "keys": "t :missing, default: \"...\"", "desc": "Fallback chain; last = literal" },
+        { "keys": "t [:odd, :even], scope: \"...\"", "desc": "Bulk: array of keys" },
+        { "keys": "t \"errors.messages\"", "desc": "Parent key returns subtree hash" }
+      ]
+    },
+    {
+      "tool": "plural",
+      "title": "Interpolation",
+      "code": [
+        "en: { welcome: \"Welcome to %{app_name}!\" }",
+        "I18n.t :welcome, app_name: \"bookstore\""
+      ],
+      "rows": [
+        { "keys": "%{var}", "desc": "Interpolation placeholder" },
+        { "keys": "t :k, price: @product.price", "desc": "Pass variables as options" },
+        { "keys": "deep_interpolation: true", "desc": "Interpolate into nested hash results" },
+        { "keys": ":default / :scope", "desc": "Reserved — cannot be variables" }
+      ],
+      "note": "Missing var raises I18n::MissingInterpolationArgument."
+    },
+    {
+      "tool": "plural",
+      "title": "Pluralization",
+      "code": [
+        "en:",
+        "  inbox:",
+        "    zero:  \"no messages\"",
+        "    one:   \"one message\"",
+        "    other: \"%{count} messages\""
+      ],
+      "rows": [
+        { "keys": "t :inbox, count: 0", "desc": "\"no messages\" (if :zero set)" },
+        { "keys": "t :inbox, count: 1", "desc": "\"one message\"" },
+        { "keys": "t :inbox, count: 5", "desc": "\"5 messages\"" },
+        { "keys": "zero one two few many other", "desc": "CLDR categories (locale subset)" }
+      ],
+      "note": "count triggers CLDR rule. :zero only used when count==0 and key exists. Missing required category → I18n::InvalidPluralizationData."
+    },
+    {
+      "tool": "lookup",
+      "title": "Lazy lookup",
+      "code": [
+        "<%# app/views/books/index.html.erb %>",
+        "<h1><%= t \".title\" %></h1>   <%# en.books.index.title %>",
+        "redirect_to books_url, notice: t(\".success\")"
+      ],
+      "rows": [
+        { "keys": "t \".key\"", "desc": "Prefix with view/controller+action scope" },
+        { "keys": "partial path scope", "desc": "Partials use their partial path" }
+      ]
+    },
+    {
+      "tool": "lookup",
+      "title": "HTML-safe translations",
+      "code": [
+        "en:",
+        "  hello_html: \"<b>hello!</b>\"   # NOT escaped",
+        "  title: { html: \"<b>title!</b>\" }"
+      ],
+      "rows": [
+        { "keys": "key_html", "desc": "Returned html_safe via t helper" },
+        { "keys": "html key", "desc": "Also html_safe (t \"x.html\")" },
+        { "keys": "t(\"x_html\", user: @name)", "desc": "Tags kept; vars still escaped" }
+      ],
+      "note": "_html safety is a view/controller helper feature. I18n.translate does NOT honor it."
+    },
+    {
+      "tool": "model",
+      "title": "Model & attribute translation",
+      "code": [
+        "en:",
+        "  activerecord:",
+        "    models: { user: \"Customer\" }",
+        "    attributes: { user: { login: \"Handle\" } }"
+      ],
+      "rows": [
+        { "keys": "User.model_name.human", "desc": "\"Customer\"" },
+        { "keys": "User.model_name.human(count: 2)", "desc": "Pluralized model name" },
+        { "keys": "User.human_attribute_name(:login)", "desc": "\"Handle\"" },
+        { "keys": "default_i18n_subject(interps)", "desc": "Mailer subject with vars" }
+      ],
+      "note": "Error key order: models.user.attributes.name → models.user → messages → errors.attributes.name → errors.messages. Vars: %{model} %{attribute} %{value} %{count}."
+    },
+    {
+      "tool": "locale",
+      "title": "Fallbacks",
+      "code": [
+        "# config/application.rb",
+        "config.i18n.fallbacks = true",
+        "config.i18n.fallbacks = { \"de-AT\" => \"de\" }"
+      ],
+      "rows": [
+        { "keys": "fallbacks = true", "desc": "Fall back to default_locale" },
+        { "keys": "fallbacks = [:en]", "desc": "Explicit fallback chain" },
+        { "keys": "fallbacks.defaults = [:en]", "desc": "Global tail of every chain" }
+      ],
+      "note": "de-AT missing → searches de-AT → de → en. Requires I18n::Backend::Fallbacks."
+    },
+    {
+      "tool": "locale",
+      "title": "Setting & switching",
+      "code": [
+        "around_action :switch_locale",
+        "def switch_locale(&action)",
+        "  locale = params[:locale] || I18n.default_locale",
+        "  I18n.with_locale(locale, &action)",
+        "end"
+      ],
+      "rows": [
+        { "keys": "I18n.locale", "desc": "Current (thread/fiber-local)" },
+        { "keys": "I18n.with_locale(loc) { }", "desc": "Scoped, thread-safe (use in requests)" },
+        { "keys": "I18n.default_locale", "desc": "Default when unset (:en)" },
+        { "keys": "I18n.available_locales", "desc": "Permitted locales" },
+        { "keys": "I18n.enforce_available_locales", "desc": "Unknown → InvalidLocale (default true)" },
+        { "keys": "scope \"(:locale)\", locale: /en|nl/", "desc": "Optional locale URL segment" },
+        { "keys": "default_url_options", "desc": "{ locale: I18n.locale } keeps it in links" }
+      ],
+      "note": "Never I18n.locale = ... in a request — it leaks across requests. Keep locale in the URL, not session/cookie."
+    },
+    {
+      "tool": "localize",
+      "title": "localize / l",
+      "code": [
+        "<%= l Time.now, format: :short %>",
+        "<%= l Date.today %>"
+      ],
+      "rows": [
+        { "keys": "l object, format: :short", "desc": ":default / :short / :long" },
+        { "keys": "time.formats.short", "desc": "Custom format in locale file" },
+        { "keys": "number_to_currency(n)", "desc": "Reads the number scope" },
+        { "keys": "index.es.html.erb", "desc": "Localized view variant (auto-picked)" }
+      ]
+    }
+  ]
+}

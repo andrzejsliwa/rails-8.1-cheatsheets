@@ -1,0 +1,170 @@
+{
+  "title": "Rails 8.1 · Engines & Plugins",
+  "subtitle": "Building, isolating, mounting & distributing reusable Rails functionality",
+  "footer": "Source: guides.rubyonrails.org (Engines · Plugins) · Rails 8.1.3",
+  "page": { "size": "A4", "orientation": "portrait", "columns": 2 },
+  "palette": {
+    "create":  { "label": "create",     "color": "#1f6feb" },
+    "isolate": { "label": "isolate",    "color": "#0e8a8f" },
+    "mount":   { "label": "mount",      "color": "#b9650b" },
+    "routing": { "label": "routing",    "color": "#6d28d9" },
+    "migrate": { "label": "migrations", "color": "#0a7d63" },
+    "config":  { "label": "config",     "color": "#c2255c" },
+    "publish": { "label": "publish",    "color": "#475569" }
+  },
+  "legend": [
+    { "cap": "cmd", "cls": "", "text": "= command / class / method" },
+    { "text": "Blorgh, NAME = fill in your engine name" }
+  ],
+  "sections": [
+    {
+      "tool": "create",
+      "title": "Plugin / engine flavors",
+      "code": [
+        "rails plugin new blorgh --mountable   # isolated engine",
+        "rails plugin new blorgh --full        # shares host namespace",
+        "rails plugin new blorgh --dummy-path=spec/dummy"
+      ],
+      "rows": [
+        { "keys": "rails plugin new NAME", "desc": "Bare gem: lib/, gemspec, dummy app" },
+        { "keys": "rails plugin new NAME --full", "desc": "Engine sharing host namespace" },
+        { "keys": "rails plugin new NAME --mountable", "desc": "Isolated, namespaced engine" },
+        { "keys": "--skip-test / --skip-git / -T", "desc": "Omit tests / git" },
+        { "keys": "rails plugin new --help", "desc": "All plugin options" }
+      ],
+      "note": "Mountable = self-contained (admin panels, blogs, distributable gems); full = blends into host."
+    },
+    {
+      "tool": "isolate",
+      "title": "Isolation — isolate_namespace",
+      "code": [
+        "module Blorgh",
+        "  class Engine < ::Rails::Engine",
+        "    isolate_namespace Blorgh",
+        "  end",
+        "end"
+      ],
+      "rows": [
+        { "keys": "isolate_namespace Blorgh", "desc": "Namespace models/controllers/routes" },
+        { "keys": "class Blorgh::Article", "desc": "Table blorgh_articles (prefixed)" },
+        { "keys": "Blorgh::ApplicationController", "desc": "Own base controller/helper, unshared" },
+        { "keys": "Blorgh::Engine.routes", "desc": "Routes don't leak into host router" }
+      ],
+      "note": "Without isolate_namespace (--full) everything merges into the host's global namespace."
+    },
+    {
+      "tool": "mount",
+      "title": "Mounting in a host app",
+      "code": [
+        "# Gemfile",
+        "gem \"blorgh\", path: \"engines/blorgh\"",
+        "gem \"blorgh\", git: \"https://github.com/you/blorgh.git\"",
+        "# config/routes.rb",
+        "mount Blorgh::Engine, at: \"/blog\""
+      ],
+      "rows": [
+        { "keys": "gem \"blorgh\", \"~> 1.0\"", "desc": "Depend on a released gem" },
+        { "keys": "mount Blorgh::Engine, at: \"/blog\"", "desc": "Mount an isolated engine" },
+        { "keys": "mount Blorgh::Engine => \"/blog\", as:", "desc": "Custom route-helper name" }
+      ],
+      "note": "Full (non-isolated) engines are usually not mounted; their routes append to the host automatically."
+    },
+    {
+      "tool": "routing",
+      "title": "Routing across the boundary",
+      "code": [
+        "<%= link_to \"Blog\", blorgh.articles_path %>   <!-- app view -->",
+        "<%= link_to \"Home\", main_app.root_path %>     <!-- engine view -->"
+      ],
+      "rows": [
+        { "keys": "blorgh.articles_path", "desc": "Reach engine routes from host" },
+        { "keys": "articles_path", "desc": "Reach host routes from host" },
+        { "keys": "main_app.root_path", "desc": "Reach host routes from engine" },
+        { "keys": "articles_path (inside engine)", "desc": "Engine routes from inside engine" }
+      ],
+      "note": "main_app / <engine> proxies exist only because the namespace is isolated; wrong side raises UrlGenerationError."
+    },
+    {
+      "tool": "migrate",
+      "title": "Sharing / copying migrations",
+      "code": [
+        "bin/rails blorgh:install:migrations",
+        "bin/rails railties:install:migrations",
+        "bin/rails db:migrate"
+      ],
+      "rows": [
+        { "keys": "bin/rails blorgh:install:migrations", "desc": "Copy this engine's migrations to host" },
+        { "keys": "bin/rails railties:install:migrations", "desc": "Copy from ALL mounted engines" },
+        { "keys": "bin/rails db:migrate SCOPE=blorgh", "desc": "Run only blorgh-scoped migrations" },
+        { "keys": "db:migrate SCOPE=blorgh VERSION=0", "desc": "Revert all blorgh migrations" }
+      ],
+      "note": "Copied files are timestamped/annotated; re-running install:migrations skips already-copied ones."
+    },
+    {
+      "tool": "config",
+      "title": "Config & host↔engine hooks",
+      "code": [
+        "module Blorgh",
+        "  mattr_accessor :author_class   # host: Blorgh.author_class = \"User\"",
+        "end",
+        "belongs_to :author, class_name: Blorgh.author_class.to_s"
+      ],
+      "rows": [
+        { "keys": "mattr_accessor :author_class", "desc": "Config point set by the host" },
+        { "keys": "config.generators.api_only = true", "desc": "Engine generator defaults" },
+        { "keys": "initializer \"blorgh.assets\" do |app|", "desc": "Boot hook receiving the app" },
+        { "keys": "ActiveSupport.on_load(:active_record)", "desc": "Inject without eager-loading" }
+      ]
+    },
+    {
+      "tool": "config",
+      "title": "Overriding engine pieces",
+      "code": [
+        "# config/application.rb",
+        "overrides = \"#{Rails.root}/app/overrides\"",
+        "Rails.autoloaders.main.ignore(overrides)",
+        "config.to_prepare do",
+        "  Dir.glob(\"#{overrides}/**/*_override.rb\").sort.each { |f| load f }",
+        "end"
+      ],
+      "rows": [
+        { "keys": "app/views/blorgh/articles/index.html.erb", "desc": "Host view wins over engine's" },
+        { "keys": "stylesheet_link_tag \"blorgh/style\"", "desc": "Reference assets by namespace" },
+        { "keys": "Blorgh::Article.class_eval { ... }", "desc": "Patch engine model/controller" },
+        { "keys": "config.to_prepare do ... end", "desc": "Load overrides so reloads survive" }
+      ],
+      "note": "Use to_prepare, not a bare require — require runs once and is wiped by the dev reloader."
+    },
+    {
+      "tool": "publish",
+      "title": "Testing & publishing",
+      "code": [
+        "cd blorgh && bin/test",
+        "bundle exec rake build      # -> pkg/blorgh-<ver>.gem",
+        "bundle exec rake install",
+        "bundle exec rake release    # tag, push git + rubygems"
+      ],
+      "rows": [
+        { "keys": "include Engine.routes.url_helpers", "desc": "Use engine routes in tests" },
+        { "keys": "setup { @routes = Engine.routes }", "desc": "Tell test to use engine routes" },
+        { "keys": "spec.add_dependency \"rails\", \">= 8.1\"", "desc": "Declare gemspec runtime dep" },
+        { "keys": "rake build / install / release", "desc": "Package & ship the gem" }
+      ],
+      "note": "Fill gemspec TODOs (summary/homepage/license) — build/release fail on placeholder metadata."
+    },
+    {
+      "tool": "isolate",
+      "title": "Key API — classes & methods",
+      "rows": [
+        { "keys": "Rails::Engine", "desc": "Base class; isolate_namespace, routes, config" },
+        { "keys": "Rails::Engine::Configuration", "desc": "generators, middleware, paths, autoload" },
+        { "keys": "Rails::Railtie", "desc": "Lighter base for non-engine plugins" },
+        { "keys": "Rails::Application", "desc": "Host app — itself a Rails::Engine" },
+        { "keys": "ActionDispatch::Routing::Mapper#mount", "desc": "mount(app, at:, as:, via:)" },
+        { "keys": "ActiveSupport::OrderedOptions", "desc": "config.blorgh.* namespaced settings" },
+        { "keys": "ActiveSupport.on_load(:active_record)", "desc": "Framework injection hook" }
+      ],
+      "note": "Rails 8.1 keeps engines on Zeitwerk; prefer config.autoload_lib over lib/ requires."
+    }
+  ]
+}

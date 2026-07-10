@@ -1,0 +1,133 @@
+{
+  "title": "Rails 8.1 · Action Controller — Advanced",
+  "subtitle": "Rate limiting, HTTP auth, ETags, streaming, SSL",
+  "footer": "Source: guides.rubyonrails.org (Action Controller Advanced Topics) · Rails 8.1.3",
+  "page": { "size": "A4", "orientation": "portrait", "columns": 2 },
+  "palette": {
+    "ratelimit": { "label": "rate_limit",     "color": "#1f6feb" },
+    "auth":      { "label": "http auth",       "color": "#0e8a8f" },
+    "etag":      { "label": "conditional GET", "color": "#b9650b" },
+    "stream":    { "label": "live",            "color": "#6d28d9" },
+    "filter":    { "label": "param filter",    "color": "#0a7d63" },
+    "ssl":       { "label": "ssl",             "color": "#c2255c" },
+    "logs":      { "label": "logs",            "color": "#475569" }
+  },
+  "legend": [
+    { "cap": "cmd", "cls": "", "text": "= method / route" }
+  ],
+  "sections": [
+    {
+      "tool": "ratelimit",
+      "title": "Rate limiting",
+      "code": [
+        "rate_limit to: 10, within: 3.minutes, only: :create",
+        "rate_limit to: 100, within: 5.minutes, name: \"long-term\""
+      ],
+      "rows": [
+        { "keys": "rate_limit to: N, within: 1.minute", "desc": "Limit requests in a window" },
+        { "keys": "by: -> { request.remote_ip }", "desc": "Counting key (default IP)" },
+        { "keys": "with: -> { head :too_many_requests }", "desc": "Handler when exceeded" },
+        { "keys": "with: :redirect_to_busy", "desc": "Symbol handler method" },
+        { "keys": "store: LIMIT_STORE", "desc": "Cache store for counters" },
+        { "keys": "name: \"long-term\"", "desc": "Name to stack >1 limit" },
+        { "keys": "only: / except: / if: / unless:", "desc": "Standard filter options" }
+      ],
+      "note": "Added 8.0. Needs a shared cache store (Redis/Memcached/Solid Cache) in prod — the default memory store is per-process and won't limit across workers."
+    },
+    {
+      "tool": "auth",
+      "title": "HTTP authentication",
+      "code": [
+        "http_basic_authenticate_with name: \"admin\", password: ENV[\"PW\"]",
+        "authenticate_or_request_with_http_token { |token, opts| ... }"
+      ],
+      "rows": [
+        { "keys": "http_basic_authenticate_with name:, password:", "desc": "Class-level basic auth" },
+        { "keys": "authenticate_or_request_with_http_basic(\"Realm\") { }", "desc": "Manual basic + 401 prompt" },
+        { "keys": "authenticate_with_http_basic { |u, p| }", "desc": "Basic, no 401 prompt" },
+        { "keys": "authenticate_or_request_with_http_token { }", "desc": "Token auth + 401" },
+        { "keys": "authenticate_with_http_token { }", "desc": "Token, no challenge" },
+        { "keys": "authenticate_or_request_with_http_digest(\"Realm\") { }", "desc": "Digest auth" }
+      ],
+      "note": "Use ActiveSupport::SecurityUtils.secure_compare for constant-time checks. authenticate_with_* (no _or_request_) does NOT send a 401 — you handle failure. Add modules to API controllers."
+    },
+    {
+      "tool": "etag",
+      "title": "Conditional GET / ETags",
+      "code": [
+        "fresh_when(@article, public: true)   # auto 304 if fresh",
+        "render json: @a if stale?(etag: @a, last_modified: @a.updated_at)"
+      ],
+      "rows": [
+        { "keys": "fresh_when(@article, public: true)", "desc": "Set ETag+Last-Modified, auto 304" },
+        { "keys": "fresh_when etag:, last_modified:, public:", "desc": "Explicit cache inputs" },
+        { "keys": "stale?(etag:, last_modified:)", "desc": "True when client cache is stale" },
+        { "keys": "etag { current_user.id }", "desc": "Class-level ETag mixin" }
+      ],
+      "note": "304 Not Modified is returned automatically when the client cache is fresh; the body only runs when stale? is true."
+    },
+    {
+      "tool": "stream",
+      "title": "Live streaming (SSE)",
+      "code": [
+        "include ActionController::Live",
+        "sse = SSE.new(response.stream, retry: 300, event: \"tick\")",
+        "10.times { |i| sse.write({ n: i }) }",
+        "ensure",
+        "  sse.close"
+      ],
+      "rows": [
+        { "keys": "include ActionController::Live", "desc": "Enable streaming" },
+        { "keys": "response.headers[\"Content-Type\"] = \"text/event-stream\"", "desc": "SSE header" },
+        { "keys": "SSE.new(response.stream, retry:, event:)", "desc": "Server-sent events wrapper" },
+        { "keys": "sse.write({ ... })", "desc": "Push a chunk immediately" },
+        { "keys": "sse.close", "desc": "Close the stream (in ensure)" }
+      ],
+      "note": "Runs the action in a separate thread; needs a threaded server (Puma). Not in ActionController::API by default. Leaking DB connections / Thread.current is a common bug — always stream.close in ensure."
+    },
+    {
+      "tool": "filter",
+      "title": "Parameter filtering",
+      "tag": "log redaction",
+      "code": [
+        "# config/initializers/filter_parameter_logging.rb",
+        "config.filter_parameters += [:passw, :secret, :token, :otp, :ssn, :cvv]"
+      ],
+      "rows": [
+        { "keys": "config.filter_parameters += [...]", "desc": "Redact matching params as [FILTERED]" },
+        { "keys": "config.filter_parameters << ->(k, v) { ... }", "desc": "Lambda for custom masking" },
+        { "keys": "config.filter_redirect << \"sensitive.com\"", "desc": "Redact redirect URLs in logs" }
+      ],
+      "note": "Substring match on param names; masked values show as [FILTERED] in logs."
+    },
+    {
+      "tool": "ssl",
+      "title": "Force SSL",
+      "code": [
+        "# config/environments/production.rb",
+        "config.force_ssl = true",
+        "config.ssl_options = { hsts: { subdomains: true, expires: 1.year } }"
+      ],
+      "rows": [
+        { "keys": "config.force_ssl = true", "desc": "Redirect http→https, HSTS, secure cookies" },
+        { "keys": "config.assume_ssl = true", "desc": "Trust upstream proxy TLS (behind LB)" },
+        { "keys": "config.ssl_options = { hsts: {...} }", "desc": "Configure HSTS" },
+        { "keys": "redirect: { exclude: ->(req) { ... } }", "desc": "Skip SSL redirect for a path" }
+      ],
+      "note": "config.force_ssl drives the ActionDispatch::SSL middleware."
+    },
+    {
+      "tool": "logs",
+      "title": "Verbose redirect logging",
+      "tag": "8.1",
+      "code": [
+        "# config/environments/development.rb",
+        "config.action_dispatch.verbose_redirect_logs = true"
+      ],
+      "rows": [
+        { "keys": "config.action_dispatch.verbose_redirect_logs = true", "desc": "Log source file/line of each redirect_to" }
+      ],
+      "note": "8.1: default ON for NEW dev apps only. Traces where a redirect_to originated. Add the line manually after upgrading an existing app."
+    }
+  ]
+}

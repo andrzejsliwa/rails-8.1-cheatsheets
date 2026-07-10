@@ -1,0 +1,161 @@
+{
+  "title": "Rails 8.1 · Instrumentation & Errors",
+  "subtitle": "Notifications, hook events, error & structured event reporting",
+  "footer": "Source: guides.rubyonrails.org/active_support_instrumentation.html · Rails 8.1.3",
+  "page": { "size": "A4", "orientation": "portrait", "columns": 2 },
+  "palette": {
+    "notif":  { "label": "notifications", "color": "#1f6feb" },
+    "event":  { "label": "Event",         "color": "#0e8a8f" },
+    "hooks":  { "label": "hook events",   "color": "#b9650b" },
+    "logsub": { "label": "LogSubscriber", "color": "#6d28d9" },
+    "error":  { "label": "Rails.error",   "color": "#c2255c" },
+    "report": { "label": "Rails.event (8.1)", "color": "#0a7d63" }
+  },
+  "legend": [
+    { "cap": "cmd", "cls": "", "text": "= method / event name" }
+  ],
+  "sections": [
+    {
+      "tool": "notif",
+      "title": "ActiveSupport::Notifications",
+      "code": [
+        "ActiveSupport::Notifications.instrument \"my.event\", this: :data do",
+        "  do_your_stuff",
+        "end"
+      ],
+      "rows": [
+        { "keys": "instrument(name, payload) { }", "desc": "Measure block, publish on end" },
+        { "keys": "instrument(name, payload)", "desc": "No block: no duration measured" },
+        { "keys": "\"event.library\"", "desc": "Naming convention (reverse-DNS)" },
+        { "keys": "publish(name, *args)", "desc": "Fire manually" }
+      ],
+      "note": "Pub/sub bus Rails uses for all framework instrumentation."
+    },
+    {
+      "tool": "notif",
+      "title": "Subscribing",
+      "code": [
+        "ActiveSupport::Notifications.subscribe \"process_action.action_controller\" do |event|",
+        "  event.duration; event.payload",
+        "end"
+      ],
+      "rows": [
+        { "keys": "subscribe(name) { |event| }", "desc": "Single Event object (preferred)" },
+        { "keys": "subscribe(name) { |n,s,f,id,p| }", "desc": "Legacy 5-arg (Time objects)" },
+        { "keys": "subscribe(/regexp/) { }", "desc": "Many events; nil = everything" },
+        { "keys": "monotonic_subscribe(name) { }", "desc": "Float secs, monotonic clock" },
+        { "keys": "subscribed(cb, name) { }", "desc": "Scoped to block, auto-unsub" },
+        { "keys": "unsubscribe(subscriber | name)", "desc": "By object or event name" }
+      ],
+      "note": "Use monotonic_subscribe when computing durations yourself — 5-arg Time is subject to clock drift."
+    },
+    {
+      "tool": "event",
+      "title": "Notifications::Event",
+      "rows": [
+        { "keys": "event.name", "desc": "Event name" },
+        { "keys": "event.payload", "desc": "Hash from instrument (+ :exception)" },
+        { "keys": "event.duration", "desc": "Wall-clock ms" },
+        { "keys": "event.time / event.end", "desc": "Start / end timestamp" },
+        { "keys": "event.allocations", "desc": "Object allocations" },
+        { "keys": "event.cpu_time / idle_time", "desc": "CPU / idle ms" },
+        { "keys": "event.children", "desc": "Nested events" }
+      ],
+      "note": "On error payload gains :exception => [class, message] and :exception_object."
+    },
+    {
+      "tool": "hooks",
+      "title": "Standard hook events",
+      "rows": [
+        { "keys": "sql.active_record", "desc": ":sql :name :binds :cached :row_count" },
+        { "keys": "instantiation.active_record", "desc": ":record_count :class_name" },
+        { "keys": "transaction.active_record", "desc": ":transaction :outcome" },
+        { "keys": "start_processing.action_controller", "desc": ":controller :action :params :format" },
+        { "keys": "process_action.action_controller", "desc": "+ :status :view_runtime :db_runtime" },
+        { "keys": "redirect_to.action_controller", "desc": ":status :location :request" },
+        { "keys": "rate_limit.action_controller", "desc": ":count :to :within :by :cache_key" },
+        { "keys": "render_template.action_view", "desc": ":identifier :layout :locals" },
+        { "keys": "render_collection.action_view", "desc": ":identifier :count :cache_hits" },
+        { "keys": "deliver.action_mailer", "desc": ":mailer :message_id :subject :to" },
+        { "keys": "enqueue.active_job", "desc": ":adapter :job" },
+        { "keys": "perform.active_job", "desc": ":adapter :job :db_runtime" },
+        { "keys": "cache_read.active_support", "desc": ":key :store :hit :super_operation" },
+        { "keys": "cache_write.active_support", "desc": ":key :store" }
+      ]
+    },
+    {
+      "tool": "logsub",
+      "title": "LogSubscriber",
+      "code": [
+        "class OrderLogSubscriber < ActiveSupport::LogSubscriber",
+        "  def process_order(event)   # \"process_order.store\"",
+        "    info { \"Order #{event.payload[:id]} in #{event.duration.round(1)}ms\" }",
+        "  end",
+        "end",
+        "OrderLogSubscriber.attach_to :store"
+      ],
+      "rows": [
+        { "keys": "< ActiveSupport::LogSubscriber", "desc": "Method name = event base name" },
+        { "keys": ".attach_to :namespace", "desc": "Subscribe to *.namespace" },
+        { "keys": "info/debug/warn { }", "desc": "Block: built only when level active" }
+      ]
+    },
+    {
+      "tool": "error",
+      "title": "Rails.error — reporting",
+      "code": [
+        "Rails.error.handle { 1 + \"1\" }   # report + swallow → nil",
+        "Rails.error.record { do_risky_thing }  # report + re-raise"
+      ],
+      "rows": [
+        { "keys": "Rails.error.handle { }", "desc": "Report + swallow; returns value/fallback" },
+        { "keys": "Rails.error.handle(fallback: -> { }) { }", "desc": "Value when block raises" },
+        { "keys": "Rails.error.record { }", "desc": "Report + re-raise (after not run)" },
+        { "keys": "Rails.error.report(e)", "desc": "Manually report a rescued error" },
+        { "keys": "Rails.error.unexpected(\"[BUG] ...\")", "desc": "nil in prod, raises in dev/test" },
+        { "keys": "handle(IOError, severity: :info) { }", "desc": "Filter by class (others raise)" }
+      ],
+      "note": "Auto-wraps requests/jobs/runner. rescue_responses (404s) excluded. report severity: :warning if handled else :error."
+    },
+    {
+      "tool": "error",
+      "title": "Context & subscribers",
+      "code": [
+        "class ErrorSubscriber",
+        "  def report(error, handled:, severity:, context:, source:)",
+        "    MyService.notify(error, level: severity, context: context)",
+        "  end",
+        "end",
+        "Rails.error.subscribe(ErrorSubscriber.new)"
+      ],
+      "rows": [
+        { "keys": "Rails.error.set_context(k: v)", "desc": "Merged into every report" },
+        { "keys": "handle(context: { b: 2 }) { }", "desc": "Per-call context (merged)" },
+        { "keys": "Rails.error.subscribe(sub)", "desc": "Any object with #report(...)" },
+        { "keys": "Rails.error.unsubscribe(Klass)", "desc": "By class or instance" },
+        { "keys": "Rails.error.disable(sub) { }", "desc": "Silence a subscriber for block" }
+      ],
+      "note": "Custom #report must accept handled:/severity:/context:/source: keywords. Gems (Sentry/Honeybadger) auto-register."
+    },
+    {
+      "tool": "report",
+      "title": "Rails.event — Structured (NEW 8.1)",
+      "code": [
+        "Rails.event.notify(\"user.signup\", user_id: 123, email: \"u@x.com\")",
+        "Rails.event.tagged(\"graphql\") do",
+        "  Rails.event.notify(\"user.signup\", user_id: 123)",
+        "end"
+      ],
+      "rows": [
+        { "keys": "Rails.event.notify(name, **payload)", "desc": "Emit a structured event" },
+        { "keys": "Rails.event.tagged(*tags) { }", "desc": "Tag events in block (nests)" },
+        { "keys": "Rails.event.set_context(k: v)", "desc": "Context on every event" },
+        { "keys": "Rails.event.subscribe(sub)", "desc": "Subscriber implements #emit(event)" },
+        { "keys": "event[:name] / [:payload]", "desc": "Emit receives full hash" },
+        { "keys": "event[:tags] / [:context]", "desc": "Tags + context hashes" },
+        { "keys": "event[:source_location]", "desc": ":filepath + :lineno" }
+      ],
+      "note": "Marquee 8.1 feature — machine-friendly structured events, distinct from Notifications (timing). Different contract: #emit vs block; subscriber gets the full event hash."
+    }
+  ]
+}

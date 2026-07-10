@@ -1,0 +1,106 @@
+{
+  "title": "Rails 8.1 · Testing Overview",
+  "subtitle": "Minitest base classes, runner, parallel testing & Local CI",
+  "footer": "Source: guides.rubyonrails.org/testing.html · Rails 8.1.3",
+  "page": { "size": "A4", "orientation": "portrait", "columns": 2 },
+  "palette": {
+    "base":     { "label": "base classes", "color": "#1f6feb" },
+    "run":      { "label": "run",          "color": "#0e8a8f" },
+    "parallel": { "label": "parallel",     "color": "#b9650b" },
+    "ci":       { "label": "ci (8.1)",     "color": "#c2255c" },
+    "mock":     { "label": "mock/time",    "color": "#6d28d9" }
+  },
+  "legend": [
+    { "cap": "cmd", "cls": "", "text": "= assertion / helper" }
+  ],
+  "sections": [
+    {
+      "tool": "base",
+      "title": "Base classes & directory layout",
+      "rows": [
+        { "keys": "ActiveSupport::TestCase", "desc": "Models, POROs, jobs base (test/models)" },
+        { "keys": "ActionDispatch::IntegrationTest", "desc": "Controller + integration (test/controllers)" },
+        { "keys": "ActionDispatch::SystemTestCase", "desc": "Browser/E2E, Capybara (test/system)" },
+        { "keys": "ActionView::TestCase", "desc": "Helpers, partials, DOM (test/helpers)" },
+        { "keys": "ActionMailer::TestCase", "desc": "Mailer unit tests (test/mailers)" },
+        { "keys": "ActiveJob::TestCase", "desc": "Job unit tests (test/jobs)" },
+        { "keys": "ActionCable::Channel/Connection::TestCase", "desc": "Cable (test/channels)" }
+      ],
+      "note": "Tests run in a DB transaction rolled back after each; disable with self.use_transactional_tests = false."
+    },
+    {
+      "tool": "run",
+      "title": "Running tests",
+      "code": [
+        "bin/rails test test/models/article_test.rb:6",
+        "bin/rails test -n test_requires_a_title",
+        "bin/rails db:test:prepare"
+      ],
+      "rows": [
+        { "keys": "bin/rails test", "desc": "All tests except system" },
+        { "keys": "bin/rails test path:6 / :6-20", "desc": "One file / by line / range" },
+        { "keys": "bin/rails test DIR", "desc": "A whole directory" },
+        { "keys": "bin/rails test -n NAME", "desc": "By name (also -n /regex/)" },
+        { "keys": "bin/rails test:system", "desc": "System tests only" },
+        { "keys": "bin/rails test:all", "desc": "Everything incl. system + generators" },
+        { "keys": "bin/rails test:db", "desc": "Reset test DB then run" },
+        { "keys": "-v -b -f --profile -s SEED", "desc": "verbose/backtrace/fail-fast/profile/seed" }
+      ]
+    },
+    {
+      "tool": "parallel",
+      "title": "Parallel testing (built-in)",
+      "code": [
+        "parallelize(workers: :number_of_processors)",
+        "# parallelize(workers: 4, with: :threads)",
+        "# parallelize(workers: 4, threshold: 50)"
+      ],
+      "rows": [
+        { "keys": "parallelize(workers: :number_of_processors)", "desc": "Fork one process per CPU (default)" },
+        { "keys": "with: :threads", "desc": "Shared process/DB (JRuby, Windows)" },
+        { "keys": "threshold: 50", "desc": "Skip parallelizing tiny suites" },
+        { "keys": "parallelize_setup { |worker| }", "desc": "Per-worker setup (scope resources)" },
+        { "keys": "parallelize_teardown { |worker| }", "desc": "Per-worker teardown" },
+        { "keys": "PARALLEL_WORKERS=4 bin/rails test", "desc": "Override count (0 disables)" }
+      ],
+      "note": "Processes (default): each worker gets its own DB <db>-N. On by default; below threshold runs serially."
+    },
+    {
+      "tool": "ci",
+      "title": "Local CI — bin/ci (new in 8.1)",
+      "code": [
+        "# config/ci.rb",
+        "CI.run do",
+        "  step \"Style\", \"bin/rubocop\"",
+        "  step \"Tests\", \"bin/rails test\"",
+        "end"
+      ],
+      "rows": [
+        { "keys": "bin/ci", "desc": "Run the whole pipeline locally" },
+        { "keys": "step \"label\", \"cmd\"", "desc": "One step; non-zero exit fails it" },
+        { "keys": "success? / failure \"label\", \"msg\"", "desc": "Conditional final steps" },
+        { "keys": "gh signoff", "desc": "Mark PR CI passing (gh CLI)" }
+      ],
+      "note": "New in 8.1 — runs full CI on a multi-core dev machine. New apps include stubs; existing apps add them manually."
+    },
+    {
+      "tool": "mock",
+      "title": "Mocking, stubbing & time helpers",
+      "code": [
+        "mock = Minitest::Mock.new",
+        "mock.expect(:call, \"ok\", [42])",
+        "Service.stub(:client, mock) { Service.run(42) }"
+      ],
+      "rows": [
+        { "keys": "obj.stub(:meth, value) { }", "desc": "Replace a method for the block" },
+        { "keys": "Minitest::Mock.new / .expect", "desc": "Mock with expected args" },
+        { "keys": "assert_mock(mock)", "desc": "Verify all expectations met" },
+        { "keys": "travel_to(time) { }", "desc": "Freeze at a specific time" },
+        { "keys": "travel 1.day", "desc": "Move time forward" },
+        { "keys": "freeze_time { }", "desc": "Freeze current time in block" },
+        { "keys": "travel_back", "desc": "Reset time travel" }
+      ],
+      "note": "Minitest ships stub + Mock; add mocha/webmock for richer mocking."
+    }
+  ]
+}

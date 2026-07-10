@@ -1,0 +1,116 @@
+{
+  "title": "Rails 8.1 · CLI & Generators",
+  "subtitle": "Command-line quick reference",
+  "footer": "Source: guides.rubyonrails.org (Command Line) · Rails 8.1.3 · docs-refcard house style",
+  "page": { "size": "A4", "orientation": "portrait", "columns": 2 },
+  "palette": {
+    "new":        { "label": "rails new",  "color": "#1f6feb" },
+    "generate":   { "label": "generate",   "color": "#0e8a8f" },
+    "db":         { "label": "db",         "color": "#b9650b" },
+    "run":        { "label": "run",        "color": "#6d28d9" },
+    "bin":        { "label": "binstubs",   "color": "#0a7d63" },
+    "ci":         { "label": "ci (8.1)",   "color": "#c2255c" }
+  },
+  "legend": [
+    { "cap": "cmd", "cls": "", "text": "= command you type" },
+    { "text": "N, :name = fill in your value" }
+  ],
+  "sections": [
+    {
+      "tool": "new",
+      "title": "Create an app",
+      "code": [
+        "rails new blog",
+        "rails new api --api -d postgresql",
+        "rails new shop --css tailwind --skip-test"
+      ],
+      "rows": [
+        { "keys": "rails new NAME", "desc": "New app (SQLite, Propshaft, Hotwire)" },
+        { "keys": "--api", "desc": "API-only app (no views/assets)" },
+        { "keys": "-d postgresql|mysql|sqlite3", "desc": "Choose the database" },
+        { "keys": "--css tailwind|bootstrap|sass", "desc": "CSS bundling" },
+        { "keys": "--skip-test / --skip-solid", "desc": "Omit Minitest / Solid trifecta" },
+        { "keys": "--minimal", "desc": "Strip most optional frameworks" }
+      ],
+      "note": "New apps set config.load_defaults 8.1 and ship Kamal + Thruster."
+    },
+    {
+      "tool": "generate",
+      "title": "Generators",
+      "code": [
+        "bin/rails g model Article title:string body:text published:boolean",
+        "bin/rails g scaffold Post name:string author:references",
+        "bin/rails g migration AddPartNumberToProducts part:string"
+      ],
+      "rows": [
+        { "keys": "bin/rails g model NAME field:type", "desc": "Model + migration + test" },
+        { "keys": "bin/rails g scaffold NAME ...", "desc": "Model, views, controller, routes" },
+        { "keys": "bin/rails g controller NAME actions", "desc": "Controller + views" },
+        { "keys": "bin/rails g migration NAME", "desc": "Standalone migration" },
+        { "keys": "bin/rails g authentication", "desc": "Built-in auth (User/Session)" },
+        { "keys": "bin/rails g mailer|job|channel NAME", "desc": "Mailer / job / cable" },
+        { "keys": "bin/rails destroy GENERATOR NAME", "desc": "Undo a generator" },
+        { "keys": "bin/rails g GENERATOR --help", "desc": "Options for a generator" }
+      ]
+    },
+    {
+      "tool": "db",
+      "title": "Database",
+      "rows": [
+        { "keys": "bin/rails db:create", "desc": "Create the databases" },
+        { "keys": "bin/rails db:migrate", "desc": "Run pending migrations" },
+        { "keys": "bin/rails db:rollback STEP=n", "desc": "Revert last n migrations" },
+        { "keys": "bin/rails db:seed", "desc": "Load db/seeds.rb" },
+        { "keys": "bin/rails db:prepare", "desc": "Create + migrate if needed" },
+        { "keys": "bin/rails db:reset", "desc": "Drop, recreate, load schema, seed" },
+        { "keys": "bin/rails db:migrate:status", "desc": "List migration state" },
+        { "keys": "bin/rails db:schema:load", "desc": "Load schema.rb (fast setup)" }
+      ]
+    },
+    {
+      "tool": "run",
+      "title": "Console & run",
+      "code": [
+        "bin/rails runner 'puts User.count'",
+        "bin/rails console --sandbox   # rolls back on exit"
+      ],
+      "rows": [
+        { "keys": "bin/rails console", "desc": "IRB with app loaded (c)" },
+        { "keys": "bin/rails console -e production", "desc": "Console in an environment" },
+        { "keys": "bin/rails runner 'CODE'", "desc": "Run code in app context" },
+        { "keys": "bin/rails dbconsole", "desc": "DB CLI for current env" },
+        { "keys": "bin/rails server", "desc": "Start Puma (s), -p PORT" },
+        { "keys": "bin/rails routes -g PATTERN", "desc": "List/grep routes" }
+      ]
+    },
+    {
+      "tool": "bin",
+      "title": "Binstubs & info",
+      "rows": [
+        { "keys": "bin/setup", "desc": "Install deps, prepare DB" },
+        { "keys": "bin/dev", "desc": "Run web + asset watchers (Procfile.dev)" },
+        { "keys": "bin/rails about", "desc": "Versions & environment" },
+        { "keys": "bin/rails notes", "desc": "TODO/FIXME across the app" },
+        { "keys": "bin/rails stats", "desc": "Code/line statistics" },
+        { "keys": "bin/rails tmp:clear / log:clear", "desc": "Clear tmp / logs" }
+      ]
+    },
+    {
+      "tool": "ci",
+      "title": "Local CI (new in 8.1)",
+      "code": [
+        "# config/ci.rb",
+        "CI.run do",
+        "  step 'Style', 'bin/rubocop'",
+        "  step 'Tests', 'bin/rails test'",
+        "end"
+      ],
+      "rows": [
+        { "keys": "bin/ci", "desc": "Run the whole pipeline locally" },
+        { "keys": "step \"label\", \"cmd\"", "desc": "One pipeline step (non-zero = fail)" },
+        { "keys": "success? / failure ...", "desc": "Conditional final steps" }
+      ],
+      "note": "Runs your full CI on a multi-core dev machine — no cloud runner needed."
+    }
+  ]
+}

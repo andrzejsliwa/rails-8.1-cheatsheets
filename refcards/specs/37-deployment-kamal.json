@@ -1,0 +1,151 @@
+{
+  "title": "Rails 8.1 · Kamal 2 Deployment",
+  "subtitle": "Zero-downtime deploys to bare VMs over SSH + Docker",
+  "footer": "Source: kamal-deploy.org · guides.rubyonrails.org (Getting Started, Deploying) · Rails 8.1.3",
+  "page": { "size": "A4", "orientation": "landscape", "columns": 3 },
+  "palette": {
+    "boot":   { "label": "bootstrap",   "color": "#1f6feb" },
+    "config": { "label": "deploy.yml",  "color": "#0e8a8f" },
+    "secret": { "label": "secrets",     "color": "#b9650b" },
+    "cli":    { "label": "cli",         "color": "#6d28d9" },
+    "flags":  { "label": "flags",       "color": "#0a7d63" },
+    "ops":    { "label": "zero-downtime", "color": "#c2255c" }
+  },
+  "legend": [
+    { "cap": "cmd", "cls": "", "text": "= command / config" }
+  ],
+  "sections": [
+    {
+      "tool": "boot",
+      "title": "Bootstrap",
+      "code": [
+        "bundle exec kamal init   # deploy.yml + .kamal/secrets",
+        "bin/kamal setup          # first-time full bootstrap",
+        "bin/kamal deploy         # build -> push -> rolling restart"
+      ],
+      "rows": [
+        { "keys": "kamal init", "desc": "Generate config (present in new apps)" },
+        { "keys": "kamal setup", "desc": "First run: install Docker, boot, deploy" },
+        { "keys": "kamal deploy", "desc": "Subsequent full deploy" }
+      ],
+      "note": "Default deploy stack in rails new: rails new writes Dockerfile, config/deploy.yml, .kamal/secrets, bin/kamal. SSH + Docker only, no server agent."
+    },
+    {
+      "tool": "config",
+      "title": "config/deploy.yml",
+      "code": [
+        "service: myapp",
+        "image: your-user/myapp",
+        "servers:",
+        "  web:",
+        "    - 192.168.0.1",
+        "  job:",
+        "    hosts: [192.168.0.2]",
+        "    cmd: bin/jobs",
+        "proxy:",
+        "  ssl: true          # auto Let's Encrypt",
+        "  host: app.example.com",
+        "  healthcheck:",
+        "    path: /up",
+        "    interval: 3",
+        "builder:",
+        "  arch: amd64        # match servers",
+        "env:",
+        "  clear: { RAILS_LOG_LEVEL: info }",
+        "  secret: [RAILS_MASTER_KEY]"
+      ],
+      "rows": [
+        { "keys": "service / image", "desc": "App name + image repo" },
+        { "keys": "servers.web / job", "desc": "Roles; non-web role skips proxy" },
+        { "keys": "proxy.ssl / host", "desc": "Per-host TLS via kamal-proxy" },
+        { "keys": "builder.arch: amd64", "desc": "Must match target CPU arch" }
+      ]
+    },
+    {
+      "tool": "config",
+      "title": "Accessories & aliases",
+      "code": [
+        "accessories:",
+        "  db:",
+        "    image: postgres:17",
+        "    host: 192.168.0.1",
+        "    port: \"127.0.0.1:5432:5432\"",
+        "    env:",
+        "      secret: [POSTGRES_PASSWORD]",
+        "    directories:",
+        "      - data:/var/lib/postgresql/data",
+        "aliases:",
+        "  console: app exec -i --reuse \"bin/rails console\"",
+        "  shell:   app exec -i --reuse \"bash\"",
+        "  logs:    app logs -f"
+      ],
+      "rows": [
+        { "keys": "accessories.db", "desc": "Managed Postgres/Redis/etc." },
+        { "keys": "directories:", "desc": "Persistent volumes for accessories" },
+        { "keys": "aliases:", "desc": "Shortcuts run inside deployed image" }
+      ]
+    },
+    {
+      "tool": "secret",
+      "title": "Secrets — .kamal/secrets",
+      "code": [
+        "KAMAL_REGISTRY_PASSWORD=$KAMAL_REGISTRY_PASSWORD",
+        "RAILS_MASTER_KEY=$(cat config/master.key)",
+        "# 8.1: read from encrypted credentials",
+        "POSTGRES_PASSWORD=$(bin/rails credentials:fetch postgres_password)"
+      ],
+      "rows": [
+        { "keys": "rails credentials:fetch KEY", "desc": "8.1: print one credential to stdout" },
+        { "keys": "$(cat config/master.key)", "desc": "Read value from a file" },
+        { "keys": "kamal secrets fetch --adapter ...", "desc": "1Password/Bitwarden/Doppler adapters" }
+      ],
+      "note": "Never commit real secrets; file is .gitignored. Shell-interpolated at deploy; only var NAMES are safe to commit."
+    },
+    {
+      "tool": "cli",
+      "title": "Key commands",
+      "rows": [
+        { "keys": "kamal setup", "desc": "Bootstrap + first deploy" },
+        { "keys": "kamal deploy", "desc": "Build, push, rolling restart" },
+        { "keys": "kamal redeploy", "desc": "Faster: skip bootstrap/prune" },
+        { "keys": "kamal rollback [VERSION]", "desc": "Revert to prior git SHA" },
+        { "keys": "kamal app boot/stop/logs/exec", "desc": "Manage app containers" },
+        { "keys": "kamal accessory boot/reboot/exec", "desc": "Manage db/redis accessories" },
+        { "keys": "kamal proxy boot/status/logs", "desc": "Manage kamal-proxy (80/443, TLS)" },
+        { "keys": "kamal env push", "desc": "Push env vars, no full deploy" },
+        { "keys": "kamal logs -f -r role", "desc": "Tail combined app logs" },
+        { "keys": "kamal details", "desc": "Running containers across hosts" },
+        { "keys": "kamal config", "desc": "Merged config incl. resolved secrets" },
+        { "keys": "kamal prune", "desc": "Remove old images/containers" },
+        { "keys": "kamal lock acquire/release/status", "desc": "Deploy lock (auto-managed)" },
+        { "keys": "kamal audit", "desc": "Recent deploy activity log" },
+        { "keys": "kamal remove", "desc": "Tear everything down" }
+      ]
+    },
+    {
+      "tool": "flags",
+      "title": "Useful flags",
+      "rows": [
+        { "keys": "-c / --config-file", "desc": "Alternate config file" },
+        { "keys": "-d / --destination staging", "desc": "Multi-env -> deploy.staging.yml" },
+        { "keys": "-h / --hosts", "desc": "Limit to specific hosts" },
+        { "keys": "-r / --roles", "desc": "Limit to roles" },
+        { "keys": "--version SHA", "desc": "Target a specific version" },
+        { "keys": "--reuse", "desc": "Reuse existing container for exec" },
+        { "keys": "-p / --primary", "desc": "Primary host only" },
+        { "keys": "-v / --verbose", "desc": "Verbose output" }
+      ]
+    },
+    {
+      "tool": "ops",
+      "title": "Registry-free & zero-downtime",
+      "rows": [
+        { "keys": "registry: (optional)", "desc": "8.1: simple deploys need no Docker Hub/GHCR" },
+        { "keys": "registry.server: ghcr.io", "desc": "Omit for Docker Hub; external for fleets" },
+        { "keys": "/up returns 200", "desc": "Proxy waits, then shifts + drains traffic" },
+        { "keys": ".kamal/hooks/pre-deploy", "desc": "Run migrations before traffic shift" }
+      ],
+      "note": "Registry-free arrived in Kamal 2.8, default in 8.1. Kamal 2 replaced Traefik with kamal-proxy (no labels/traefik blocks). Pair with Active Job Continuations (8.1) so long jobs survive the ~30s shutdown."
+    }
+  ]
+}

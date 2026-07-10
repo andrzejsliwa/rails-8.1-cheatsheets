@@ -1,0 +1,132 @@
+{
+  "title": "Clojure · LazyVim",
+  "subtitle": "The complete keyboard workflow — REPL, editing & refactoring",
+  "page": { "size": "A4", "orientation": "portrait", "columns": 2 },
+  "palette": {
+    "conjure": { "label": "Conjure", "color": "#0e8a8f" },
+    "paredit": { "label": "nvim-paredit", "color": "#b9650b" },
+    "lsp":     { "label": "clojure-lsp", "color": "#6d28d9" },
+    "setup":   { "label": "Setup", "color": "#1f6feb" }
+  },
+  "legend": [
+    { "cap": "leader", "cls": "mod", "text": "= Space" },
+    { "cap": "localleader", "cls": "mod", "text": "= \\ (default)" },
+    { "cap": "k", "cls": "", "text": "literal key" },
+    { "cap": "x", "cls": "ph", "text": "placeholder" }
+  ],
+  "footer": "Conjure = REPL & evaluation · nvim-paredit = structural editing · clojure-lsp = navigation & refactoring · treesitter = syntax",
+  "sections": [
+    {
+      "tool": "conjure", "title": "REPL · start & connect",
+      "code": [
+        "clojure -M:repl/headless    # alias w/ nrepl + cider-nrepl",
+        "bb nrepl-server             # Babashka"
+      ],
+      "rows": [
+        { "keys": ":ConjureConnect [host] [port]", "desc": "Connect to a running nREPL manually", "kind": "cmd" },
+        { "keys": ":ConjureEval [code]", "desc": "Eval arbitrary code · :%ConjureEval = buffer", "kind": "cmd" },
+        { "keys": ":ConjureSchool", "desc": "Interactive tutorial", "kind": "cmd" }
+      ],
+      "note": "Auto-connects when you open a .clj/.cljc/.cljs/.edn file and a .nrepl-port file exists in the project root. Restart = kill the nREPL, start again, reopen file."
+    },
+    {
+      "tool": "conjure", "title": "Evaluate",
+      "rows": [
+        { "keys": "<localleader>ee", "desc": "Form under cursor (innermost)" },
+        { "keys": "<localleader>er", "desc": "Root form (outermost)" },
+        { "keys": "<localleader>ew", "desc": "Word under cursor (peek a var)" },
+        { "keys": "<localleader>E", "desc": "Visual selection · E{motion} for a motion" },
+        { "keys": "<localleader>eb", "desc": "Whole buffer (from memory)" },
+        { "keys": "<localleader>ef", "desc": "File from disk" },
+        { "keys": "<localleader>e!", "desc": "Eval & replace form with result" },
+        { "keys": "<localleader>em{mark}", "desc": "Eval form at {mark} (set with m{X})" },
+        { "keys": "<localleader>ep", "desc": "Re-eval previous evaluation" },
+        { "keys": "<localleader>ece / ecr / ecw", "desc": "Eval form/root/word → result as comment" },
+        { "keys": "<localleader>ei", "desc": "Interrupt a running evaluation" },
+        { "keys": "K", "desc": "Docs for symbol under cursor" },
+        { "keys": "<localleader>gd", "desc": "Go to definition (Conjure)" }
+      ],
+      "note": "Last result lands in register c → \"cp pastes it."
+    },
+    {
+      "tool": "conjure", "title": "REPL log & HUD",
+      "rows": [
+        { "keys": "<localleader>lg", "desc": "Toggle the log window" },
+        { "keys": "<localleader>ls / lv / lt / le", "desc": "Open log: hsplit / vsplit / tab / cur win" },
+        { "keys": "<localleader>ll", "desc": "Jump to the latest result" },
+        { "keys": "<localleader>lq", "desc": "Close visible log windows" },
+        { "keys": "<localleader>lr / lR", "desc": "Soft reset (clear) / hard reset (wipe)" }
+      ]
+    },
+    {
+      "tool": "conjure", "title": "Tests · Reload · Sessions",
+      "rows": [
+        { "keys": "<localleader>tc", "desc": "Run test under cursor" },
+        { "keys": "<localleader>tn", "desc": "Run tests in current namespace" },
+        { "keys": "<localleader>ta", "desc": "Run all loaded tests" },
+        { "keys": "<localleader>rr", "desc": "Refresh changed namespaces" },
+        { "keys": "<localleader>ra", "desc": "Refresh all namespaces" },
+        { "keys": "<localleader>rc", "desc": "Clear the refresh state" },
+        { "keys": "<localleader>sc / sf", "desc": "Clone / fresh session" },
+        { "keys": "<localleader>sl", "desc": "List sessions" },
+        { "keys": "<localleader>sn / sp", "desc": "Next / previous session" },
+        { "keys": "<localleader>sq / sQ", "desc": "Close current / ALL sessions" }
+      ],
+      "note": "Needs cider-nrepl; refresh needs tools.namespace on the classpath. Full list → :h conjure-client-clojure-nrepl"
+    },
+    {
+      "tool": "paredit", "title": "Structural editing",
+      "rows": [
+        { "keys": ">)", "desc": "Slurp forward — pull next element in" },
+        { "keys": "<)", "desc": "Barf forward — push last element out" },
+        { "keys": "<(", "desc": "Slurp backward" },
+        { "keys": ">(", "desc": "Barf backward" },
+        { "keys": ">e / <e", "desc": "Drag element right / left" },
+        { "keys": ">f / <f", "desc": "Drag form right / left" },
+        { "keys": ">p / <p", "desc": "Drag element pair right / left" },
+        { "keys": "<localleader>o", "desc": "Raise form (replace parent)" },
+        { "keys": "<localleader>O", "desc": "Raise element" },
+        { "keys": "<localleader>@", "desc": "Splice / unwrap form" },
+        { "keys": "W / B", "desc": "Next / prev element head (motion)" },
+        { "keys": "E / gE", "desc": "Next / prev element tail (motion)" },
+        { "keys": "( / )", "desc": "Parent form head / tail (motion)" },
+        { "keys": "T", "desc": "Top-level form head (motion)" },
+        { "keys": "af / if", "desc": "Around / in form (text object)" },
+        { "keys": "aF / iF", "desc": "Around / in top-level form" },
+        { "keys": "ae / ie", "desc": "Around / in element" }
+      ],
+      "note": "Text objects pair with d y c v. Bindings are dot-repeatable."
+    },
+    {
+      "tool": "lsp", "title": "Navigate & refactor",
+      "rows": [
+        { "keys": "gd", "desc": "Go to definition" },
+        { "keys": "gr", "desc": "References" },
+        { "keys": "gI", "desc": "Implementations" },
+        { "keys": "gy", "desc": "Type definition" },
+        { "keys": "gD", "desc": "Declaration" },
+        { "keys": "K", "desc": "Hover docs" },
+        { "keys": "<leader>ss", "desc": "Document symbols (picker)" },
+        { "keys": "<leader>ca", "desc": "Code action — clean-ns, add-missing-libspec, thread/unwind, cycle-coll, move-to-let, extract-function, inline-symbol…" },
+        { "keys": "<leader>cr", "desc": "Rename symbol (project-wide)" },
+        { "keys": "<leader>cA", "desc": "Source action" },
+        { "keys": "<leader>cl", "desc": "LSP info" },
+        { "keys": "]d / [d", "desc": "Next / prev diagnostic" },
+        { "keys": "]e / [e", "desc": "Next / prev error" },
+        { "keys": "]w / [w", "desc": "Next / prev warning" },
+        { "keys": "<leader>cd", "desc": "Line diagnostics" }
+      ],
+      "note": "K is shared with Conjure docs — last loaded wins; Conjure docs also via :ConjureDoc."
+    },
+    {
+      "tool": "setup", "title": "Setup & discovery",
+      "rows": [
+        { "keys": ":LazyExtras", "desc": "Enable the lang.clojure extra", "kind": "cmd" },
+        { "keys": ":Mason", "desc": "Install clojure-lsp (not auto-installed)", "kind": "cmd" },
+        { "keys": "<leader>sk", "desc": "Search all keymaps" },
+        { "keys": "<localleader>", "desc": "Hold to pop the which-key menu" }
+      ],
+      "note": "<localleader> defaults to \\ in LazyVim — check with :echo maplocalleader"
+    }
+  ]
+}

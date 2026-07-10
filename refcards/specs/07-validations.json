@@ -1,0 +1,139 @@
+{
+  "title": "Rails 8.1 · Validations",
+  "subtitle": "Built-in & custom validators, contexts, errors",
+  "footer": "Source: guides.rubyonrails.org/active_record_validations.html · Rails 8.1.3",
+  "page": { "size": "A4", "orientation": "portrait", "columns": 2 },
+  "palette": {
+    "trig":   { "label": "trigger",    "color": "#1f6feb" },
+    "builtin":{ "label": "built-in",   "color": "#0e8a8f" },
+    "custom": { "label": "custom",     "color": "#b9650b" },
+    "cond":   { "label": "conditional","color": "#6d28d9" },
+    "ctx":    { "label": "contexts",   "color": "#0a7d63" },
+    "errors": { "label": "errors",     "color": "#c2255c" }
+  },
+  "legend": [
+    { "cap": "cmd", "cls": "", "text": "= method / macro" }
+  ],
+  "sections": [
+    {
+      "tool": "trig",
+      "title": "Triggering & skipping",
+      "rows": [
+        { "keys": "person.valid?", "desc": "Run, return bool, fill errors" },
+        { "keys": "person.invalid?", "desc": "Negation of valid?" },
+        { "keys": "person.save", "desc": "False if invalid" },
+        { "keys": "person.save!", "desc": "Raises RecordInvalid" },
+        { "keys": "person.save(validate: false)", "desc": "SKIPS validations" },
+        { "keys": "person.update_column(:x, 1)", "desc": "Skips validations + callbacks" }
+      ],
+      "note": "update_all, update_column, insert_all/upsert_all and raw SQL all bypass validations entirely."
+    },
+    {
+      "tool": "builtin",
+      "title": "Built-in validators",
+      "code": [
+        "validates :name,  presence: true",
+        "validates :email, uniqueness: { case_sensitive: false, scope: :account_id }",
+        "validates :email, confirmation: true   # needs email_confirmation"
+      ],
+      "rows": [
+        { "keys": "presence: true", "desc": "Must not be blank" },
+        { "keys": "acceptance: true", "desc": "Virtual attr, e.g. terms" },
+        { "keys": "confirmation: true", "desc": "Needs <attr>_confirmation" },
+        { "keys": "uniqueness: { scope:, case_sensitive: }", "desc": "Unique value" },
+        { "keys": "inclusion: { in: %w[S M L] }", "desc": "Value in set" },
+        { "keys": "exclusion: { in: %w[admin] }", "desc": "Value not in set" },
+        { "keys": "format: { with: /regex/ }", "desc": "Match a pattern" },
+        { "keys": "length: { minimum:, maximum:, in: }", "desc": "String length" },
+        { "keys": "numericality: { only_integer:, in: }", "desc": "Numeric constraints" },
+        { "keys": "comparison: { greater_than: }", "desc": "Compare to value/attr" },
+        { "keys": "validates_associated :posts", "desc": "Validate associated records" },
+        { "keys": "validates_with GoodnessValidator", "desc": "Class-based validator" }
+      ],
+      "note": "Shared options: :message, :on, :if, :unless, :allow_nil, :allow_blank, :strict."
+    },
+    {
+      "tool": "builtin",
+      "title": "validates vs validates_each",
+      "code": [
+        "validates :name, :email, presence: true",
+        "validates_each :name, :surname do |record, attr, value|",
+        "  record.errors.add(attr, \"must start uppercase\") if /\\A[a-z]/.match?(value)",
+        "end"
+      ],
+      "rows": [
+        { "keys": "validates :a, :b, rule: ...", "desc": "Multiple attrs & rules" },
+        { "keys": "validates_each :a, :b do", "desc": "Custom per-attr block" }
+      ]
+    },
+    {
+      "tool": "custom",
+      "title": "Custom validators",
+      "code": [
+        "class EmailValidator < ActiveModel::EachValidator",
+        "  def validate_each(record, attribute, value)",
+        "    record.errors.add(attribute, \"is not an email\") unless value =~ /@/",
+        "  end",
+        "end",
+        "validates :email, email: true"
+      ],
+      "rows": [
+        { "keys": "ActiveModel::EachValidator", "desc": "Reusable via key: true" },
+        { "keys": "ActiveModel::Validator", "desc": "Whole-record (validates_with)" },
+        { "keys": "validate :custom_method", "desc": "Custom instance method" },
+        { "keys": "errors.add(:attr, \"message\")", "desc": "Report from any of them" }
+      ]
+    },
+    {
+      "tool": "cond",
+      "title": "Conditional validation",
+      "code": [
+        "validates :card, presence: true, if: -> { payment_type == \"card\" }",
+        "with_options if: :admin? do |admin|",
+        "  admin.validates :level, presence: true",
+        "end"
+      ],
+      "rows": [
+        { "keys": "if: :method?", "desc": "Symbol predicate" },
+        { "keys": "if: -> { ... }", "desc": "Lambda / Proc" },
+        { "keys": "unless: Proc.new { |a| a.skip? }", "desc": "Negated condition" },
+        { "keys": "if: [:a?, :b?], unless: :c?", "desc": "Group multiple conditions" },
+        { "keys": "with_options if: :admin? do", "desc": "Share condition across rules" }
+      ]
+    },
+    {
+      "tool": "ctx",
+      "title": "on: and contexts",
+      "code": [
+        "validates :email, uniqueness: true, on: :create",
+        "validates :ssn, presence: true, on: :account_setup",
+        "user.valid?(:account_setup)"
+      ],
+      "rows": [
+        { "keys": "on: :create", "desc": "Only when creating" },
+        { "keys": "on: :update", "desc": "Only when updating" },
+        { "keys": "on: :custom_context", "desc": "Custom, opt-in only" },
+        { "keys": "valid?(:context)", "desc": "Run default + context" },
+        { "keys": "save(context: :setup)", "desc": "Save under a context" }
+      ],
+      "note": ":save (default) runs on create + update. Custom contexts run only when explicitly requested."
+    },
+    {
+      "tool": "errors",
+      "title": "errors API",
+      "rows": [
+        { "keys": "person.errors", "desc": "ActiveModel::Errors object" },
+        { "keys": "errors[:name]", "desc": "Array of message strings" },
+        { "keys": "errors.where(:name, :blank)", "desc": "Filter Error objects" },
+        { "keys": "errors.messages", "desc": "{ attr: [messages] }" },
+        { "keys": "errors.full_messages", "desc": "[\"Name can't be blank\"]" },
+        { "keys": "errors.add(:name, :too_short, count: 3)", "desc": "Symbol → i18n" },
+        { "keys": "errors.add(:base, \"...\")", "desc": "Record-level error" },
+        { "keys": "errors.added?(:name, :blank)", "desc": "Has this error?" },
+        { "keys": "errors.details", "desc": "{ attr: [{error: :blank}] }" },
+        { "keys": "errors.any? / count / clear", "desc": "Inspect / reset" }
+      ],
+      "note": "8.1 gotchas: presence: true rejects false (use inclusion: [true, false]); back uniqueness with a DB index; belongs_to required by default, use optional: true. errors[:attr]=strings vs errors.where(:attr)=Error objects."
+    }
+  ]
+}

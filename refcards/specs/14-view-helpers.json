@@ -1,0 +1,148 @@
+{
+  "title": "Rails 8.1 · View Helpers",
+  "subtitle": "Tags, assets, URLs, numbers, text, i18n",
+  "footer": "Source: guides.rubyonrails.org (Action View Helpers) · Rails 8.1.3",
+  "page": { "size": "A4", "orientation": "portrait", "columns": 2 },
+  "palette": {
+    "tag":     { "label": "tags",    "color": "#1f6feb" },
+    "asset":   { "label": "assets",  "color": "#0a7d63" },
+    "url":     { "label": "urls",    "color": "#6d28d9" },
+    "number":  { "label": "numbers", "color": "#b9650b" },
+    "text":    { "label": "text",    "color": "#0e8a8f" },
+    "sanitize":{ "label": "sanitize","color": "#c2255c" },
+    "i18n":    { "label": "i18n",    "color": "#475569" }
+  },
+  "legend": [
+    { "cap": "cmd", "cls": "", "text": "= helper / method" }
+  ],
+  "sections": [
+    {
+      "tool": "tag",
+      "title": "Tag & content helpers",
+      "code": [
+        "<%= tag.div \"Hi\", class: \"card\", data: { user_id: 123 } %>",
+        "<%= tag.section class: %w[a b] %>",
+        "<%= capture do %>reusable markup<% end %>"
+      ],
+      "rows": [
+        { "keys": "tag.NAME(content, **attrs)", "desc": "Build any element" },
+        { "keys": "tag.br", "desc": "Void / self-closing tag" },
+        { "keys": "content_tag(:span, \"x\", class:)", "desc": "Older API, still valid" },
+        { "keys": "token_list(\"a\", \"b\", hidden: false)", "desc": "Join tokens; alias class_names" },
+        { "keys": "safe_join([...])", "desc": "Concat html_safe parts" },
+        { "keys": "capture { ... }", "desc": "Return markup as string" }
+      ],
+      "note": "Attribute values HTML-escaped; hashes → data-*/aria-*; arrays join with spaces; true → boolean attr."
+    },
+    {
+      "tool": "asset",
+      "title": "Asset helpers (Propshaft 8.1)",
+      "code": [
+        "<%= image_tag \"logo.png\", size: \"50x20\", loading: \"lazy\" %>",
+        "<%= stylesheet_link_tag \"application\", \"data-turbo-track\": \"reload\" %>",
+        "<%= javascript_include_tag \"application\", type: \"module\" %>",
+        "<%= javascript_importmap_tags %>"
+      ],
+      "rows": [
+        { "keys": "image_tag \"x.png\", alt:, size:", "desc": "Digested img tag" },
+        { "keys": "picture_tag(\"a.avif\", \"a.webp\")", "desc": "Responsive <picture>" },
+        { "keys": "stylesheet_link_tag \"name\"", "desc": "CSS link, fingerprinted" },
+        { "keys": "javascript_include_tag \"name\"", "desc": "JS script (import maps)" },
+        { "keys": "javascript_importmap_tags", "desc": "Importmap + module preloads" },
+        { "keys": "video_tag / audio_tag", "desc": "Media with controls:" },
+        { "keys": "auto_discovery_link_tag(:rss, url)", "desc": "Feed <link>" },
+        { "keys": "preload_link_tag asset_path(...)", "desc": "Preload hint" }
+      ],
+      "note": "Path/URL forms (no tag): asset_path, image_path, stylesheet_path, javascript_path. CDN via config.asset_host."
+    },
+    {
+      "tool": "url",
+      "title": "URL / navigation helpers",
+      "code": [
+        "<%= link_to \"Edit\", edit_article_path(@a), data: { turbo_frame: \"modal\" } %>",
+        "<%= link_to \"Delete\", @article, data: { turbo_method: :delete, turbo_confirm: \"Sure?\" } %>",
+        "<%= button_to \"Delete\", @article, method: :delete %>"
+      ],
+      "rows": [
+        { "keys": "link_to \"text\", @model", "desc": "Link, URL inferred from model" },
+        { "keys": "link_to text, path do ... end", "desc": "Block body as link content" },
+        { "keys": "button_to \"text\", path", "desc": "Real POST form, CSRF-safe" },
+        { "keys": "mail_to \"a@b.com\", subject:", "desc": "Mailto link" },
+        { "keys": "url_for [@hotel, @booking]", "desc": "Nested resource path" },
+        { "keys": "current_page?(root_path)", "desc": "Is this the current URL?" }
+      ],
+      "note": "Turbo (8.1 default): use data: { turbo_method: :delete } — rails-ujs method: is gone. Prefer button_to for non-GET actions."
+    },
+    {
+      "tool": "number",
+      "title": "Number helpers",
+      "rows": [
+        { "keys": "number_to_currency(1234567.5)", "desc": "$1,234,567.50" },
+        { "keys": "number_with_delimiter(12345678)", "desc": "12,345,678" },
+        { "keys": "number_with_precision(x, precision: 2)", "desc": "Fixed decimals" },
+        { "keys": "number_to_percentage(66.666, precision: 1)", "desc": "66.7%" },
+        { "keys": "number_to_human(1_234_567)", "desc": "1.23 Million" },
+        { "keys": "number_to_human_size(1_234_567)", "desc": "1.18 MB" },
+        { "keys": "number_to_phone(n, area_code: true)", "desc": "(123) 555-1234" }
+      ],
+      "note": "All accept locale:, precision:, delimiter:, separator:; read i18n defaults."
+    },
+    {
+      "tool": "text",
+      "title": "Date/time & text helpers",
+      "code": [
+        "<%= l(Time.current, format: :short) %>",
+        "<time datetime=\"<%= post.created_at.iso8601 %>\"><%= l post.created_at.to_date %></time>"
+      ],
+      "rows": [
+        { "keys": "time_ago_in_words(3.minutes.ago)", "desc": "\"3 minutes\"" },
+        { "keys": "distance_of_time_in_words(a, b)", "desc": "Human gap between times" },
+        { "keys": "truncate(str, length:, separator:)", "desc": "Shorten with omission" },
+        { "keys": "pluralize(count, \"person\")", "desc": "2 people / 3 users" },
+        { "keys": "highlight(body, \"rails\")", "desc": "Wrap matches in <mark>" },
+        { "keys": "excerpt(body, \"word\", radius: 10)", "desc": "Snippet around a match" },
+        { "keys": "simple_format(text)", "desc": "Wrap <p>, \\n → <br>" },
+        { "keys": "to_sentence([\"a\",\"b\",\"c\"])", "desc": "a, b, and c" },
+        { "keys": "cycle(\"odd\", \"even\")", "desc": "Alternate per iteration" }
+      ],
+      "note": "Prefer Time.current/Date.current (app timezone) over Time.now."
+    },
+    {
+      "tool": "sanitize",
+      "title": "Sanitization",
+      "code": [
+        "<%= sanitize html, tags: %w[strong em a], attributes: %w[href] %>",
+        "<%== raw(trusted_html) %>   <%# bypasses escaping — trusted only %>"
+      ],
+      "rows": [
+        { "keys": "sanitize @comment.body", "desc": "Default safe tags/attrs" },
+        { "keys": "sanitize html, tags:, attributes:", "desc": "Custom allowlist" },
+        { "keys": "strip_tags(\"<i>x</i>\")", "desc": "Remove all tags" },
+        { "keys": "strip_links(html)", "desc": "Remove anchor tags" },
+        { "keys": "sanitize_css(style)", "desc": "Filter CSS declarations" },
+        { "keys": "raw(str) / str.html_safe", "desc": "Bypass escaping (trusted)" }
+      ],
+      "note": "Global allowlists: config.action_view.sanitized_allowed_tags / _attributes. Never raw/html_safe user input."
+    },
+    {
+      "tool": "i18n",
+      "title": "i18n & custom helpers",
+      "code": [
+        "<%= t(\"messages.hello\", name: @user.name, default: \"Hi\") %>",
+        "<%= t(\".title\") %>   <%# lazy lookup scoped to view path %>",
+        "# app/helpers/application_helper.rb",
+        "def badge(text, kind: :info)",
+        "  tag.span text, class: \"badge badge--#{kind}\"",
+        "end"
+      ],
+      "rows": [
+        { "keys": "t(\"key\", **interpolations)", "desc": "Translate with defaults" },
+        { "keys": "t(\".key\")", "desc": "Lazy lookup, view-scoped" },
+        { "keys": "t(\"errors\", count: 3)", "desc": "Pluralize via one/other" },
+        { "keys": "l(Time.current, format: :long)", "desc": "Localize date/time" },
+        { "keys": "helpers.badge(\"Hi\")", "desc": "Call helper from controller" }
+      ],
+      "note": "Helpers in app/helpers/*_helper.rb auto-included in all views. Missing keys raise in test via config.i18n.raise_on_missing_translations."
+    }
+  ]
+}

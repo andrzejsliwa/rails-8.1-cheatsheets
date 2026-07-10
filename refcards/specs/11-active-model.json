@@ -1,0 +1,138 @@
+{
+  "title": "Rails 8.1 · Active Model",
+  "subtitle": "Model behaviors without a database",
+  "footer": "Source: guides.rubyonrails.org (Active Model Basics) · Rails 8.1.3",
+  "page": { "size": "A4", "orientation": "portrait", "columns": 2 },
+  "palette": {
+    "model":  { "label": "Model / API", "color": "#1f6feb" },
+    "attrs":  { "label": "Attributes",  "color": "#0e8a8f" },
+    "valid":  { "label": "Validations", "color": "#b9650b" },
+    "dirty":  { "label": "Dirty",       "color": "#6d28d9" },
+    "serial": { "label": "Serialize",   "color": "#0a7d63" },
+    "mixins": { "label": "Mixins",      "color": "#475569" },
+    "secure": { "label": "SecurePassword", "color": "#c2255c" }
+  },
+  "legend": [
+    { "cap": "cmd", "cls": "", "text": "= method / mixin" }
+  ],
+  "sections": [
+    {
+      "tool": "model",
+      "title": "ActiveModel::Model / API",
+      "code": [
+        "class ContactForm",
+        "  include ActiveModel::Model",
+        "  attr_accessor :name, :email, :message",
+        "  validates :name, :message, presence: true",
+        "  validates :email, format: { with: URI::MailTo::EMAIL_REGEXP }",
+        "end"
+      ],
+      "rows": [
+        { "keys": "include ActiveModel::Model", "desc": "API + assignment, works w/ form_with" },
+        { "keys": "include ActiveModel::API", "desc": "Lighter core mixin" },
+        { "keys": "Model.new(name: \"Ada\")", "desc": "Hash attribute assignment" },
+        { "keys": "valid? / errors[:x]", "desc": "Validation API" },
+        { "keys": "to_model / to_key / to_param", "desc": "Conversion for form_with" }
+      ],
+      "note": "PORO objects are never persisted — persisted? is false, so form_with posts to the create path by default."
+    },
+    {
+      "tool": "attrs",
+      "title": "Attributes API",
+      "code": [
+        "include ActiveModel::Attributes",
+        "attribute :quantity, :integer, default: 1",
+        "attribute :price,    :decimal, precision: 10, scale: 2",
+        "attribute :gift,     :boolean, default: false",
+        "attribute :tags,     :string, array: true",
+        "",
+        "# custom type",
+        "ActiveModel::Type.register(:money, MoneyType)",
+        "attribute :cost, :money"
+      ],
+      "rows": [
+        { "keys": "attribute :x, :integer, default: 1", "desc": "Typed attribute + default" },
+        { "keys": "attribute :x, :decimal, precision:, scale:", "desc": "Decimal casting" },
+        { "keys": "attribute :x, :string, array: true", "desc": "Array type" },
+        { "keys": "ActiveModel::Type.register(:t, Klass)", "desc": "Register custom type" },
+        { "keys": "obj.attributes", "desc": "Hash of cast values" }
+      ],
+      "note": "Casts on assign: Order.new(quantity: \"5\").quantity => 5 (Integer)."
+    },
+    {
+      "tool": "valid",
+      "title": "Validations without a DB",
+      "code": [
+        "class Person",
+        "  include ActiveModel::Validations",
+        "  attr_accessor :name",
+        "  validates :name, presence: true",
+        "end"
+      ],
+      "note": "Full validators/contexts/errors API applies (see 07-validations). ActiveModel::Model already includes Validations."
+    },
+    {
+      "tool": "dirty",
+      "title": "Dirty tracking",
+      "rows": [
+        { "keys": "changed?", "desc": "Any attribute changed?" },
+        { "keys": "changed", "desc": "[\"name\"] list of names" },
+        { "keys": "changes", "desc": "{ \"name\" => [nil, \"Ada\"] }" },
+        { "keys": "name_changed?", "desc": "This attribute changed?" },
+        { "keys": "name_change / name_was", "desc": "[old, new] / old value" },
+        { "keys": "previous_changes", "desc": "After save/changes_applied" },
+        { "keys": "restore_attributes", "desc": "Revert changes" },
+        { "keys": "changes_applied", "desc": "Mark current state clean" }
+      ],
+      "note": "AR models get this automatically. Manual PORO: define_attribute_methods + *_will_change!."
+    },
+    {
+      "tool": "serial",
+      "title": "Serialization",
+      "code": [
+        "include ActiveModel::Serialization  # serializable_hash",
+        "include ActiveModel::Serializers::JSON",
+        "def attributes = { \"name\" => nil }  # keys serialized"
+      ],
+      "rows": [
+        { "keys": "serializable_hash", "desc": "{ \"name\" => \"Ada\" }" },
+        { "keys": "as_json", "desc": "Hash for JSON" },
+        { "keys": "to_json", "desc": "JSON string" },
+        { "keys": "from_json('{\"name\":\"Grace\"}')", "desc": "Populate from JSON" }
+      ]
+    },
+    {
+      "tool": "mixins",
+      "title": "Other useful mixins",
+      "rows": [
+        { "keys": "ActiveModel::Naming", "desc": "model_name.human/.param_key/.route_key" },
+        { "keys": "ActiveModel::Conversion", "desc": "to_model/to_key/to_partial_path" },
+        { "keys": "ActiveModel::Translation", "desc": "human_attribute_name, i18n scoping" },
+        { "keys": "ActiveModel::Callbacks", "desc": "define_model_callbacks :create" },
+        { "keys": "ActiveModel::AttributeMethods", "desc": "Dynamic attribute methods" },
+        { "keys": "ActiveModel::Dirty", "desc": "Dirty tracking mixin" }
+      ]
+    },
+    {
+      "tool": "secure",
+      "title": "has_secure_password / token",
+      "code": [
+        "class User < ApplicationRecord",
+        "  has_secure_password                      # :password + confirmation",
+        "  has_secure_password :recovery, validations: false",
+        "  has_secure_token                         # :token, 24 chars",
+        "  has_secure_token :auth_token, length: 36",
+        "end"
+      ],
+      "rows": [
+        { "keys": "has_secure_password", "desc": "bcrypt digest + validations" },
+        { "keys": "has_secure_password :x, validations: false", "desc": "Second digest, no validators" },
+        { "keys": "user.authenticate(\"secret\")", "desc": "=> user | false" },
+        { "keys": "user.password_digest", "desc": "The bcrypt hash" },
+        { "keys": "has_secure_token", "desc": "Random :token column" },
+        { "keys": "user.regenerate_token", "desc": "New token value" }
+      ],
+      "note": "Needs the bcrypt gem + password_digest field; passwords over 72 bytes are rejected. Prefer the 8.1 auth generator (bin/rails g authentication) over hand-rolling."
+    }
+  ]
+}

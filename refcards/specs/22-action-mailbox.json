@@ -1,0 +1,146 @@
+{
+  "title": "Rails 8.1 · Action Mailbox",
+  "subtitle": "Inbound email: ingress, routing, mailboxes, bouncing, testing",
+  "footer": "Source: guides.rubyonrails.org (Action Mailbox Basics) · Rails 8.1.3",
+  "page": { "size": "A4", "orientation": "landscape", "columns": 3 },
+  "palette": {
+    "setup":   { "label": "setup",    "color": "#1f6feb" },
+    "ingress": { "label": "ingress",  "color": "#0e8a8f" },
+    "routing": { "label": "routing",  "color": "#b9650b" },
+    "mailbox": { "label": "mailbox",  "color": "#6d28d9" },
+    "bounce":  { "label": "bounce",   "color": "#c2255c" },
+    "inbound": { "label": "InboundEmail", "color": "#0a7d63" },
+    "mail":    { "label": "mail",     "color": "#475569" }
+  },
+  "legend": [
+    { "cap": "cmd", "cls": "", "text": "= method / macro" }
+  ],
+  "sections": [
+    {
+      "tool": "setup",
+      "title": "Setup",
+      "code": [
+        "bin/rails action_mailbox:install",
+        "bin/rails db:migrate",
+        "# Conductor: /rails/conductor/action_mailbox/inbound_emails"
+      ],
+      "rows": [
+        { "keys": "action_mailbox:install", "desc": "Copy files + migrations" },
+        { "keys": "bin/rails generate mailbox forwards", "desc": "Generate a mailbox + test" },
+        { "keys": "/rails/conductor/action_mailbox/...", "desc": "Local dev inbound UI" }
+      ],
+      "note": "Depends on Active Storage — raw_email is stored as a blob."
+    },
+    {
+      "tool": "ingress",
+      "title": "Ingress configuration",
+      "code": [
+        "config.action_mailbox.ingress = :mailgun",
+        "bin/rails action_mailbox:ingress:postfix URL=... INGRESS_PASSWORD=..."
+      ],
+      "rows": [
+        { "keys": "ingress = :mailgun", "desc": "mailgun_signing_key credential" },
+        { "keys": "ingress = :mandrill", "desc": "mandrill_api_key credential" },
+        { "keys": "ingress = :postmark | :sendgrid", "desc": "ingress_password, Basic auth" },
+        { "keys": "ingress = :relay", "desc": "MTA pipes to relay endpoint" },
+        { "keys": "action_mailbox:ingress:postfix|exim|qmail", "desc": "STDIN relay rake tasks" }
+      ],
+      "note": "Only one ingress per environment. Postmark/SendGrid 422 unless raw MIME is enabled."
+    },
+    {
+      "tool": "routing",
+      "title": "Routing DSL",
+      "code": [
+        "class ApplicationMailbox < ActionMailbox::Base",
+        "  routing(/^save@/i => :forwards)",
+        "  routing :all => :backstop",
+        "end"
+      ],
+      "rows": [
+        { "keys": "routing(/regex/ => :name)", "desc": "Match any recipient by regex" },
+        { "keys": "routing \"help@ex.com\" => :help", "desc": "Exact case-insensitive match" },
+        { "keys": "routing ->(email) { ... } => :name", "desc": "Proc, truthy return matches" },
+        { "keys": "routing CustomAddress.new => :name", "desc": "Object with #match?" },
+        { "keys": "routing :all => :backstop", "desc": "Catch-all, evaluate last" }
+      ],
+      "note": "First match wins; no match → bounced! + RoutingError. :name maps to NameMailbox."
+    },
+    {
+      "tool": "mailbox",
+      "title": "Mailbox class",
+      "code": [
+        "class ForwardsMailbox < ApplicationMailbox",
+        "  before_processing :ensure_sender_is_a_user",
+        "  def process",
+        "    Forward.create! source: mail.decoded, recipient: mail.to.first",
+        "  end",
+        "end"
+      ],
+      "rows": [
+        { "keys": "def process", "desc": "Override — the handling logic" },
+        { "keys": "before_processing / after_processing", "desc": "Wrap #process" },
+        { "keys": "around_processing", "desc": "Wrap #process with yield" },
+        { "keys": "mail / inbound_email", "desc": "Instance accessors" },
+        { "keys": "rescue_from Error", "desc": "Class-wide exception handling" }
+      ],
+      "note": "Unhandled exception in #process sets status failed and re-raises."
+    },
+    {
+      "tool": "bounce",
+      "title": "Bouncing",
+      "rows": [
+        { "keys": "bounce_with(message)", "desc": "bounced! + deliver_later" },
+        { "keys": "bounce_now_with(message)", "desc": "bounced! + deliver_now" },
+        { "keys": "bounced!", "desc": "Mark bounced, no email sent" }
+      ],
+      "note": "bounced! alone notifies no one — pair with bounce_with + a mailer method."
+    },
+    {
+      "tool": "inbound",
+      "title": "InboundEmail",
+      "code": [
+        "enum :status, %i[ pending processing delivered failed bounced ]"
+      ],
+      "rows": [
+        { "keys": "pending / processing", "desc": "Received / mailbox running" },
+        { "keys": "delivered / failed / bounced", "desc": "Terminal statuses" },
+        { "keys": "inbound_email.processed?", "desc": "delivered || failed || bounced" },
+        { "keys": "inbound_email.mail", "desc": "Mail::Message from source" },
+        { "keys": "inbound_email.source", "desc": "Raw RFC 822 text" },
+        { "keys": "inbound_email.route", "desc": "Invoked by RoutingJob" }
+      ]
+    },
+    {
+      "tool": "mail",
+      "title": "Mail accessors & incineration",
+      "code": [
+        "config.action_mailbox.incinerate_after = 30.days",
+        "config.action_mailbox.incinerate = true"
+      ],
+      "rows": [
+        { "keys": "mail.from / to / cc / bcc", "desc": "Address string arrays" },
+        { "keys": "mail.subject / mail.decoded", "desc": "Subject / plain body" },
+        { "keys": "mail.attachments", "desc": "Mail::AttachmentsList" },
+        { "keys": "mail.recipients", "desc": "to+cc+bcc+X-* used for routing" },
+        { "keys": "mail.reply_to_address", "desc": "First Reply-To (new in 8.1)" },
+        { "keys": "incinerate_after = 30.days", "desc": "Purge processed emails later" }
+      ]
+    },
+    {
+      "tool": "setup",
+      "title": "Testing inbound mail",
+      "code": [
+        "receive_inbound_email_from_mail(to: \"save@ex.com\", from:, subject:, body:)",
+        "receive_inbound_email_from_fixture(\"welcome.eml\")"
+      ],
+      "rows": [
+        { "keys": "ActionMailbox::TestCase", "desc": "Base test case + helper" },
+        { "keys": "create_inbound_email_from_mail(...)", "desc": "Persist without routing" },
+        { "keys": "receive_inbound_email_from_mail(...)", "desc": "Persist then route sync" },
+        { "keys": "receive_inbound_email_from_source(str)", "desc": "From raw RFC 822 string" },
+        { "keys": "receive_inbound_email_from_fixture(f)", "desc": "From an .eml fixture" }
+      ],
+      "note": "Routing is async by default; receive_* calls .route synchronously for tests."
+    }
+  ]
+}

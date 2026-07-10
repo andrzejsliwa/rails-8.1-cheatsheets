@@ -1,0 +1,124 @@
+{
+  "title": "Rails 8.1 · Thruster, Puma & Runtime",
+  "subtitle": "In-container HTTP layer, env vars, Dockerfile & /up",
+  "footer": "Source: github.com/basecamp/thruster · guides.rubyonrails.org (Tuning for Deployment) · Rails 8.1.3",
+  "page": { "size": "A4", "orientation": "portrait", "columns": 2 },
+  "palette": {
+    "path":   { "label": "request path", "color": "#1f6feb" },
+    "thrust": { "label": "thruster",     "color": "#0e8a8f" },
+    "puma":   { "label": "puma",         "color": "#b9650b" },
+    "env":    { "label": "runtime env",  "color": "#6d28d9" },
+    "health": { "label": "/up",          "color": "#0a7d63" },
+    "docker": { "label": "dockerfile",   "color": "#c2255c" }
+  },
+  "legend": [
+    { "cap": "cmd", "cls": "", "text": "= command / config / env var" }
+  ],
+  "sections": [
+    {
+      "tool": "path",
+      "title": "Request path",
+      "code": [
+        "Internet",
+        "  -> kamal-proxy (80/443, TLS)",
+        "  -> Thruster (thrust): HTTP/2, cache, gzip",
+        "  -> Puma (:3000): workers x threads",
+        "  -> Rails"
+      ],
+      "note": "Thruster ships in rails new (thruster gem), wraps Puma via the thrust binary. No config file, all env-driven."
+    },
+    {
+      "tool": "thrust",
+      "title": "Thruster",
+      "code": [
+        "CMD [\"./bin/thrust\", \"./bin/rails\", \"server\"]"
+      ],
+      "rows": [
+        { "keys": "TARGET_PORT", "desc": "Puma port proxied to (3000)" },
+        { "keys": "HTTP_PORT / HTTPS_PORT", "desc": "Listen ports (80 / 443)" },
+        { "keys": "TLS_DOMAIN", "desc": "Let's Encrypt domain; unset = HTTP only" },
+        { "keys": "CACHE_SIZE", "desc": "HTTP asset cache bytes (64 MB)" },
+        { "keys": "MAX_REQUEST_BODY", "desc": "Max body bytes; 0 = unlimited" },
+        { "keys": "X_SENDFILE_ENABLED", "desc": "Serve files via X-Sendfile (on)" },
+        { "keys": "GZIP_COMPRESSION_ENABLED", "desc": "Compress responses (on)" },
+        { "keys": "STORAGE_PATH", "desc": "TLS cert cache (./storage/thruster)" },
+        { "keys": "HTTP_IDLE/READ/WRITE_TIMEOUT", "desc": "Connection timeouts" }
+      ],
+      "note": "HTTP/2 (+h2c), auto Let's Encrypt TLS, asset caching, X-Sendfile offload, gzip. Vars accept THRUSTER_ prefix. Under Kamal, proxy terminates TLS so TLS_DOMAIN stays unset (h2c behind proxy)."
+    },
+    {
+      "tool": "puma",
+      "title": "Puma — config/puma.rb",
+      "code": [
+        "max_threads = ENV.fetch(\"RAILS_MAX_THREADS\", 3)",
+        "threads ENV.fetch(\"PUMA_MIN_THREADS\", max_threads), max_threads",
+        "if ENV[\"WEB_CONCURRENCY\"]",
+        "  workers ENV.fetch(\"WEB_CONCURRENCY\")   # auto = CPU count",
+        "end",
+        "port ENV.fetch(\"PORT\", 3000)",
+        "plugin :tmp_restart",
+        "plugin :solid_queue if ENV[\"SOLID_QUEUE_IN_PUMA\"]",
+        "preload_app!"
+      ],
+      "rows": [
+        { "keys": "threads min, max", "desc": "Threads per worker (default max 3)" },
+        { "keys": "workers N", "desc": "Worker procs; 0 dev, per-core prod" },
+        { "keys": "preload_app!", "desc": "Copy-on-write memory across workers" },
+        { "keys": "plugin :solid_queue", "desc": "Run jobs in Puma (tiny apps)" }
+      ]
+    },
+    {
+      "tool": "env",
+      "title": "Key runtime env vars",
+      "rows": [
+        { "keys": "RAILS_ENV", "desc": "production in containers" },
+        { "keys": "SECRET_KEY_BASE", "desc": "Prod signing key; from master key if unset" },
+        { "keys": "RAILS_MASTER_KEY", "desc": "Decrypts credentials.yml.enc" },
+        { "keys": "WEB_CONCURRENCY", "desc": "Puma worker count (auto = CPUs)" },
+        { "keys": "RAILS_MAX_THREADS", "desc": "Threads/worker; sizes AR pool" },
+        { "keys": "RAILS_LOG_LEVEL / _TO_STDOUT", "desc": "Logging config" },
+        { "keys": "PORT", "desc": "Puma port (Thruster TARGET_PORT)" }
+      ]
+    },
+    {
+      "tool": "health",
+      "title": "Health check — /up",
+      "code": [
+        "# config/routes.rb",
+        "get \"up\" => \"rails/health#show\""
+      ],
+      "rows": [
+        { "keys": "GET /up -> 200", "desc": "Green if app boots without errors" },
+        { "keys": "GET /up -> 500", "desc": "Boot exception raised" }
+      ],
+      "note": "Rails::HealthController#show. Used by kamal-proxy, Docker HEALTHCHECK, load balancers. Does NOT check the DB by default; extend the controller for deeper checks."
+    },
+    {
+      "tool": "docker",
+      "title": "Generated Dockerfile",
+      "code": [
+        "ARG RUBY_VERSION=3.3.x",
+        "FROM ruby:$RUBY_VERSION-slim AS base",
+        "WORKDIR /rails",
+        "ENV RAILS_ENV=production BUNDLE_DEPLOYMENT=1 \\",
+        "    BUNDLE_WITHOUT=development",
+        "FROM base AS build",
+        "RUN bundle install && bootsnap precompile --gemfile",
+        "RUN SECRET_KEY_BASE_DUMMY=1 ./bin/rails assets:precompile",
+        "FROM base",
+        "COPY --from=build /usr/local/bundle /usr/local/bundle",
+        "COPY --from=build /rails /rails",
+        "USER rails:rails",
+        "ENTRYPOINT [\"/rails/bin/docker-entrypoint\"]",
+        "EXPOSE 80",
+        "CMD [\"./bin/thrust\", \"./bin/rails\", \"server\"]"
+      ],
+      "rows": [
+        { "keys": "SECRET_KEY_BASE_DUMMY=1", "desc": "Precompile assets w/o real key" },
+        { "keys": "bin/docker-entrypoint", "desc": "Runs db:prepare on boot (web)" },
+        { "keys": "jemalloc via LD_PRELOAD", "desc": "Cuts memory fragmentation" }
+      ],
+      "note": "Thruster + Solid trifecta + Kamal 2 = default rails new stack; Redis no longer required. Don't double-terminate TLS: pick kamal-proxy OR Thruster, not both."
+    }
+  ]
+}

@@ -1,0 +1,150 @@
+{
+  "title": "Rails 8.1 · Associations",
+  "subtitle": "Active Record association macros & options",
+  "footer": "Source: guides.rubyonrails.org (Association Basics) · Rails 8.1.3",
+  "page": { "size": "A4", "orientation": "portrait", "columns": 2 },
+  "palette": {
+    "macros":     { "label": "macros",        "color": "#1f6feb" },
+    "options":    { "label": "options",       "color": "#0e8a8f" },
+    "poly":       { "label": "polymorphic",   "color": "#b9650b" },
+    "scope":      { "label": "scopes",        "color": "#6d28d9" },
+    "methods":    { "label": "methods",       "color": "#0a7d63" },
+    "counter":    { "label": "counter_cache", "color": "#475569" },
+    "deprecated": { "label": "deprecated 8.1", "color": "#c2255c" }
+  },
+  "legend": [
+    { "cap": "cmd", "cls": "", "text": "= method" }
+  ],
+  "sections": [
+    {
+      "tool": "macros",
+      "title": "The six macros",
+      "code": [
+        "belongs_to :account                       # FK on THIS table",
+        "has_one    :profile                       # FK on other table",
+        "has_many   :books                          # FK on other table",
+        "has_many   :reviews, through: :books       # many-to-many + model",
+        "has_one    :featured_book, through: :books",
+        "has_and_belongs_to_many :genres            # join table, no model"
+      ],
+      "rows": [
+        { "keys": "belongs_to :parent", "desc": "FK on this table, 1 → parent" },
+        { "keys": "has_one :child", "desc": "FK on other table, 1 ← child" },
+        { "keys": "has_many :children", "desc": "FK on other table, many" },
+        { "keys": "has_many :x, through: :y", "desc": "many-to-many via join model" },
+        { "keys": "has_one :x, through: :y", "desc": "1 through a chain" },
+        { "keys": "has_and_belongs_to_many :x", "desc": "many-to-many, no join model" }
+      ],
+      "note": "belongs_to is required by default (validates presence). Add optional: true for nullable FKs."
+    },
+    {
+      "tool": "options",
+      "title": "Key options",
+      "rows": [
+        { "keys": "class_name: \"Person\"", "desc": "Override inferred class" },
+        { "keys": "foreign_key: / primary_key:", "desc": "Custom key columns" },
+        { "keys": "optional: true", "desc": "Allow nil (belongs_to)" },
+        { "keys": "counter_cache: true", "desc": "Maintain parent count column" },
+        { "keys": "polymorphic: true", "desc": "Adds _type column" },
+        { "keys": "touch: true", "desc": "Bump parent updated_at" },
+        { "keys": "inverse_of: :books", "desc": "Link both sides in memory" },
+        { "keys": "dependent: :destroy", "desc": ":destroy|:delete|:destroy_async" },
+        { "keys": "dependent: :nullify", "desc": ":delete_all|:nullify|:restrict_*" },
+        { "keys": "default: -> { Current.user }", "desc": "Default associated record" },
+        { "keys": "through: / source: / source_type:", "desc": "has_many :through wiring" },
+        { "keys": "as: :imageable", "desc": "Polymorphic child side" },
+        { "keys": "autosave: true / validate: true", "desc": "Save/validate children" },
+        { "keys": "disable_joins: true", "desc": "Separate queries (cross-DB safe)" },
+        { "keys": "strict_loading: true", "desc": "Forbid lazy loading" },
+        { "keys": "query_constraints: [:shop_id, :author_id]", "desc": "Composite FK" }
+      ],
+      "note": "Always set inverse_of with custom foreign_key/class_name — Rails can't always infer it, causing extra queries and stale objects."
+    },
+    {
+      "tool": "poly",
+      "title": "Polymorphic & self-joins",
+      "code": [
+        "# polymorphic — imageable_id + imageable_type",
+        "class Picture < ApplicationRecord",
+        "  belongs_to :imageable, polymorphic: true",
+        "end",
+        "class Employee < ApplicationRecord",
+        "  has_many :pictures, as: :imageable",
+        "end",
+        "# migration: t.references :imageable, polymorphic: true",
+        "",
+        "# self-join",
+        "has_many :subordinates, class_name: \"Employee\", foreign_key: \"manager_id\"",
+        "belongs_to :manager, class_name: \"Employee\", optional: true"
+      ],
+      "rows": [
+        { "keys": "belongs_to :x, polymorphic: true", "desc": "Owner side, adds x_type" },
+        { "keys": "has_many :ys, as: :x", "desc": "Child side of polymorphic" }
+      ]
+    },
+    {
+      "tool": "scope",
+      "title": "Scoped associations",
+      "code": [
+        "has_many :recent_books,",
+        "  -> { where(\"published_at > ?\", 1.year.ago).order(:title) },",
+        "  class_name: \"Book\"",
+        "",
+        "# instance-dependent scope",
+        "has_many :books, -> (author) { where(region: author.region) }"
+      ],
+      "note": "Pass a lambda as the second arg to add default conditions/ordering to an association."
+    },
+    {
+      "tool": "methods",
+      "title": "Generated methods (has_many)",
+      "rows": [
+        { "keys": "author.books", "desc": "The collection Relation" },
+        { "keys": "author.books << book", "desc": "Append (saves)" },
+        { "keys": "author.books.delete(book)", "desc": "Unlink per :dependent" },
+        { "keys": "author.books.destroy(book)", "desc": "Destroy the record" },
+        { "keys": "author.books = [b1, b2]", "desc": "Replace the set" },
+        { "keys": "author.book_ids / author.book_ids =", "desc": "Id getter / setter" },
+        { "keys": "author.books.build(attrs)", "desc": "Unsaved, associated" },
+        { "keys": "author.books.create(attrs)", "desc": "Saved, associated" },
+        { "keys": "author.books.where / .find / .exists?", "desc": "Query on collection" },
+        { "keys": "author.books.clear", "desc": "Clear per :dependent" },
+        { "keys": "build_x / create_x / reload_x", "desc": "belongs_to / has_one methods" }
+      ]
+    },
+    {
+      "tool": "counter",
+      "title": "counter_cache",
+      "code": [
+        "class Book < ApplicationRecord",
+        "  belongs_to :author, counter_cache: true",
+        "end",
+        "# migration:",
+        "add_column :authors, :books_count, :integer, default: 0, null: false"
+      ],
+      "rows": [
+        { "keys": "counter_cache: true", "desc": "Needs authors.books_count column" },
+        { "keys": "counter_cache: :books_count", "desc": "Explicit column name" },
+        { "keys": "Author.reset_counters(id, :books)", "desc": "Rebuild the cache" }
+      ],
+      "note": "Column must be null: false, default: 0. Maintained on <<, create, destroy — but not by update_all/delete_all."
+    },
+    {
+      "tool": "deprecated",
+      "title": "Deprecatable associations (new in 8.1)",
+      "code": [
+        "has_many :posts, deprecated: true                     # :warn (default)",
+        "has_many :posts, deprecated: { mode: :raise }",
+        "has_many :posts, deprecated: { mode: :notify }",
+        "has_many :posts, deprecated: { mode: :warn, backtrace: true }"
+      ],
+      "rows": [
+        { "keys": "deprecated: true", "desc": "Default :warn mode" },
+        { "keys": "deprecated: { mode: :raise }", "desc": "Raise on any use" },
+        { "keys": "deprecated: { mode: :notify }", "desc": "ActiveSupport::Notifications" },
+        { "keys": "deprecated: { backtrace: true }", "desc": "Include backtraces" }
+      ],
+      "note": "8.1: tracks explicit (author.posts) AND indirect use (preload/joins/includes/nested attrs). App-wide default: config.active_record.deprecated_associations_options. Works on all six macros."
+    }
+  ]
+}

@@ -1,0 +1,149 @@
+{
+  "title": "Rails 8.1 · Testing Views, Helpers & Routing",
+  "subtitle": "ActionView::TestCase, the assert_dom family, routing & generator tests",
+  "footer": "Source: guides.rubyonrails.org/testing.html · Rails 8.1.3",
+  "page": { "size": "A4", "orientation": "portrait", "columns": 2 },
+  "palette": {
+    "helper":    { "label": "helper tests", "color": "#1f6feb" },
+    "dom":       { "label": "assert_dom",   "color": "#0e8a8f" },
+    "equality":  { "label": "equality",     "color": "#b9650b" },
+    "routing":   { "label": "routing",      "color": "#6d28d9" },
+    "generator": { "label": "generators",   "color": "#0a7d63" }
+  },
+  "legend": [
+    { "cap": "cmd", "cls": "", "text": "= assertion / helper" }
+  ],
+  "sections": [
+    {
+      "tool": "helper",
+      "title": "Helper tests — ActionView::TestCase",
+      "code": [
+        "class UsersHelperTest < ActionView::TestCase",
+        "  test \"full name link\" do",
+        "    assert_dom_equal %{<a href=\"/users/1\">DHH</a>}, link_to_user(user)",
+        "  end",
+        "end"
+      ],
+      "rows": [
+        { "keys": "inherit ActionView::TestCase", "desc": "test/helpers/*_helper_test.rb" },
+        { "keys": "auto-includes matching helper", "desc": "UsersHelperTest -> UsersHelper" },
+        { "keys": "call helpers directly", "desc": "Custom + built-in (link_to, pluralize)" }
+      ],
+      "note": "Include other helper modules manually with include."
+    },
+    {
+      "tool": "helper",
+      "title": "What the test case gives you",
+      "rows": [
+        { "keys": "render(options, locals, &block)", "desc": "Render template/partial into rendered" },
+        { "keys": "rendered", "desc": "Wrapper: .html (Nokogiri), .json; stringifies" },
+        { "keys": "register_parser(format, callable)", "desc": "Parser for rendered.<format>" },
+        { "keys": "view / _view", "desc": "View context (ActionView::Base)" },
+        { "keys": "controller", "desc": "Stub TestController" },
+        { "keys": "output_buffer / @output_buffer", "desc": "Buffer for concat/safe_concat helpers" },
+        { "keys": "params", "desc": "Stub request params (assign before call)" },
+        { "keys": "request", "desc": "Stub TestRequest (set host, headers)" },
+        { "keys": "flash / session", "desc": "Stub hashes for the view" }
+      ],
+      "note": "No live request — populate params/request/session/flash before calling helpers that read them."
+    },
+    {
+      "tool": "dom",
+      "title": "assert_dom / assert_select",
+      "code": [
+        "assert_dom \"a[href=?]\", article_path(@article)",
+        "assert_dom \"ul.nav\" do",
+        "  assert_dom \"li\", count: 3",
+        "end"
+      ],
+      "rows": [
+        { "keys": "assert_dom(selector, *equality, &block)", "desc": "Canonical name (assert_select alias)" },
+        { "keys": "assert_dom(element, selector, ...)", "desc": "Scoped to a Nokogiri element" },
+        { "keys": "\"a[href=?]\", value", "desc": "? substitution (safe interpolation)" },
+        { "keys": "block form", "desc": "Nested assertions scoped to matches" },
+        { "keys": "|elements|", "desc": "Iterate matches manually" }
+      ]
+    },
+    {
+      "tool": "equality",
+      "title": "Equality argument forms",
+      "rows": [
+        { "keys": "(omitted)", "desc": "At least one element matches" },
+        { "keys": "\"String\"", "desc": "Element text equals string exactly" },
+        { "keys": "/Regexp/", "desc": "Element text matches pattern" },
+        { "keys": "Integer (4)", "desc": "Exactly this many match" },
+        { "keys": "Range (2..5)", "desc": "Match count in range" },
+        { "keys": "true / false", "desc": "At least one / no element matches" },
+        { "keys": "count: n", "desc": "Exactly n matches" },
+        { "keys": "minimum: n / maximum: n", "desc": "At least / at most n" },
+        { "keys": "text: \"...\" / text: /re/", "desc": "Matched text equals / matches" },
+        { "keys": "html: \"...\" / html: /re/", "desc": "Inner HTML equals / matches" }
+      ]
+    },
+    {
+      "tool": "dom",
+      "title": "DOM family members",
+      "rows": [
+        { "keys": "css_select(selector)", "desc": "Array of matching Nokogiri elements" },
+        { "keys": "assert_dom_equal(exp, act)", "desc": "Structural HTML equivalence" },
+        { "keys": "assert_dom_not_equal(exp, act)", "desc": "Negation" },
+        { "keys": "assert_dom_encoded { }", "desc": "Decode HTML-encoded content, then assert" },
+        { "keys": "assert_dom_email { }", "desc": "Assert on last delivered email's HTML body" },
+        { "keys": "document_root_element", "desc": "Root node; override to point at custom HTML" }
+      ],
+      "note": "css_select inspects (no failure); assert_dom asserts."
+    },
+    {
+      "tool": "routing",
+      "title": "Routing assertions",
+      "code": [
+        "assert_generates \"/items\", controller: \"items\", action: \"index\"",
+        "assert_routing \"/entries/show/23\",",
+        "  controller: \"entries\", action: \"show\", id: \"23\""
+      ],
+      "rows": [
+        { "keys": "assert_generates(path, options, defaults, extras)", "desc": "options -> path" },
+        { "keys": "assert_recognizes(options, path, extras)", "desc": "path -> options ({path:, method:})" },
+        { "keys": "assert_routing(path, options, ...)", "desc": "Both directions (round-trip)" },
+        { "keys": "with_routing { |set| }", "desc": "Swap route set in the block" },
+        { "keys": "assert_routing \"/a/1.json\", ..., format: \"json\"", "desc": "Assert :format round-trips" },
+        { "keys": "extras", "desc": "Query params not in the path pattern" }
+      ],
+      "note": "Constraint violation should not recognize; assert_raises(ActionController::RoutingError)."
+    },
+    {
+      "tool": "generator",
+      "title": "Generator tests — setup & run",
+      "code": [
+        "class AwesomeGeneratorTest < Rails::Generators::TestCase",
+        "  tests Awesome::AwesomeGenerator",
+        "  destination Rails.root.join(\"tmp/generators\")",
+        "  setup :prepare_destination",
+        "end"
+      ],
+      "rows": [
+        { "keys": "tests(GeneratorClass)", "desc": "Declare the generator under test" },
+        { "keys": "destination(path)", "desc": "Dir files generate into (use tmp/)" },
+        { "keys": "prepare_destination", "desc": "Wipe & recreate the destination" },
+        { "keys": "run_generator(args=[], config={})", "desc": "Run; returns captured stdout" },
+        { "keys": "generator(args, options, config)", "desc": "Build instance without running" }
+      ]
+    },
+    {
+      "tool": "generator",
+      "title": "Generator assertions",
+      "rows": [
+        { "keys": "assert_file(relative, *contents)", "desc": "File exists (+ substring/Regexp/block)" },
+        { "keys": "assert_no_file(relative)", "desc": "File does not exist" },
+        { "keys": "assert_migration(relative, *contents)", "desc": "Migration exists (timestamp-agnostic)" },
+        { "keys": "assert_no_migration(relative)", "desc": "No such migration" },
+        { "keys": "assert_directory(relative, &block)", "desc": "Directory exists" },
+        { "keys": "assert_no_directory(relative)", "desc": "Directory does not exist" },
+        { "keys": "assert_class_method(method, content) { }", "desc": "Source defines a class method" },
+        { "keys": "assert_instance_method(method, content) { }", "desc": "Defines instance method (alias assert_method)" },
+        { "keys": "assert_field_type(type, klass)", "desc": "Field type -> column class" },
+        { "keys": "assert_field_default_value(type, value)", "desc": "Default value for a field type" }
+      ]
+    }
+  ]
+}

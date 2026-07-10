@@ -1,0 +1,170 @@
+{
+  "title": "Rails 8.1 · System (Browser / E2E) Testing",
+  "subtitle": "ActionDispatch::SystemTestCase, driven_by & the Capybara catalog",
+  "footer": "Source: guides.rubyonrails.org/testing.html · Rails 8.1.3",
+  "page": { "size": "A4", "orientation": "portrait", "columns": 3 },
+  "palette": {
+    "setup":   { "label": "setup",       "color": "#1f6feb" },
+    "driver":  { "label": "driven_by",   "color": "#0e8a8f" },
+    "actions": { "label": "actions",     "color": "#b9650b" },
+    "asserts": { "label": "assertions",  "color": "#6d28d9" },
+    "wait":    { "label": "waiting",     "color": "#c2255c" },
+    "shot":    { "label": "screenshots", "color": "#0a7d63" },
+    "run":     { "label": "run",         "color": "#475569" }
+  },
+  "legend": [
+    { "cap": "cmd", "cls": "", "text": "= assertion / helper" }
+  ],
+  "sections": [
+    {
+      "tool": "setup",
+      "title": "Generating & structure",
+      "code": [
+        "bin/rails generate system_test articles",
+        "# test/application_system_test_case.rb",
+        "class ApplicationSystemTestCase < ActionDispatch::SystemTestCase",
+        "  driven_by :selenium, using: :headless_chrome, screen_size: [1400,1400]",
+        "end"
+      ],
+      "rows": [
+        { "keys": "bin/rails g system_test NAME", "desc": "Generate test/system/NAME_test.rb" },
+        { "keys": "g scaffold ... --system-tests=true", "desc": "Enable in scaffold (off by default)" },
+        { "keys": "require \"application_system_test_case\"", "desc": "In test/system/* (not test_helper)" }
+      ],
+      "note": "Reserve for critical user paths — slower and more brittle than model/integration tests."
+    },
+    {
+      "tool": "driver",
+      "title": "driven_by & drivers",
+      "code": [
+        "driven_by :selenium, using: :headless_chrome, screen_size: [1400,1400]",
+        "driven_by :cuprite, options: { js_errors: true }",
+        "driven_by :rack_test   # no JavaScript"
+      ],
+      "rows": [
+        { "keys": "driven_by(driver, using:, screen_size:, options:, &caps)", "desc": "Configure the browser" },
+        { "keys": ":selenium", "desc": "using: :chrome/:headless_chrome/:firefox/:headless_firefox" },
+        { "keys": ":cuprite", "desc": "Ferrum/CDP headless Chrome (gem)" },
+        { "keys": ":rack_test", "desc": "Fast, in-process, NO JavaScript" },
+        { "keys": "options: { browser: :remote, url: }", "desc": "Remote/Docker Selenium Grid" },
+        { "keys": "served_by(host:, port:)", "desc": "Override Puma test server host/port" }
+      ],
+      "note": "No config -> Selenium + Chrome at 1400x1400. Capabilities block yields the native options object."
+    },
+    {
+      "tool": "actions",
+      "title": "Capybara actions & finders",
+      "code": [
+        "within \"#new_article\" { fill_in \"Title\", with: \"Hi\" }",
+        "accept_confirm { click_on \"Delete\" }",
+        "find(\"li\", text: \"Item 3\").click"
+      ],
+      "rows": [
+        { "keys": "visit(path)", "desc": "Navigate to page" },
+        { "keys": "click_on(locator)", "desc": "Click link or button" },
+        { "keys": "click_link / click_button", "desc": "Click <a> / button" },
+        { "keys": "fill_in(locator, with:)", "desc": "Type into field / textarea" },
+        { "keys": "choose(locator)", "desc": "Select a radio button" },
+        { "keys": "check / uncheck(locator)", "desc": "Tick / untick checkbox" },
+        { "keys": "select(value, from:)", "desc": "Pick <option> in a select" },
+        { "keys": "unselect(value, from:)", "desc": "Deselect in multi-select" },
+        { "keys": "attach_file(locator, path, make_visible:)", "desc": "Upload file(s)" },
+        { "keys": "find(selector)", "desc": "One element (auto-waits)" },
+        { "keys": "find_field / find_link / find_button", "desc": "Find by label/name/id" },
+        { "keys": "all(selector) / first(selector)", "desc": "All matches / first match" },
+        { "keys": "within(selector) { }", "desc": "Scope block to a region" },
+        { "keys": "within_frame(locator) { }", "desc": "Scope into an iframe" },
+        { "keys": "within_window / switch_to_window", "desc": "Window scoping / switching" },
+        { "keys": "open_new_window(:tab)", "desc": "Open + return a new Window" },
+        { "keys": "window_opened_by { }", "desc": "Window opened during block" },
+        { "keys": "accept_alert / dismiss_alert(text) { }", "desc": "Handle JS alert" },
+        { "keys": "accept_confirm / dismiss_confirm { }", "desc": "Handle confirm()" },
+        { "keys": "accept_prompt(with:) / dismiss_prompt { }", "desc": "Handle prompt()" },
+        { "keys": "execute_script(js) / evaluate_script(js)", "desc": "Run JS (no return / return value)" },
+        { "keys": "evaluate_async_script(js)", "desc": "Async JS; resolves callback" },
+        { "keys": "element.send_keys(*keys)", "desc": "Keystrokes (:enter, [:control,'a'])" },
+        { "keys": "scroll_to(el, align:) / scroll_by(x,y)", "desc": "Scroll to element / by pixels" },
+        { "keys": "go_back / go_forward / refresh", "desc": "History / reload" },
+        { "keys": "page.driver.browser", "desc": "Raw Selenium/Ferrum driver" }
+      ]
+    },
+    {
+      "tool": "asserts",
+      "title": "Capybara assertions",
+      "code": [
+        "assert_selector \"article.post\", count: 3",
+        "assert_no_selector \"#spinner\"",
+        "assert_field \"Email\", with: \"a@b.com\""
+      ],
+      "rows": [
+        { "keys": "assert_selector(css) / assert_no_selector", "desc": "Element present / absent (waits)" },
+        { "keys": "assert_css / assert_xpath", "desc": "CSS / XPath match" },
+        { "keys": "assert_text(str) / assert_no_text", "desc": "Text present / absent (waits)" },
+        { "keys": "assert_button(locator)", "desc": "Button present" },
+        { "keys": "assert_link(locator, href:)", "desc": "Link present" },
+        { "keys": "assert_field(locator, with:, type:)", "desc": "Field with value" },
+        { "keys": "assert_checked_field / assert_unchecked_field", "desc": "Checkbox state" },
+        { "keys": "assert_current_path(path, ignore_query:)", "desc": "Current URL path" },
+        { "keys": "assert_title(str)", "desc": "Page title" },
+        { "keys": "assert_table(locator, with_rows:)", "desc": "Table contents" },
+        { "keys": "has_selector? / has_text? / has_link? ...", "desc": "Predicate forms" }
+      ],
+      "note": "Every assertion has an assert_no_* negative and a has_*? / has_no_*? predicate."
+    },
+    {
+      "tool": "asserts",
+      "title": "Matcher options",
+      "rows": [
+        { "keys": "count: n", "desc": "Exact number of matches" },
+        { "keys": "minimum: / maximum: / between:", "desc": "Bounds on count (between: 1..3)" },
+        { "keys": "text: \"...\" / text: /re/", "desc": "Must contain text (String/Regexp)" },
+        { "keys": "exact: / exact_text:", "desc": "Exact vs substring match" },
+        { "keys": "visible: true/false/:all/:hidden", "desc": "Visibility" },
+        { "keys": "wait: n", "desc": "Override max wait for this matcher" },
+        { "keys": "class: / id:", "desc": "Attribute constraints" }
+      ]
+    },
+    {
+      "tool": "wait",
+      "title": "Waiting / flakiness",
+      "code": [
+        "# BAD  assert_equal \"Saved\", find(\".flash\").text",
+        "# GOOD assert_selector \".flash\", text: \"Saved\""
+      ],
+      "rows": [
+        { "keys": "Capybara.default_max_wait_time = 5", "desc": "Global auto-wait (default 2s)" },
+        { "keys": "assert_selector / assert_text", "desc": "Auto-wait matchers (retry)" },
+        { "keys": "assert_no_selector / assert_no_text", "desc": "Wait for element to go away" },
+        { "keys": "assert_selector \".x\", wait: 15", "desc": "Per-matcher wait override" },
+        { "keys": "within(selector) { }", "desc": "Scope to avoid ambiguous match" }
+      ],
+      "note": "Never sleep. Never find(..).text== or page.text.include? — a single snapshot, no retry -> races."
+    },
+    {
+      "tool": "shot",
+      "title": "Screenshots",
+      "rows": [
+        { "keys": "take_screenshot(html:)", "desc": "Manual capture at any point" },
+        { "keys": "take_failed_screenshot", "desc": "Auto in teardown on failure" },
+        { "keys": "save_screenshot(path)", "desc": "Raw Capybara; returns the path" },
+        { "keys": "save_and_open_screenshot", "desc": "Save + open (local debugging)" },
+        { "keys": "save_page / save_and_open_page", "desc": "Dump HTML snapshot" },
+        { "keys": "RAILS_SYSTEM_TESTING_SCREENSHOT=simple|inline|artifact", "desc": "Output mode" }
+      ],
+      "note": "Failures -> tmp/screenshots/. RAILS_SYSTEM_TESTING_SCREENSHOT_HTML=1 also saves the page HTML."
+    },
+    {
+      "tool": "run",
+      "title": "Running & transactional fixtures",
+      "rows": [
+        { "keys": "bin/rails test:system", "desc": "Only the system suite" },
+        { "keys": "bin/rails test:system path:12", "desc": "Single test by line" },
+        { "keys": "bin/rails test:all", "desc": "Every suite incl. system" },
+        { "keys": "bin/rails test", "desc": "Everything EXCEPT system" },
+        { "keys": "SELENIUM_REMOTE_URL=... bin/rails test:system", "desc": "Against a remote browser" },
+        { "keys": "shared single DB connection", "desc": "Browser thread sees uncommitted fixture data" }
+      ],
+      "note": "System excluded from default test run (needs a browser, slow). Txn fixtures 'just work' for single-DB setups — no DatabaseCleaner. CI: use a headless driver."
+    }
+  ]
+}

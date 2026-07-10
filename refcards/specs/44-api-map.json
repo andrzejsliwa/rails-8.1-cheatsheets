@@ -1,0 +1,200 @@
+{
+  "title": "Rails 8.1 · API Map",
+  "subtitle": "A top-down map of the Rails API surface — workhorse classes & mixins per gem",
+  "footer": "Source: api.rubyonrails.org (/v8.1.3/) · Rails 8.1.3",
+  "page": { "size": "A4", "orientation": "portrait", "columns": 3 },
+  "palette": {
+    "ar":     { "label": "Active Record",  "color": "#1f6feb" },
+    "am":     { "label": "Active Model",   "color": "#0e8a8f" },
+    "ap":     { "label": "Action Pack",    "color": "#b9650b" },
+    "av":     { "label": "Action View",    "color": "#6d28d9" },
+    "mailer": { "label": "Mail",           "color": "#0a7d63" },
+    "job":    { "label": "Jobs / Cable",   "color": "#c2255c" },
+    "core":   { "label": "Support / Rails","color": "#475569" }
+  },
+  "legend": [
+    { "cap": "cmd", "cls": "", "text": "= class / module" },
+    { "text": "Most methods live on included mixins — use the method() search filter" }
+  ],
+  "sections": [
+    {
+      "tool": "ar",
+      "title": "Active Record",
+      "rows": [
+        { "keys": "ActiveRecord::Base", "desc": "Root of all models" },
+        { "keys": "ActiveRecord::Relation", "desc": "Lazy chainable query object" },
+        { "keys": "ActiveRecord::QueryMethods", "desc": "where, select, joins, includes, order" },
+        { "keys": "ActiveRecord::FinderMethods", "desc": "find, find_by, first, exists?" },
+        { "keys": "ActiveRecord::Calculations", "desc": "count, sum, average, pluck" },
+        { "keys": "ActiveRecord::Batches", "desc": "find_each, find_in_batches, in_batches" },
+        { "keys": "Associations::ClassMethods", "desc": "has_many, belongs_to, has_one" },
+        { "keys": "ActiveRecord::Persistence", "desc": "save, update, insert_all, upsert_all" },
+        { "keys": "ActiveRecord::Validations", "desc": "Validation macros, valid?, errors" },
+        { "keys": "ActiveRecord::Migration", "desc": "Schema DSL: create_table, add_column" }
+      ]
+    },
+    {
+      "tool": "am",
+      "title": "Active Model",
+      "rows": [
+        { "keys": "ActiveModel::Model", "desc": "Attributes + validations + naming" },
+        { "keys": "ActiveModel::API", "desc": "Minimal Action Pack interface" },
+        { "keys": "ActiveModel::Attributes", "desc": "attribute :name, :type declarations" },
+        { "keys": "ActiveModel::Validations", "desc": "validates, custom validators, errors" },
+        { "keys": "ActiveModel::Dirty", "desc": "Change tracking for POROs" },
+        { "keys": "ActiveModel::Serialization", "desc": "serializable_hash, as_json" },
+        { "keys": "ActiveModel::Naming", "desc": "model_name for routes/i18n" },
+        { "keys": "SecurePassword::ClassMethods", "desc": "has_secure_password (bcrypt)" },
+        { "keys": "ActiveModel::Errors", "desc": "add, full_messages error API" },
+        { "keys": "ActiveModel::Type", "desc": "Attribute type coercion registry" }
+      ]
+    },
+    {
+      "tool": "ap",
+      "title": "Action Controller",
+      "rows": [
+        { "keys": "ActionController::Base", "desc": "Full-stack controller" },
+        { "keys": "ActionController::API", "desc": "Lightweight base for JSON/API" },
+        { "keys": "ActionController::Metal", "desc": "Bare-metal custom stacks" },
+        { "keys": "StrongParameters", "desc": "params.require, .permit, .expect" },
+        { "keys": "ActionController::MimeResponds", "desc": "respond_to / format negotiation" },
+        { "keys": "ActionController::Renderers", "desc": "render json:, custom renderers" },
+        { "keys": "ActionController::Cookies", "desc": "signed/encrypted cookies" },
+        { "keys": "ActionController::Flash", "desc": "flash messages" },
+        { "keys": "Callbacks::ClassMethods", "desc": "before/after/around_action" },
+        { "keys": "ActionController::Live", "desc": "Streaming responses (SSE)" }
+      ]
+    },
+    {
+      "tool": "ap",
+      "title": "Action Dispatch",
+      "rows": [
+        { "keys": "ActionDispatch::Routing::Mapper", "desc": "routes DSL: resources, get, namespace" },
+        { "keys": "ActionDispatch::Request", "desc": "params, headers, format" },
+        { "keys": "ActionDispatch::Response", "desc": "status, headers, body" },
+        { "keys": "Integration::RequestHelpers", "desc": "get/post/follow_redirect! in tests" },
+        { "keys": "ActionDispatch::IntegrationTest", "desc": "Base for integration tests" },
+        { "keys": "ActionDispatch::SystemTestCase", "desc": "Capybara browser system tests" },
+        { "keys": "ActionDispatch::MiddlewareStack", "desc": "Inspect/insert Rack middleware" },
+        { "keys": "ActionDispatch::SSL", "desc": "Force-HTTPS / HSTS middleware" }
+      ]
+    },
+    {
+      "tool": "av",
+      "title": "Action View",
+      "rows": [
+        { "keys": "ActionView::Base", "desc": "View context rendering templates" },
+        { "keys": "Helpers::FormHelper", "desc": "form_with, form_for, field helpers" },
+        { "keys": "Helpers::FormTagHelper", "desc": "Non-model form tag helpers" },
+        { "keys": "Helpers::FormOptionsHelper", "desc": "select, options_for_select" },
+        { "keys": "Helpers::UrlHelper", "desc": "link_to, button_to, url_for" },
+        { "keys": "Helpers::TagHelper", "desc": "tag, content_tag, token_list" },
+        { "keys": "Helpers::AssetTagHelper", "desc": "image_tag, stylesheet_link_tag" },
+        { "keys": "Helpers::NumberHelper", "desc": "number_to_currency, delimiter" },
+        { "keys": "Helpers::CacheHelper", "desc": "cache fragment / russian-doll" },
+        { "keys": "ActionView::Layouts", "desc": "Layout selection (layout)" }
+      ]
+    },
+    {
+      "tool": "mailer",
+      "title": "Action Mailer",
+      "rows": [
+        { "keys": "ActionMailer::Base", "desc": "Mailer base building Mail::Message" },
+        { "keys": "ActionMailer::MessageDelivery", "desc": "deliver_now / deliver_later" },
+        { "keys": "ActionMailer::Parameterized", "desc": "with(...) parameterized mailers" },
+        { "keys": "ActionMailer::Preview", "desc": "Browser previews of mailers" },
+        { "keys": "ActionMailer::MailDeliveryJob", "desc": "Job used by deliver_later" },
+        { "keys": "ActionMailer::Callbacks", "desc": "before/after_deliver hooks" }
+      ]
+    },
+    {
+      "tool": "mailer",
+      "title": "Action Mailbox",
+      "rows": [
+        { "keys": "ActionMailbox::Base", "desc": "Base; process inbound mail" },
+        { "keys": "ActionMailbox::Routing", "desc": "routing DSL matching recipients" },
+        { "keys": "ActionMailbox::Router", "desc": "Routes InboundEmails to mailbox" },
+        { "keys": "ActionMailbox::InboundEmail", "desc": "AR model tracking received email" }
+      ]
+    },
+    {
+      "tool": "job",
+      "title": "Active Job",
+      "rows": [
+        { "keys": "ActiveJob::Base", "desc": "Job base; perform, perform_later" },
+        { "keys": "Enqueuing::ClassMethods", "desc": "perform_later, set(wait:, queue:)" },
+        { "keys": "ActiveJob::Execution", "desc": "perform_now execution path" },
+        { "keys": "Exceptions::ClassMethods", "desc": "retry_on, discard_on" },
+        { "keys": "ActiveJob::Callbacks", "desc": "before_perform / around_enqueue" },
+        { "keys": "ActiveJob::Continuation", "desc": "New in 8.1 — interrupt & resume jobs" },
+        { "keys": "ActiveJob::QueueAdapters", "desc": "Solid Queue, Sidekiq backends" }
+      ]
+    },
+    {
+      "tool": "job",
+      "title": "Action Cable",
+      "rows": [
+        { "keys": "Channel::Base", "desc": "Server channel; subscribed, receive" },
+        { "keys": "Channel::Streams", "desc": "stream_from / stream_for" },
+        { "keys": "Channel::Broadcasting", "desc": "broadcast_to from a channel" },
+        { "keys": "Connection::Base", "desc": "Per-client connection; connect" },
+        { "keys": "Connection::Identification", "desc": "identified_by current user" },
+        { "keys": "Server::Broadcasting", "desc": "ActionCable.server.broadcast" }
+      ]
+    },
+    {
+      "tool": "core",
+      "title": "Active Storage",
+      "rows": [
+        { "keys": "Attached::Model", "desc": "has_one/has_many_attached macros" },
+        { "keys": "Attached::One", "desc": "Single-attachment proxy" },
+        { "keys": "Attached::Many", "desc": "Many-attachments proxy" },
+        { "keys": "ActiveStorage::Blob", "desc": "Uploaded-file metadata + key" },
+        { "keys": "ActiveStorage::Attachment", "desc": "Join between record and blob" },
+        { "keys": "ActiveStorage::Variant", "desc": "On-demand image transforms" },
+        { "keys": "ActiveStorage::Analyzer", "desc": "Extract dimensions/duration" },
+        { "keys": "ActiveStorage::Previewer", "desc": "Generate PDF/video previews" }
+      ]
+    },
+    {
+      "tool": "core",
+      "title": "Action Text",
+      "rows": [
+        { "keys": "Attribute::ClassMethods", "desc": "has_rich_text declaration" },
+        { "keys": "ActionText::RichText", "desc": "AR model storing Trix content" },
+        { "keys": "ActionText::Content", "desc": "Parsed/rendered rich-text doc" },
+        { "keys": "ActionText::Attachable", "desc": "Embed records into rich text" },
+        { "keys": "ActionText::Attachment", "desc": "An embedded attachment node" }
+      ]
+    },
+    {
+      "tool": "core",
+      "title": "Active Support",
+      "rows": [
+        { "keys": "ActiveSupport::Concern", "desc": "Clean mixin authoring" },
+        { "keys": "ActiveSupport::Callbacks", "desc": "before/around/after chains" },
+        { "keys": "ActiveSupport::CurrentAttributes", "desc": "Per-request global state" },
+        { "keys": "Cache::Store", "desc": "Cache interface: fetch, read, write" },
+        { "keys": "ActiveSupport::Notifications", "desc": "instrument, subscribe pub/sub" },
+        { "keys": "ActiveSupport::EventReporter", "desc": "New 8.1 — Rails.event.notify" },
+        { "keys": "ActiveSupport::TimeWithZone", "desc": "Timezone-aware time" },
+        { "keys": "MessageEncryptor / MessageVerifier", "desc": "Encrypt / sign messages" },
+        { "keys": "ActiveSupport::Inflector", "desc": "pluralize, camelize, constantize" },
+        { "keys": "ActiveSupport::TaggedLogging", "desc": "Contextual tags on log lines" }
+      ]
+    },
+    {
+      "tool": "core",
+      "title": "Rails / Railties",
+      "rows": [
+        { "keys": "Rails", "desc": "Rails.env, .root, .logger, .cache, .event" },
+        { "keys": "Rails::Application", "desc": "Boot, config, initializers, routes" },
+        { "keys": "Rails::Engine", "desc": "Mountable mini-application" },
+        { "keys": "Rails::Railtie", "desc": "Hook into boot to configure framework" },
+        { "keys": "Application::Configuration", "desc": "config.* settings surface" },
+        { "keys": "Rails::Generators::Base", "desc": "Base for custom generators" },
+        { "keys": "Rails::Command", "desc": "bin/rails command framework" }
+      ]
+    }
+  ]
+}

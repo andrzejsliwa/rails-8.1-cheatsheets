@@ -1,0 +1,198 @@
+{
+  "title": "Rails 8.1 · Action View & Rendering",
+  "subtitle": "render, layouts, partials, formats & streaming",
+  "footer": "Source: guides.rubyonrails.org (Layouts and Rendering / Action View Overview) · Rails 8.1.3",
+  "page": { "size": "A4", "orientation": "portrait", "columns": 2 },
+  "palette": {
+    "render":   { "label": "render",     "color": "#1f6feb" },
+    "markdown": { "label": "md (8.1)",   "color": "#c2255c" },
+    "formats":  { "label": "respond_to", "color": "#0e8a8f" },
+    "layout":   { "label": "layouts",    "color": "#b9650b" },
+    "partial":  { "label": "partials",   "color": "#6d28d9" },
+    "stream":   { "label": "streaming",  "color": "#0a7d63" },
+    "gotcha":   { "label": "gotchas",    "color": "#475569" }
+  },
+  "legend": [
+    { "cap": "cmd", "cls": "", "text": "= helper / method" }
+  ],
+  "sections": [
+    {
+      "tool": "render",
+      "title": "render — what to send",
+      "code": [
+        "render :edit                    # action, same controller",
+        "render \"products/show\"          # template by path",
+        "render partial: \"product\"       # _product.html.erb",
+        "render json: @product           # to_json",
+        "render Comment.new              # object w/ #render_in",
+        "render_to_string(:show)         # returns String"
+      ],
+      "rows": [
+        { "keys": "render :action", "desc": "Template in same controller" },
+        { "keys": "render template: \"path\"", "desc": "Template by explicit path" },
+        { "keys": "render partial: \"name\"", "desc": "A partial (_name.html.erb)" },
+        { "keys": "render inline: \"<%= @x %>\"", "desc": "Inline ERB (discouraged)" },
+        { "keys": "render plain: \"OK\"", "desc": "text/plain, never a layout" },
+        { "keys": "render html: safe_string", "desc": "html_safe string, no layout" },
+        { "keys": "render json: obj / xml: obj", "desc": "Serialize to JSON / XML" },
+        { "keys": "render file: path, layout: false", "desc": "Raw file, no ERB" },
+        { "keys": "head :no_content", "desc": "Headers only, empty body" }
+      ],
+      "note": "Auto-renders <controller>/<action>.html.erb. Only one render/redirect per action."
+    },
+    {
+      "tool": "render",
+      "title": "render options",
+      "rows": [
+        { "keys": "status: :unprocessable_entity", "desc": "422; classic failed-form" },
+        { "keys": "layout: \"admin\" | false", "desc": "Pick layout or none" },
+        { "keys": "content_type: \"application/rss\"", "desc": "Override MIME type" },
+        { "keys": "formats: :json | [:json,:xml]", "desc": "Template format to look up" },
+        { "keys": "variants: :mobile", "desc": "index.html+mobile.erb, base fallback" },
+        { "keys": "locals: { key: val }", "desc": "Locals (esp. for partials)" },
+        { "keys": "location: photo_path(@p)", "desc": "Set Location: header" }
+      ],
+      "code": [
+        "render :new, status: :unprocessable_entity",
+        "render :show, formats: :json, layout: false",
+        "head :created, location: photo_path(@photo)"
+      ],
+      "note": "204/205/304 & 1xx statuses drop the body."
+    },
+    {
+      "tool": "markdown",
+      "title": "render markdown: (NEW 8.1)",
+      "code": [
+        "class Page < ApplicationRecord",
+        "  def to_markdown = body   # object contract",
+        "end",
+        "",
+        "respond_to do |format|",
+        "  format.html",
+        "  format.md { render markdown: @page }  # /pages/1.md",
+        "end"
+      ],
+      "rows": [
+        { "keys": "render markdown: string_or_obj", "desc": "Serve text/markdown (:md)" },
+        { "keys": "#to_markdown", "desc": "Object contract for the value" }
+      ],
+      "note": "8.1 adds the :md/text/markdown MIME + controller renderer. .md template handlers (show.html.md) still need a gem."
+    },
+    {
+      "tool": "formats",
+      "title": "respond_to & formats",
+      "code": [
+        "respond_to do |format|",
+        "  format.html",
+        "  format.json { render json: @products }",
+        "  format.md   { render markdown: text }",
+        "  format.any(:xml, :atom)",
+        "end"
+      ],
+      "rows": [
+        { "keys": "format.html / .json / .xml", "desc": "Branch per response format" },
+        { "keys": "format.md", "desc": "Markdown variant (8.1)" },
+        { "keys": "format.any(:xml, :atom)", "desc": "Match several formats" }
+      ],
+      "note": "Format from Accept: header or URL extension. Templates: action.<format>.<handler> (show.json.jbuilder, feed.atom.builder)."
+    },
+    {
+      "tool": "layout",
+      "title": "Layouts",
+      "code": [
+        "layout \"inventory\"                 # all actions",
+        "layout \"store\", only: [:show]      # conditional",
+        "layout :choose_layout             # method name",
+        "layout ->(c) { c.request.xhr? ? \"popup\" : \"application\" }"
+      ],
+      "rows": [
+        { "keys": "layout \"name\"", "desc": "Layout for all actions" },
+        { "keys": "layout \"x\", only:/except:", "desc": "Conditional per action" },
+        { "keys": "layout :method", "desc": "Choose layout dynamically" }
+      ],
+      "note": "Lookup: layouts/<controller> → layouts/application. Follows controller inheritance. Nest via render template: \"layouts/application\"."
+    },
+    {
+      "tool": "layout",
+      "title": "content_for, provide, yield",
+      "code": [
+        "<% content_for :title, \"Dashboard\" %>   <%# appends %>",
+        "<% content_for :head do %><meta ...><% end %>",
+        "<% provide :title, \"Dashboard\" %>       <%# flushes %>",
+        "<title><%= content_for?(:title) ? yield(:title) : \"MyApp\" %></title>"
+      ],
+      "rows": [
+        { "keys": "content_for :name, value", "desc": "Fill a named buffer (appends)" },
+        { "keys": "provide :name, value", "desc": "Like content_for but flushes" },
+        { "keys": "yield", "desc": "Unnamed buffer (view body)" },
+        { "keys": "yield :name", "desc": "Named buffer output" },
+        { "keys": "content_for?(:name)", "desc": "Test if buffer is filled" }
+      ],
+      "note": "provide is required when streaming."
+    },
+    {
+      "tool": "partial",
+      "title": "Partials",
+      "code": [
+        "<%= render \"menu\" %>                 <%# _menu.html.erb %>",
+        "<%= render \"application/menu\" %>    <%# shared %>",
+        "<%= render partial: \"form\", locals: { zone: @zone } %>",
+        "<%= render partial: \"customer\", object: @new_customer %>",
+        "<%= render @customer %>             <%# infers _customer %>"
+      ],
+      "rows": [
+        { "keys": "render \"name\"", "desc": "Partial in current dir" },
+        { "keys": "render partial: \"x\", locals: {}", "desc": "Partial with explicit locals" },
+        { "keys": "render partial: \"x\", object: obj", "desc": "Named local for one object" },
+        { "keys": "render @model", "desc": "Infer partial + local name" },
+        { "keys": "local_assigns[:key]", "desc": "Check optional local presence" }
+      ],
+      "note": "Filename starts with _; referenced without it. Extra keys become locals (8.x)."
+    },
+    {
+      "tool": "partial",
+      "title": "Collections & partial layouts",
+      "code": [
+        "<%= render partial: \"product\", collection: @products %>",
+        "<%= render @products %>              <%# shorthand %>",
+        "<%= render partial: \"product\", collection: @products, as: :item %>",
+        "<%= render(@products) || \"No products yet.\" %>",
+        "<%= render partial: \"article\", layout: \"box\" %>"
+      ],
+      "rows": [
+        { "keys": "collection: @products", "desc": "Render one partial per item" },
+        { "keys": "as: :item", "desc": "Rename the element local" },
+        { "keys": "spacer_template: \"ruler\"", "desc": "Partial between elements" },
+        { "keys": "render [a, b]", "desc": "Heterogeneous collection" },
+        { "keys": "layout: \"row\"", "desc": "Wrap each item / partial" }
+      ],
+      "note": "In-partial: product_counter (0-based) + product_iteration (#index/#size/#first?/#last?)."
+    },
+    {
+      "tool": "stream",
+      "title": "Streaming",
+      "code": [
+        "def dashboard",
+        "  @report = Report.expensive",
+        "  render stream: true    # layout first, chunked body",
+        "end"
+      ],
+      "rows": [
+        { "keys": "render stream: true", "desc": "Flush layout before slow body" }
+      ],
+      "note": "Use provide/content_for/yield for layout↔template data (template ivars won't reach layout). Headers/cookies/session commit on first flush. Distinct from Turbo Streams & ActionController::Live."
+    },
+    {
+      "tool": "gotcha",
+      "title": "Gotchas & 8.1 changes",
+      "rows": [
+        { "keys": "render :x and return", "desc": "Avoid DoubleRenderError" },
+        { "keys": "render :new, status: :unprocessable_entity", "desc": "Turbo needs 4xx to swap form" },
+        { "keys": "redirect_to defaults to 302", "desc": "Use :moved_permanently for 301" },
+        { "keys": "redirect_back(fallback_location:)", "desc": "Return via Referer" },
+        { "keys": "render html: escapes unless html_safe", "desc": "plain: never adds layout" }
+      ],
+      "note": "Propshaft is the default asset pipeline in 8.1 (Sprockets legacy); stylesheet_link_tag/javascript_include_tag resolve through it + import maps."
+    }
+  ]
+}

@@ -1,0 +1,181 @@
+{
+  "title": "Rails 8.1 · Active Support",
+  "subtitle": "Core extensions, patterns, caching & Rails.event",
+  "footer": "Source: guides.rubyonrails.org (Active Support Core Extensions / Instrumentation) · Rails 8.1.3",
+  "page": { "size": "A4", "orientation": "landscape", "columns": 3 },
+  "palette": {
+    "obj":   { "label": "Object/Module", "color": "#1f6feb" },
+    "str":   { "label": "String",        "color": "#0e8a8f" },
+    "coll":  { "label": "Array/Hash",    "color": "#b9650b" },
+    "num":   { "label": "Numeric/Time",  "color": "#6d28d9" },
+    "meta":  { "label": "Concern/Current","color": "#0a7d63" },
+    "pubsub":{ "label": "Notify/Cache",  "color": "#c2255c" },
+    "event": { "label": "Rails.event (8.1)","color": "#475569" }
+  },
+  "legend": [
+    { "cap": "cmd", "cls": "", "text": "= method / directive" }
+  ],
+  "sections": [
+    {
+      "tool": "obj",
+      "title": "Object / Module",
+      "code": [
+        "with_options dependent: :destroy do |assoc|",
+        "  assoc.has_many :customers",
+        "  assoc.has_many :products",
+        "end"
+      ],
+      "rows": [
+        { "keys": "blank? / present?", "desc": "nil/false/empty/whitespace check" },
+        { "keys": "presence", "desc": "self if present?, else nil" },
+        { "keys": "try(:method) / try!", "desc": "Call if responds; try! raises" },
+        { "keys": "deep_dup", "desc": "Recursive dup of nested objects" },
+        { "keys": "x.in?([1,2,3])", "desc": "Membership test" },
+        { "keys": "delegate :name, to: :profile", "desc": "Forward methods to target" },
+        { "keys": "delegate_missing_to :profile", "desc": "Forward any undefined method" },
+        { "keys": "class_attribute :per, default: 30", "desc": "Inheritable class attr" }
+      ]
+    },
+    {
+      "tool": "str",
+      "title": "String",
+      "code": [
+        "\"  Hello   World  \".squish   # \"Hello World\"",
+        "\"CamelCase\".underscore       # \"camel_case\"",
+        "\"visitors\".pluralize(1)      # \"visitor\""
+      ],
+      "rows": [
+        { "keys": "squish / remove(pattern)", "desc": "Collapse whitespace / delete matches" },
+        { "keys": "truncate(len, omission:)", "desc": "Ellipsis-truncate" },
+        { "keys": "inquiry", "desc": "\"production\".inquiry.production?" },
+        { "keys": "pluralize / singularize", "desc": "Inflection (locale-aware)" },
+        { "keys": "camelize / underscore", "desc": "ActiveRecord <-> active_record" },
+        { "keys": "titleize / humanize", "desc": "Display formatting" },
+        { "keys": "demodulize / deconstantize", "desc": "Foo::Bar -> Bar / Foo" },
+        { "keys": "parameterize(separator: \"-\")", "desc": "URL slug" },
+        { "keys": "tableize / classify", "desc": "Post -> posts and back" },
+        { "keys": "constantize / safe_constantize", "desc": "String to constant" },
+        { "keys": "html_safe", "desc": "Mark SafeBuffer (skip escaping)" }
+      ]
+    },
+    {
+      "tool": "coll",
+      "title": "Array",
+      "rows": [
+        { "keys": "to(index) / from(index)", "desc": "Slice up to / from index" },
+        { "keys": "including(*e) / excluding(*e)", "desc": "Copy with / without elements" },
+        { "keys": "second .. fifth, second_to_last", "desc": "Positional accessors" },
+        { "keys": "extract! { |e| ... }", "desc": "Remove & return matches (mutates)" },
+        { "keys": "extract_options!", "desc": "Pop trailing options Hash" },
+        { "keys": "to_sentence", "desc": "[a,b,c] -> \"a, b, and c\"" },
+        { "keys": "in_groups(n) / in_groups_of(n)", "desc": "Chunk into groups" }
+      ]
+    },
+    {
+      "tool": "coll",
+      "title": "Hash",
+      "rows": [
+        { "keys": "with_indifferent_access", "desc": "String/symbol key equivalence" },
+        { "keys": "stringify_keys / symbolize_keys", "desc": "Key-type conversion (+ !)" },
+        { "keys": "deep_merge(other)", "desc": "Recursive nested merge" },
+        { "keys": "except(*keys) / slice(*keys)", "desc": "Subtract / keep keys" },
+        { "keys": "compact_blank", "desc": "Drop keys with blank? values" },
+        { "keys": "assert_valid_keys(*valid)", "desc": "Raise on unknown key" }
+      ]
+    },
+    {
+      "tool": "coll",
+      "title": "Enumerable",
+      "rows": [
+        { "keys": "index_by(&:id)", "desc": "Hash keyed by block result" },
+        { "keys": "index_with(default) { }", "desc": "Elements as keys" },
+        { "keys": "many?", "desc": "size > 1 (block optional)" },
+        { "keys": "exclude?(obj)", "desc": "!include?(obj)" },
+        { "keys": "pluck(*keys)", "desc": "Extract values without loading AR" }
+      ]
+    },
+    {
+      "tool": "num",
+      "title": "Numeric & Time",
+      "code": [
+        "5.minutes  2.days.ago  3.kilobytes",
+        "1.year.since(Time.current)",
+        "date.advance(years: 1, months: 2, days: 3)"
+      ],
+      "rows": [
+        { "keys": "45.ordinalize", "desc": "\"45th\"" },
+        { "keys": "1234567.to_fs(:delimited)", "desc": "\"1,234,567\"" },
+        { "keys": "n.to_fs(:currency)", "desc": "\"$1,234,567.00\"" },
+        { "keys": "n.to_fs(:human_size)", "desc": "bytes -> \"1.21 KB\"" },
+        { "keys": "Time.current / Date.current", "desc": "Zone-aware now / today" },
+        { "keys": "Time.zone = \"Warsaw\"", "desc": "Set app time zone" },
+        { "keys": "beginning_of_month / end_of_day", "desc": "day/week/month/quarter/year" },
+        { "keys": "all_day / all_week", "desc": "Returns a Range" },
+        { "keys": "(2.days + 3.hours).iso8601", "desc": "Duration -> \"P2DT3H\"" },
+        { "keys": "ActiveSupport::Duration.parse(str)", "desc": "Inverse of iso8601" }
+      ],
+      "note": "Duration is calendar-aware: 2.weeks == 14.days but 1.month != 30.days."
+    },
+    {
+      "tool": "meta",
+      "title": "Concern & CurrentAttributes",
+      "code": [
+        "module Trashable",
+        "  extend ActiveSupport::Concern",
+        "  included do scope :trashed, -> { ... } end",
+        "  class_methods do; def foo; end; end",
+        "end"
+      ],
+      "rows": [
+        { "keys": "included do ... end", "desc": "Runs in including class context" },
+        { "keys": "class_methods do ... end", "desc": "Auto-extended ClassMethods" },
+        { "keys": "prepended do ... end", "desc": "For prepend instead of include" },
+        { "keys": "attribute :user, :account", "desc": "Declare Current attributes" },
+        { "keys": "resets { Time.zone = nil }", "desc": "Cleanup on reset" },
+        { "keys": "Current.set(user: g) { ... }", "desc": "Scoped override, restored after" },
+        { "keys": "Current.reset", "desc": "Clear all (auto around req/job)" }
+      ],
+      "note": "CurrentAttributes is request/job-scoped global state; auto-reset by Rails."
+    },
+    {
+      "tool": "pubsub",
+      "title": "Notifications & Cache",
+      "code": [
+        "ActiveSupport::Notifications.instrument(\"my.event\", k: v) { work }",
+        "Notifications.subscribe(\"my.event\") { |event| event.duration }"
+      ],
+      "rows": [
+        { "keys": "instrument(name, payload) { }", "desc": "Wrap block, measure duration" },
+        { "keys": "subscribe(pattern) { |event| }", "desc": "Event-object subscriber" },
+        { "keys": "monotonic_subscribe(...) { }", "desc": "Precise elapsed time" },
+        { "keys": "Rails.cache.fetch(k) { compute }", "desc": "Write-through on miss" },
+        { "keys": "fetch(k, expires_in: 12.hours)", "desc": "TTL / race_condition_ttl" },
+        { "keys": "fetch(k, skip_nil: true)", "desc": "Don't cache nil results" },
+        { "keys": "write / read / delete / exist?", "desc": "Basic store ops" },
+        { "keys": "fetch_multi / read_multi", "desc": "Batch reads" },
+        { "keys": "increment / decrement", "desc": "Counter ops" }
+      ],
+      "note": "SolidCacheStore is the default DB-backed store in new Rails 8 apps."
+    },
+    {
+      "tool": "event",
+      "title": "Structured Event Reporting (8.1)",
+      "code": [
+        "Rails.event.notify(\"user.signup\", user_id: 123)",
+        "Rails.event.tagged(\"graphql\") { Rails.event.notify(...) }",
+        "Rails.event.subscribe(LogSubscriber.new)  # subscriber#emit(event)"
+      ],
+      "rows": [
+        { "keys": "Rails.event.notify(name, payload)", "desc": "Fire one structured event" },
+        { "keys": "Rails.event.tagged(*tags) { }", "desc": "Nesting stack-based tags" },
+        { "keys": "Rails.event.set_context(hash)", "desc": "Merged into every event" },
+        { "keys": "Rails.event.context / clear_context", "desc": "Read / reset context" },
+        { "keys": "Rails.event.with_debug { }", "desc": "Enable debug events in block" },
+        { "keys": "Rails.event.debug(name, payload)", "desc": "Debug-only event" },
+        { "keys": "Rails.event.subscribe(sub)", "desc": "Register subscriber (#emit)" },
+        { "keys": "Rails.event.unsubscribe(sub)", "desc": "Remove subscriber" }
+      ],
+      "note": "NEW in 8.1: distinct from Notifications. Point-in-time structured events for analytics/observability; subscribers implement #emit(event), not #call/#start/#finish."
+    }
+  ]
+}

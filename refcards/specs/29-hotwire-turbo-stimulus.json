@@ -1,0 +1,154 @@
+{
+  "title": "Rails 8.1 · Hotwire: Turbo & Stimulus",
+  "subtitle": "Default front-end: Drive, Frames, Streams, morphing & Stimulus",
+  "footer": "Source: guides.rubyonrails.org / turbo.hotwired.dev / stimulus.hotwired.dev · Rails 8.1.3",
+  "page": { "size": "A4", "orientation": "landscape", "columns": 3 },
+  "palette": {
+    "drive":  { "label": "Turbo Drive",  "color": "#1f6feb" },
+    "frame":  { "label": "Turbo Frames", "color": "#0e8a8f" },
+    "stream": { "label": "Turbo Streams","color": "#b9650b" },
+    "morph":  { "label": "Morphing",     "color": "#6d28d9" },
+    "stimulus":{ "label": "Stimulus",    "color": "#0a7d63" },
+    "wiring": { "label": "Wiring",       "color": "#c2255c" },
+    "gotcha": { "label": "gotchas",      "color": "#475569" }
+  },
+  "legend": [
+    { "cap": "cmd", "cls": "", "text": "= attribute / helper / method" }
+  ],
+  "sections": [
+    {
+      "tool": "drive",
+      "title": "Turbo Drive",
+      "rows": [
+        { "keys": "data-turbo=\"false\"", "desc": "Disable Turbo on link/form/subtree" },
+        { "keys": "data-turbo-track=\"reload\"", "desc": "Full reload if asset digest changed" },
+        { "keys": "data-turbo-permanent", "desc": "Persist element (needs id) across nav" },
+        { "keys": "data-turbo-action=\"replace\"", "desc": "Replace history instead of push" },
+        { "keys": "data-turbo-preload", "desc": "Eagerly prefetch linked page" },
+        { "keys": "data-turbo-method=\"delete\"", "desc": "Issue non-GET from a link" },
+        { "keys": "data-turbo-confirm=\"Sure?\"", "desc": "Confirm before visit/submit" }
+      ],
+      "note": "Intercepts <a> clicks and <form> submits, swaps <body> without full reload. On by default."
+    },
+    {
+      "tool": "frame",
+      "title": "Turbo Frames",
+      "code": [
+        "turbo_frame_tag \"messages\" do render @messages end",
+        "turbo_frame_tag \"cart\", src: cart_path, loading: :lazy do ... end",
+        "turbo_frame_tag dom_id(@message)   # id=\"message_1\""
+      ],
+      "rows": [
+        { "keys": "turbo_frame_tag id, src:, loading:", "desc": "Scope nav; id may be a record" },
+        { "keys": "loading: :lazy", "desc": "Fetch src when scrolled into view" },
+        { "keys": "data-turbo-frame=\"_top\"", "desc": "Navigate whole page, break out" },
+        { "keys": "data-turbo-frame=\"other_id\"", "desc": "Drive a different frame" },
+        { "keys": "target=\"_top\" (on frame)", "desc": "All frame links navigate page" }
+      ],
+      "note": "Response matched by frame id; only the matching <turbo-frame> is swapped, or Turbo shows a \"content missing\" error."
+    },
+    {
+      "tool": "stream",
+      "title": "Turbo Streams",
+      "code": [
+        "render turbo_stream: turbo_stream.append(\"messages\",",
+        "  partial: \"messages/message\", locals: { message: @message })",
+        "turbo_stream.replace(@message)   # target from dom_id"
+      ],
+      "rows": [
+        { "keys": "append / prepend", "desc": "Add to end / start of target" },
+        { "keys": "replace / update", "desc": "Swap element / its contents" },
+        { "keys": "remove", "desc": "Delete target element" },
+        { "keys": "before / after", "desc": "Insert relative to target" },
+        { "keys": "format.turbo_stream", "desc": "Renders create.turbo_stream.erb" },
+        { "keys": "turbo_stream_from @room", "desc": "Subscribe page to a stream" }
+      ],
+      "note": "Seven actions delivered as text/vnd.turbo-stream.html responses or broadcast over WebSocket/SSE."
+    },
+    {
+      "tool": "stream",
+      "title": "Broadcasting (Action Cable)",
+      "code": [
+        "class Message < ApplicationRecord",
+        "  belongs_to :room",
+        "  broadcasts_to ->(m) { m.room }",
+        "end"
+      ],
+      "rows": [
+        { "keys": "broadcasts_to ->(m) { m.room }", "desc": "Auto-broadcast CRUD to stream" },
+        { "keys": "broadcasts", "desc": "Streams to model name" },
+        { "keys": "broadcast_append_to room, target:", "desc": "Manual broadcast" },
+        { "keys": "broadcast_replace_to / _update_to", "desc": "Targeted broadcast variants" },
+        { "keys": "broadcast_*_later_to", "desc": "Async variants (from jobs)" }
+      ],
+      "note": "Requires Action Cable configured. Use _later_to variants to broadcast from background jobs."
+    },
+    {
+      "tool": "morph",
+      "title": "Morphing & page refreshes",
+      "code": [
+        "<meta name=\"turbo-refresh-method\" content=\"morph\">",
+        "<meta name=\"turbo-refresh-scroll\" content=\"preserve\">",
+        "Turbo.config.drive.turbo_refresh_method = :morph"
+      ],
+      "rows": [
+        { "keys": "turbo-refresh-method = morph", "desc": "In-place DOM diff, not body swap" },
+        { "keys": "turbo-refresh-scroll = preserve", "desc": "Preserve focus / scroll" },
+        { "keys": "broadcasts_refreshes", "desc": "Broadcast refresh stream on change" },
+        { "keys": "data-turbo-permanent", "desc": "Keep element untouched across morph" }
+      ],
+      "note": "8.1 default front-end supports morphing but it is NOT on by default - set the meta tag (or Turbo.config), else refreshes do a full body replace."
+    },
+    {
+      "tool": "stimulus",
+      "title": "Stimulus controllers",
+      "code": [
+        "export default class extends Controller {",
+        "  static targets = [\"source\", \"output\"]",
+        "  static values  = { name: String, count: { type: Number, default: 0 } }",
+        "  connect() {}  greet(event) { this.outputTarget.textContent = ... }",
+        "}"
+      ],
+      "rows": [
+        { "keys": "static targets = [\"source\"]", "desc": "this.sourceTarget / hasSourceTarget" },
+        { "keys": "static values = { name: String }", "desc": "this.nameValue, nameValueChanged()" },
+        { "keys": "static classes = [\"active\"]", "desc": "this.activeClass" },
+        { "keys": "static outlets = [\"modal\"]", "desc": "this.modalOutlet" },
+        { "keys": "initialize() / connect() / disconnect()", "desc": "Lifecycle callbacks" },
+        { "keys": "this.dispatch(\"greeted\", { detail })", "desc": "Emit custom event" }
+      ],
+      "note": "hello_controller.js -> data-controller=\"hello\"; nested users/list_item -> \"users--list-item\"."
+    },
+    {
+      "tool": "wiring",
+      "title": "Data-attribute wiring",
+      "code": [
+        "<div data-controller=\"hello\" data-hello-name-value=\"World\">",
+        "  <input data-hello-target=\"source\">",
+        "  <button data-action=\"click->hello#greet\">Greet</button>",
+        "</div>"
+      ],
+      "rows": [
+        { "keys": "data-controller=\"hello\"", "desc": "Attach controller" },
+        { "keys": "data-hello-target=\"source\"", "desc": "Register a target" },
+        { "keys": "data-hello-name-value=\"x\"", "desc": "Set a value" },
+        { "keys": "data-action=\"click->hello#greet\"", "desc": "event->identifier#method" },
+        { "keys": "data-action=\"hello#greet\"", "desc": "Default event inferred (click)" },
+        { "keys": "keydown.esc->modal#close", "desc": "Keyed / global targets" }
+      ],
+      "note": "Value types: String, Number, Boolean, Array, Object with { type:, default: }. Controllers auto-register via pin_all_from \"app/javascript/controllers\"."
+    },
+    {
+      "tool": "gotcha",
+      "title": "Gotchas & 8.1 changes",
+      "rows": [
+        { "keys": "render :new, status: :unprocessable_entity", "desc": "Required (422) on form errors" },
+        { "keys": "data-turbo-method", "desc": "Needed for non-GET links (ujs gone)" },
+        { "keys": "turbo-refresh-method meta", "desc": "Morphing NOT on by default" },
+        { "keys": "data-turbo-permanent needs id", "desc": "Stable id required" },
+        { "keys": "<turbo-frame> matching id", "desc": "Else \"content missing\" error" }
+      ],
+      "note": "Hotwire (Turbo + Stimulus) is the default front-end in 8.1, both loaded via import maps."
+    }
+  ]
+}

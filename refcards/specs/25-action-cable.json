@@ -1,0 +1,147 @@
+{
+  "title": "Rails 8.1 · Action Cable",
+  "subtitle": "WebSocket connections, channels, broadcasting, Solid Cable",
+  "footer": "Source: guides.rubyonrails.org (Action Cable Overview) · Rails 8.1.3",
+  "page": { "size": "A4", "orientation": "portrait", "columns": 2 },
+  "palette": {
+    "conn":   { "label": "connection",  "color": "#1f6feb" },
+    "chan":   { "label": "channels",    "color": "#0e8a8f" },
+    "cast":   { "label": "broadcast",   "color": "#b9650b" },
+    "client": { "label": "client JS",   "color": "#6d28d9" },
+    "config": { "label": "cable.yml",   "color": "#c2255c" },
+    "turbo":  { "label": "Turbo Streams", "color": "#0a7d63" },
+    "test":   { "label": "testing",     "color": "#475569" }
+  },
+  "legend": [
+    { "cap": "cmd", "cls": "", "text": "= method / macro" }
+  ],
+  "sections": [
+    {
+      "tool": "conn",
+      "title": "Connection",
+      "code": [
+        "class Connection < ActionCable::Connection::Base",
+        "  identified_by :current_user",
+        "  def connect",
+        "    self.current_user = find_verified_user",
+        "  end",
+        "end"
+      ],
+      "rows": [
+        { "keys": "identified_by :current_user", "desc": "Connection identifier accessor" },
+        { "keys": "connect", "desc": "Runs on open; authenticate here" },
+        { "keys": "disconnect", "desc": "Runs on close; cleanup" },
+        { "keys": "reject_unauthorized_connection", "desc": "Refuse the whole socket" },
+        { "keys": "cookies / request / env", "desc": "Original HTTP request" }
+      ]
+    },
+    {
+      "tool": "chan",
+      "title": "Channels & streaming",
+      "code": [
+        "class ChatChannel < ApplicationCable::Channel",
+        "  def subscribed = stream_from \"chat_#{params[:room]}\"",
+        "  def receive(data) = ActionCable.server.broadcast(..., data)",
+        "end"
+      ],
+      "rows": [
+        { "keys": "subscribed", "desc": "Set up streams on subscribe" },
+        { "keys": "unsubscribed", "desc": "Free resources on disconnect" },
+        { "keys": "stream_from \"name\"", "desc": "Subscribe to named broadcasting" },
+        { "keys": "stream_for model", "desc": "Broadcasting from GlobalID" },
+        { "keys": "stream_for [group, owner]", "desc": "Composite array (8.1)" },
+        { "keys": "transmit(data)", "desc": "Send directly to this client" },
+        { "keys": "reject", "desc": "Refuse one subscription" },
+        { "keys": "periodically :ping, every: 3.minutes", "desc": "Recurring channel task" }
+      ]
+    },
+    {
+      "tool": "cast",
+      "title": "Broadcasting",
+      "code": [
+        "ActionCable.server.broadcast(\"chat_1\", { body: \"Hi\" })",
+        "PostsChannel.broadcast_to(@post, @comment)"
+      ],
+      "rows": [
+        { "keys": "ActionCable.server.broadcast(name, msg)", "desc": "By broadcasting name" },
+        { "keys": "Channel.broadcast_to(model, msg)", "desc": "Scoped to channel + model" },
+        { "keys": "Channel.broadcasting_for(model)", "desc": "Build the name string" }
+      ],
+      "note": "Call from models, controllers, jobs, console. update_all/delete_all skip callbacks."
+    },
+    {
+      "tool": "client",
+      "title": "Client JS",
+      "code": [
+        "import { createConsumer } from \"@rails/actioncable\"",
+        "consumer.subscriptions.create({ channel: \"ChatChannel\", room: \"1\" }, {",
+        "  received(data) { console.log(data) }",
+        "})"
+      ],
+      "rows": [
+        { "keys": "createConsumer()", "desc": "Connect (optional explicit URL)" },
+        { "keys": "subscriptions.create(params, mixin)", "desc": "Subscribe to a channel" },
+        { "keys": "connected() / disconnected()", "desc": "Subscription lifecycle" },
+        { "keys": "received(data)", "desc": "Handle a broadcast payload" },
+        { "keys": "chat.perform(\"receive\", data)", "desc": "Call a server channel method" }
+      ]
+    },
+    {
+      "tool": "config",
+      "title": "cable.yml & server config",
+      "code": [
+        "production:",
+        "  adapter: solid_cable",
+        "  connects_to: { database: { writing: cable } }",
+        "  polling_interval: 0.1.seconds"
+      ],
+      "rows": [
+        { "keys": "adapter: solid_cable", "desc": "DB-backed default (8.0+)" },
+        { "keys": "adapter: redis | postgresql | async", "desc": "Alternate adapters" },
+        { "keys": "config.action_cable.url", "desc": "Where clients connect" },
+        { "keys": "config.action_cable.mount_path", "desc": "In-process mount (/cable)" },
+        { "keys": "allowed_request_origins", "desc": "Origin allowlist" },
+        { "keys": "autotrim / message_retention", "desc": "Solid Cable trim tuning" }
+      ],
+      "note": "Solid Cable polls the DB — fine for typical traffic; Redis for high frequency."
+    },
+    {
+      "tool": "turbo",
+      "title": "Turbo Streams (turbo-rails)",
+      "code": [
+        "<%= turbo_stream_from @todo %>",
+        "class Todo < ApplicationRecord",
+        "  broadcasts_to ->(t) { [t.list, \"todos\"] }",
+        "end"
+      ],
+      "rows": [
+        { "keys": "turbo_stream_from @model", "desc": "Subscribe view via Turbo" },
+        { "keys": "broadcasts", "desc": "Stream on create/update/destroy" },
+        { "keys": "broadcasts_to ->(m) { ... }", "desc": "Custom stream target" },
+        { "keys": "broadcast_append_to @list, target:", "desc": "Append fragment (sync)" },
+        { "keys": "broadcast_replace_to / _update_to / _remove_to", "desc": "Replace / update / remove" },
+        { "keys": "broadcast_append_later_to @list", "desc": "Async via BroadcastJob" }
+      ],
+      "note": "suppressing_turbo_broadcasts { } disables broadcasts (tests/seeds)."
+    },
+    {
+      "tool": "test",
+      "title": "Testing",
+      "code": [
+        "class ChatChannelTest < ActionCable::Channel::TestCase",
+        "  def test_subscribes",
+        "    subscribe room: \"1\"",
+        "    assert_has_stream \"chat_1\"",
+        "  end",
+        "end"
+      ],
+      "rows": [
+        { "keys": "subscribe params", "desc": "Subscribe in a channel test" },
+        { "keys": "subscription.confirmed?", "desc": "Assert confirmed" },
+        { "keys": "assert_has_stream \"name\"", "desc": "Assert stream subscription" },
+        { "keys": "assert_broadcasts(stream, count)", "desc": "Assert broadcast count" },
+        { "keys": "assert_broadcast_on(stream, data)", "desc": "Assert payload broadcast" }
+      ]
+    }
+  ]
+}

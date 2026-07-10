@@ -1,0 +1,171 @@
+{
+  "title": "Rails 8.1 · Fixtures",
+  "subtitle": "YAML test data — labels, ERB, associations, enums & config",
+  "footer": "Source: guides.rubyonrails.org/testing.html · Rails 8.1.3",
+  "page": { "size": "A4", "orientation": "portrait", "columns": 2 },
+  "palette": {
+    "how":     { "label": "how",          "color": "#1f6feb" },
+    "yaml":    { "label": "yaml",         "color": "#0e8a8f" },
+    "assoc":   { "label": "associations", "color": "#b9650b" },
+    "special": { "label": "labels/enums", "color": "#6d28d9" },
+    "files":   { "label": "files/storage","color": "#0a7d63" },
+    "access":  { "label": "access",       "color": "#c2255c" },
+    "config":  { "label": "config",       "color": "#475569" }
+  },
+  "legend": [
+    { "cap": "cmd", "cls": "", "text": "= key / method / helper" }
+  ],
+  "sections": [
+    {
+      "tool": "how",
+      "title": "How fixtures work",
+      "rows": [
+        { "keys": "one file per table", "desc": "users.yml -> users table" },
+        { "keys": "fixtures :all", "desc": "Loads test/fixtures/**/*.yml" },
+        { "keys": "remove -> load -> dump accessor", "desc": "3 steps per file" },
+        { "keys": "bulk INSERT, no AR objects", "desc": "Skips validations & callbacks" },
+        { "keys": "transaction rolled back per test", "desc": "Data never permanently mutated" }
+      ]
+    },
+    {
+      "tool": "yaml",
+      "title": "Basic YAML & ids",
+      "code": [
+        "david:",
+        "  name: David Heinemeier Hansson",
+        "  birthday: 1979-10-15"
+      ],
+      "rows": [
+        { "keys": "label:", "desc": "Top-level key = fixture name" },
+        { "keys": "key: value", "desc": "Column values (indented)" },
+        { "keys": "(omit id:)", "desc": "Rails derives stable id via identify(label)" },
+        { "keys": "created_at / updated_at", "desc": "Autofilled to Time.now if present" }
+      ]
+    },
+    {
+      "tool": "yaml",
+      "title": "DEFAULTS & _fixture",
+      "code": [
+        "DEFAULTS: &DEFAULTS",
+        "  admin: false",
+        "first:",
+        "  name: Smurf",
+        "  <<: *DEFAULTS"
+      ],
+      "rows": [
+        { "keys": "&ANCHOR / <<: *ANCHOR", "desc": "YAML anchor/merge for shared attrs" },
+        { "keys": "_fixture: model_class:", "desc": "Set model class (record not inserted)" },
+        { "keys": "_fixture: ignore: [base]", "desc": "Skip anchor-only records" }
+      ]
+    },
+    {
+      "tool": "yaml",
+      "title": "ERB in fixtures",
+      "code": [
+        "<% 1000.times do |n| %>",
+        "user_<%= n %>:",
+        "  email: <%= \"user#{n}@example.com\" %>",
+        "<% end %>"
+      ],
+      "rows": [
+        { "keys": "<%= %> / <% %>", "desc": "ERB runs before YAML parse" },
+        { "keys": "loop", "desc": "Generate many records" },
+        { "keys": "FixtureSet.context_class.include Mod", "desc": "Expose shared helper methods" }
+      ],
+      "note": "Methods inside one fixture file are not visible to others. Quote/inspect interpolated strings so ERB output doesn't corrupt YAML."
+    },
+    {
+      "tool": "assoc",
+      "title": "Associations",
+      "code": [
+        "# articles.yml",
+        "first:",
+        "  category: web_frameworks   # belongs_to by label"
+      ],
+      "rows": [
+        { "keys": "category: label", "desc": "belongs_to / has_many by label" },
+        { "keys": "fruits: apple, orange, grape", "desc": "HABTM/through — inline list, auto join table" },
+        { "keys": "eater: george (Monkey)", "desc": "Polymorphic: sets _id + _type" },
+        { "keys": "record: first (Article)", "desc": "Active Storage / Action Text form" },
+        { "keys": "--- !omap", "desc": "Ordered map: parents before children (self-ref)" }
+      ]
+    },
+    {
+      "tool": "special",
+      "title": "$LABEL, enums & composite keys",
+      "code": [
+        "geeksomnia:",
+        "  subdomain: $LABEL            # => geeksomnia",
+        "  email: $LABEL@example.com"
+      ],
+      "rows": [
+        { "keys": "$LABEL", "desc": "Replaced with the record's label" },
+        { "keys": "status: published", "desc": "Enum label (not the integer)" },
+        { "keys": "FixtureSet.identify(:label)", "desc": "Deterministic id (CRC32 < 2**30)" },
+        { "keys": "identify(:label, :uuid)", "desc": "SHA-1 v5 UUID for uuid keys" },
+        { "keys": "FixtureSet.composite_identify(label, key)", "desc": "Id-tuple for composite PKs" }
+      ]
+    },
+    {
+      "tool": "files",
+      "title": "Binary & file fixtures",
+      "code": [
+        "blob = file_fixture(\"dog.png\").read"
+      ],
+      "rows": [
+        { "keys": "file_fixture(name)", "desc": "Pathname into file_fixture_path" },
+        { "keys": "self.file_fixture_path =", "desc": "Customize (default test/fixtures/files)" },
+        { "keys": "data: <%= File.read(...).inspect %>", "desc": "Binary column via ERB" }
+      ]
+    },
+    {
+      "tool": "files",
+      "title": "Active Storage & Action Text",
+      "code": [
+        "# blobs.yml",
+        "first_blob: <%= ActiveStorage::FixtureSet.blob filename: \"first.png\" %>",
+        "# attachments.yml",
+        "first_attachment:",
+        "  record: first (Article)",
+        "  blob: first_blob"
+      ],
+      "rows": [
+        { "keys": "ActiveStorage::FixtureSet.blob(filename:)", "desc": "Blob row fragment" },
+        { "keys": "record: first (Article)", "desc": "Polymorphic attach" },
+        { "keys": "action_text/rich_texts.yml", "desc": "Rich text: record + name + body" }
+      ]
+    },
+    {
+      "tool": "access",
+      "title": "Accessing fixtures in tests",
+      "code": [
+        "web_sites(:rubyonrails).name",
+        "web_sites(:rubyonrails, :google)   # array",
+        "web_sites                           # all"
+      ],
+      "rows": [
+        { "keys": "table(:label)", "desc": "Real, loaded AR object" },
+        { "keys": "table(:a, :b)", "desc": "Array of records" },
+        { "keys": "table", "desc": "All records" },
+        { "keys": "fixture(:table, :label)", "desc": "Generic accessor" },
+        { "keys": "fixture_accessor / set_fixture_class", "desc": "Rename accessor / map class" }
+      ],
+      "note": "@label ivars need self.use_instantiated_fixtures = true."
+    },
+    {
+      "tool": "config",
+      "title": "Configuration",
+      "rows": [
+        { "keys": "fixtures :all", "desc": "Load every file (default)" },
+        { "keys": "fixtures :users, :articles", "desc": "Load only named sets" },
+        { "keys": "fixture_paths = [\"test/fixtures\"]", "desc": "Array of dirs (replaced fixture_path)" },
+        { "keys": "set_fixture_class users: Customer", "desc": "Map file to non-conventional class" },
+        { "keys": "self.use_transactional_tests", "desc": "Rollback each test (default true)" },
+        { "keys": "self.use_instantiated_fixtures", "desc": "Build @label ivars (default false)" },
+        { "keys": "self.pre_loaded_fixtures", "desc": "Load all rows up front (speed)" },
+        { "keys": "bin/rails db:fixtures:load", "desc": "Load into dev/prod DB (FIXTURES=...)" }
+      ],
+      "note": "8.1: fixture_paths (plural array) replaced the singular fixture_path, which is removed."
+    }
+  ]
+}

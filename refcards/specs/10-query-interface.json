@@ -1,0 +1,142 @@
+{
+  "title": "Rails 8.1 · Query Interface",
+  "subtitle": "Active Record querying, eager loading & batching",
+  "footer": "Source: guides.rubyonrails.org (Active Record Query Interface) · Rails 8.1.3",
+  "page": { "size": "A4", "orientation": "landscape", "columns": 3 },
+  "palette": {
+    "retrieve": { "label": "retrieve",  "color": "#1f6feb" },
+    "where":    { "label": "where",     "color": "#0e8a8f" },
+    "order":    { "label": "order",     "color": "#b9650b" },
+    "joins":    { "label": "joins",     "color": "#6d28d9" },
+    "agg":      { "label": "aggregate", "color": "#0a7d63" },
+    "scope":    { "label": "scopes",    "color": "#c2255c" },
+    "batch":    { "label": "batch",     "color": "#475569" }
+  },
+  "legend": [
+    { "cap": "cmd", "cls": "", "text": "= method" }
+  ],
+  "sections": [
+    {
+      "tool": "retrieve",
+      "title": "Retrieving",
+      "rows": [
+        { "keys": "User.find(1)", "desc": "By PK, raises if missing" },
+        { "keys": "User.find_by(email: \"a@b.c\")", "desc": "First match or nil" },
+        { "keys": "User.find_by!(email: \"x\")", "desc": "Raises if none" },
+        { "keys": "User.first(3) / .last(2) / .take(5)", "desc": "First/last/any n" },
+        { "keys": "User.find_or_create_by(name: \"Ada\")", "desc": "Find else create" },
+        { "keys": "User.find_or_initialize_by(name: \"Ada\")", "desc": "Find else build" },
+        { "keys": "User.where(active: true)", "desc": "Lazy Relation" }
+      ],
+      "note": "SQL runs only on enumerate/count/convert (to_a, each, load, find, pluck, count)."
+    },
+    {
+      "tool": "where",
+      "title": "where",
+      "rows": [
+        { "keys": "where(active: true, role: \"admin\")", "desc": "AND, hash" },
+        { "keys": "where(\"age > ?\", 18)", "desc": "String + bind" },
+        { "keys": "where(\"age > :n\", n: 18)", "desc": "Named bind" },
+        { "keys": "where(age: 18..30)", "desc": "BETWEEN range" },
+        { "keys": "where(age: [18, 21, 30])", "desc": "IN array" },
+        { "keys": "where.not(role: \"guest\")", "desc": "Negate condition" },
+        { "keys": "where(role: nil)", "desc": "IS NULL" },
+        { "keys": "where(account: account)", "desc": "By association" },
+        { "keys": "where(user: { active: true })", "desc": "Via joined association" },
+        { "keys": "...or(User.where(admin: true))", "desc": "OR two relations" },
+        { "keys": "...and(User.where(verified: true))", "desc": "AND two relations" }
+      ],
+      "note": ".or requires structurally compatible relations (same joins/includes)."
+    },
+    {
+      "tool": "order",
+      "title": "Order, limit, select",
+      "rows": [
+        { "keys": "order(:name)", "desc": "ASC" },
+        { "keys": "order(created_at: :desc, name: :asc)", "desc": "Multi-column + direction" },
+        { "keys": "order(Arel.sql(\"LENGTH(name) DESC\"))", "desc": "Raw needs Arel.sql" },
+        { "keys": "limit(10).offset(20)", "desc": "Page window" },
+        { "keys": "select(:id, :name)", "desc": "Partial objects" },
+        { "keys": "select(\"users.*, COUNT(*) AS n\")", "desc": "Computed columns" },
+        { "keys": "distinct", "desc": "DISTINCT rows" },
+        { "keys": "reorder(:id)", "desc": "Replace existing order" },
+        { "keys": "unscope(:order, :where)", "desc": "Drop clauses" },
+        { "keys": "rewhere(active: false)", "desc": "Replace a where" }
+      ],
+      "note": "8.1: order-dependent finders (first/last/second) with no explicit order emit a deprecation — add .order(:id) or set self.implicit_order_column. select/pluck return partial data — reading a non-selected attr raises MissingAttributeError."
+    },
+    {
+      "tool": "joins",
+      "title": "Joins & eager loading",
+      "code": [
+        "Author.joins(books: :reviews)          # nested INNER JOIN",
+        "Author.includes(:books)                 # solves N+1 (auto)",
+        "Author.includes(:books)",
+        "  .where(books: { sold: true }).references(:books)"
+      ],
+      "rows": [
+        { "keys": "joins(:books)", "desc": "INNER JOIN, no eager load" },
+        { "keys": "left_outer_joins(:books)", "desc": "LEFT OUTER JOIN" },
+        { "keys": "joins(\"LEFT JOIN books ON ...\")", "desc": "Raw join" },
+        { "keys": "includes(:books)", "desc": "Solves N+1, auto strategy" },
+        { "keys": ".references(:books)", "desc": "When filtering included table" },
+        { "keys": "preload(:books)", "desc": "Forces 2 separate queries" },
+        { "keys": "eager_load(:books)", "desc": "Forces single LEFT OUTER JOIN" },
+        { "keys": "Author.strict_loading.find(1)", "desc": "Raise on lazy load" }
+      ],
+      "note": "N+1: Author.includes(:books).each { |a| a.books }. Enforce app-wide: config.active_record.strict_loading_by_default = true."
+    },
+    {
+      "tool": "agg",
+      "title": "Aggregate & inspect",
+      "rows": [
+        { "keys": "count / count(:email)", "desc": "Rows / non-null" },
+        { "keys": "sum / average / minimum / maximum(:col)", "desc": "Math over a column" },
+        { "keys": "group(:role).count", "desc": "{ \"admin\" => 3, ... }" },
+        { "keys": "group(:role).having(\"COUNT(*) > 5\")", "desc": "Filter groups" },
+        { "keys": "pluck(:id, :name)", "desc": "Arrays, no instances" },
+        { "keys": "ids / pick(:name)", "desc": "pluck(:id) / first single value" },
+        { "keys": "exists?", "desc": "Any rows?" },
+        { "keys": "merge(Author.active)", "desc": "Merge another relation" },
+        { "keys": "annotate(\"-- dashboard\")", "desc": "SQL comment (log/APM)" },
+        { "keys": "explain / explain(:analyze)", "desc": "Query plan / ANALYZE" }
+      ]
+    },
+    {
+      "tool": "scope",
+      "title": "Scopes",
+      "code": [
+        "scope :published, -> { where(published: true) }",
+        "scope :recent,    ->(n = 10) { order(created_at: :desc).limit(n) }",
+        "scope :by_author, ->(a) { where(author: a) if a.present? }",
+        "default_scope { where(archived: false) }      # sparingly!"
+      ],
+      "rows": [
+        { "keys": "scope :name, -> { ... }", "desc": "Reusable named filter" },
+        { "keys": "scope :name, ->(arg) { ... }", "desc": "Parameterized scope" },
+        { "keys": "Book.published.recent(5)", "desc": "Chain scopes" },
+        { "keys": "default_scope { ... }", "desc": "Applied always (careful)" },
+        { "keys": "Book.unscoped { Book.all }", "desc": "Bypass default_scope" }
+      ],
+      "note": "default_scope leaks into associations, unscoped blocks, and create defaults — prefer explicit named scopes. Nil-safe scopes returning nil fall back to all."
+    },
+    {
+      "tool": "batch",
+      "title": "Batching & locking",
+      "code": [
+        "User.find_each(start: 2000, finish: 10000,",
+        "  batch_size: 500) { |u| ... }",
+        "User.in_batches(of: 1000).update_all(active: false)"
+      ],
+      "rows": [
+        { "keys": "find_each(batch_size: 1000) { |u| }", "desc": "Loop rows in batches" },
+        { "keys": "find_in_batches { |group| }", "desc": "Yields arrays" },
+        { "keys": "in_batches(of: N) { |rel| }", "desc": "Yields Relations" },
+        { "keys": "Book.lock.find(1)", "desc": "SELECT ... FOR UPDATE" },
+        { "keys": "book.lock! (in transaction)", "desc": "Pessimistic lock" },
+        { "keys": "lock_version:integer column", "desc": "Optimistic StaleObjectError" }
+      ],
+      "note": "Batching orders by PK, keeps memory flat. 8.1: update_all with WITH, WITH RECURSIVE, or DISTINCT is deprecated."
+    }
+  ]
+}

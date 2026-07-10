@@ -1,0 +1,148 @@
+{
+  "title": "Rails 8.1 · Active Storage",
+  "subtitle": "File attachments: uploads, services, variants, direct uploads, delivery",
+  "footer": "Source: guides.rubyonrails.org (Active Storage Overview) · Rails 8.1.3",
+  "page": { "size": "A4", "orientation": "landscape", "columns": 3 },
+  "palette": {
+    "setup":    { "label": "setup",    "color": "#1f6feb" },
+    "declare":  { "label": "attach",   "color": "#0e8a8f" },
+    "manage":   { "label": "manage",   "color": "#b9650b" },
+    "service":  { "label": "services", "color": "#6d28d9" },
+    "variant":  { "label": "variants", "color": "#c2255c" },
+    "direct":   { "label": "direct upload", "color": "#0a7d63" },
+    "deliver":  { "label": "delivery", "color": "#475569" }
+  },
+  "legend": [
+    { "cap": "cmd", "cls": "", "text": "= method / macro" }
+  ],
+  "sections": [
+    {
+      "tool": "setup",
+      "title": "Setup",
+      "code": [
+        "bin/rails active_storage:install",
+        "bin/rails db:migrate",
+        "gem \"image_processing\", \">= 1.2\"   # variants / previews"
+      ],
+      "rows": [
+        { "keys": "active_storage:install", "desc": "Blobs, attachments, variants" },
+        { "keys": "gem \"image_processing\"", "desc": "Needed for variant/preview" }
+      ],
+      "note": "image_processing plus a vips or ImageMagick binary is required for variants."
+    },
+    {
+      "tool": "declare",
+      "title": "Declaring attachments",
+      "code": [
+        "has_one_attached :avatar",
+        "has_many_attached :images",
+        "has_one_attached :cover, service: :s3"
+      ],
+      "rows": [
+        { "keys": "has_one_attached :avatar", "desc": "Single attachment" },
+        { "keys": "has_many_attached :images", "desc": "Multiple attachments" },
+        { "keys": "service: :s3", "desc": "Override service (symbol or proc)" },
+        { "keys": "dependent: false", "desc": "Skip auto-purge on destroy" },
+        { "keys": "strict_loading: true", "desc": "Forbid lazy loading" }
+      ],
+      "note": "Default is dependent: :purge_later (falls back to sync :purge with no queue)."
+    },
+    {
+      "tool": "manage",
+      "title": "Attach, purge, preload",
+      "code": [
+        "user.avatar.attach(params[:avatar])",
+        "user.avatar.attach(io:, filename:, content_type:)"
+      ],
+      "rows": [
+        { "keys": "avatar.attach(file)", "desc": "File / IO / signed_id / Hash" },
+        { "keys": "images.attach(files)", "desc": "Append for has_many_attached" },
+        { "keys": "avatar.attached?", "desc": "Presence check" },
+        { "keys": "avatar.purge", "desc": "Delete blob + file synchronously" },
+        { "keys": "avatar.purge_later", "desc": "Enqueue PurgeJob" },
+        { "keys": "Model.with_attached_avatar", "desc": "Preload to avoid N+1" }
+      ]
+    },
+    {
+      "tool": "service",
+      "title": "Services & storage.yml",
+      "code": [
+        "config.active_storage.service = :amazon",
+        "amazon:",
+        "  service: S3",
+        "  bucket: your_bucket-<%= Rails.env %>"
+      ],
+      "rows": [
+        { "keys": "service: Disk", "desc": "Built-in local (dev/test)" },
+        { "keys": "service: S3", "desc": "aws-sdk-s3; endpoint: for compat" },
+        { "keys": "service: GCS", "desc": "google-cloud-storage" },
+        { "keys": "service: Mirror", "desc": "primary + mirrors fan-out" },
+        { "keys": "service.config.active_storage.service", "desc": "Pick default per env" }
+      ],
+      "note": "Built-in :azure service removed in 8.1 — use a community gem or custom Service subclass."
+    },
+    {
+      "tool": "variant",
+      "title": "Variants & previews",
+      "code": [
+        "image_tag user.avatar.variant(resize_to_limit: [100, 100])",
+        "image_tag file.representation(resize_to_limit: [100, 100])"
+      ],
+      "rows": [
+        { "keys": "variant(resize_to_limit: [w, h])", "desc": "On-the-fly image variant" },
+        { "keys": "variant(:thumb)", "desc": "Named, reusable variant" },
+        { "keys": "preview(transformations)", "desc": "Poster frame for video/PDF" },
+        { "keys": "representation(transformations)", "desc": "variant or preview auto" },
+        { "keys": ".processed.url", "desc": "Force immediate processing" },
+        { "keys": "variant_processor = :vips", "desc": ":mini_magick or :disabled (8.1)" }
+      ],
+      "note": "Variant keys are content-addressed and reused; tracked in active_storage_variant_records."
+    },
+    {
+      "tool": "direct",
+      "title": "Direct uploads",
+      "code": [
+        "<%= form.file_field :avatar, direct_upload: true %>",
+        "import * as ActiveStorage from \"@rails/activestorage\"",
+        "ActiveStorage.start()"
+      ],
+      "rows": [
+        { "keys": "file_field direct_upload: true", "desc": "Upload straight to service" },
+        { "keys": "new DirectUpload(file, url)", "desc": "Custom JS uploader" },
+        { "keys": "direct-upload:progress", "desc": "Progress event on input" },
+        { "keys": "direct-upload:error", "desc": "Error event; preventDefault" },
+        { "keys": "blob.signed_id", "desc": "Submitted after upload" }
+      ]
+    },
+    {
+      "tool": "deliver",
+      "title": "Delivery modes",
+      "code": [
+        "url_for(user.avatar)                     # redirect (default)",
+        "rails_storage_proxy_path(user.avatar)    # proxy through app"
+      ],
+      "rows": [
+        { "keys": "url_for(attachment)", "desc": "302 redirect to service" },
+        { "keys": "rails_blob_path(a, disposition:)", "desc": "Force download" },
+        { "keys": "rails_storage_proxy_path(a)", "desc": "Stream bytes via app" },
+        { "keys": "resolve_model_to_route = :rails_storage_proxy", "desc": "Proxy by default" },
+        { "keys": "public: true", "desc": "Skip signing (public buckets)" }
+      ]
+    },
+    {
+      "tool": "variant",
+      "title": "Analyzing metadata",
+      "code": [
+        "user.avatar.metadata   # => { \"width\" => 800, \"height\" => 600 }",
+        "config.active_storage.analyzers = []   # disable analysis"
+      ],
+      "rows": [
+        { "keys": "blob.analyzed?", "desc": "True once analysis ran" },
+        { "keys": "avatar.metadata", "desc": "Extracted width/height/etc." },
+        { "keys": "blob.analyze", "desc": "Force synchronous re-analysis" },
+        { "keys": "config.active_storage.analyzers", "desc": "List-configurable (8.1)" }
+      ],
+      "note": "AnalyzeJob / TransformJob / PurgeJob run via Active Job. DiskService now raises InvalidKeyError on crafted keys."
+    }
+  ]
+}
