@@ -1,0 +1,2062 @@
+{
+  "title": "Rails 8.1 · Active Record",
+  "subtitle": "Models & migrations — one combined reference (cards 05–12)",
+  "footer": "Source: guides.rubyonrails.org + api.rubyonrails.org · Rails 8.1.3",
+  "page": {
+    "size": "A4",
+    "orientation": "portrait",
+    "columns": 1
+  },
+  "legend": [
+    {
+      "cap": "cmd",
+      "cls": "",
+      "text": "command / method"
+    },
+    {
+      "cap": "x",
+      "cls": "ph",
+      "text": "placeholder"
+    },
+    {
+      "text": "colored tag = sub-domain"
+    }
+  ],
+  "palette": {
+    "grp0": {
+      "label": "Basics",
+      "color": "#1f6feb"
+    },
+    "grp1": {
+      "label": "Migrations",
+      "color": "#0e8a8f"
+    },
+    "grp2": {
+      "label": "Validations",
+      "color": "#b9650b"
+    },
+    "grp3": {
+      "label": "Callbacks",
+      "color": "#6d28d9"
+    },
+    "grp4": {
+      "label": "Associations",
+      "color": "#0a7d63"
+    },
+    "grp5": {
+      "label": "Query",
+      "color": "#c2255c"
+    },
+    "grp6": {
+      "label": "Active Model",
+      "color": "#334155"
+    },
+    "grp7": {
+      "label": "Advanced",
+      "color": "#a21caf"
+    }
+  },
+  "sections": [
+    {
+      "tool": "grp0",
+      "title": "Naming & schema conventions",
+      "rows": [
+        {
+          "keys": "BookClub → book_clubs",
+          "desc": "Model singular, table plural"
+        },
+        {
+          "keys": "id (bigint)",
+          "desc": "Default primary key"
+        },
+        {
+          "keys": "book_club_id",
+          "desc": "Foreign key: singular_table_id"
+        },
+        {
+          "keys": "authors_books",
+          "desc": "HABTM join, alpha order"
+        },
+        {
+          "keys": "created_at / updated_at",
+          "desc": "Auto-managed timestamps"
+        },
+        {
+          "keys": "lock_version",
+          "desc": "Optimistic locking column"
+        },
+        {
+          "keys": "type (string)",
+          "desc": "STI type column"
+        },
+        {
+          "keys": "comments_count",
+          "desc": "Counter cache column"
+        }
+      ],
+      "note": "Override with self.table_name, self.primary_key, self.implicit_order_column (8.1).",
+      "tag": "Basics"
+    },
+    {
+      "tool": "grp0",
+      "title": "Create & Read",
+      "code": [
+        "user = User.new(name: \"Ada\")   # unsaved",
+        "user.save                        # INSERT, true/false",
+        "User.create!(name: \"Ada\")      # raises RecordInvalid",
+        "User.where(active: true).order(:name)"
+      ],
+      "rows": [
+        {
+          "keys": "User.new(attrs)",
+          "desc": "Build unsaved instance"
+        },
+        {
+          "keys": "User.create(attrs)",
+          "desc": "New + save"
+        },
+        {
+          "keys": "User.create!(attrs)",
+          "desc": "Raises on invalid"
+        },
+        {
+          "keys": "User.create([{}, {}])",
+          "desc": "Bulk create"
+        },
+        {
+          "keys": "User.find(1)",
+          "desc": "By PK, raises RecordNotFound"
+        },
+        {
+          "keys": "User.find([1, 2])",
+          "desc": "Array of records"
+        },
+        {
+          "keys": "User.find_by(name: \"Ada\")",
+          "desc": "First match or nil"
+        },
+        {
+          "keys": "User.find_by!(name: \"Ada\")",
+          "desc": "Raises if none"
+        },
+        {
+          "keys": "User.first / last / take",
+          "desc": "take = no ordering"
+        },
+        {
+          "keys": "User.all",
+          "desc": "Lazy Relation"
+        }
+      ],
+      "tag": "Basics"
+    },
+    {
+      "tool": "grp0",
+      "title": "Update & Delete",
+      "rows": [
+        {
+          "keys": "user.update(name: \"X\")",
+          "desc": "Assign + save, true/false"
+        },
+        {
+          "keys": "user.update!(name: \"X\")",
+          "desc": "Raises on failure"
+        },
+        {
+          "keys": "User.update(1, name: \"X\")",
+          "desc": "Update by id"
+        },
+        {
+          "keys": "User.update_all(active: false)",
+          "desc": "Single UPDATE, skips callbacks"
+        },
+        {
+          "keys": "user.destroy",
+          "desc": "Runs callbacks, returns record"
+        },
+        {
+          "keys": "user.destroy!",
+          "desc": "Raises on failure"
+        },
+        {
+          "keys": "User.destroy_by(active: false)",
+          "desc": "Find + destroy each"
+        },
+        {
+          "keys": "User.delete(1)",
+          "desc": "Single DELETE, no callbacks"
+        },
+        {
+          "keys": "User.delete_all",
+          "desc": "Bulk DELETE, no callbacks"
+        }
+      ],
+      "note": "save/update return false on invalid; bang methods raise RecordInvalid.",
+      "tag": "Basics"
+    },
+    {
+      "tool": "grp0",
+      "title": "Persistence state",
+      "rows": [
+        {
+          "keys": "user.new_record?",
+          "desc": "True before save"
+        },
+        {
+          "keys": "user.persisted?",
+          "desc": "Saved and not destroyed"
+        },
+        {
+          "keys": "user.destroyed?",
+          "desc": "Record was destroyed"
+        },
+        {
+          "keys": "user.reload",
+          "desc": "Reload from DB, drops changes"
+        },
+        {
+          "keys": "user.previously_new_record?",
+          "desc": "Just-inserted this save"
+        }
+      ],
+      "tag": "Basics"
+    },
+    {
+      "tool": "grp0",
+      "title": "Connection",
+      "code": [
+        "# config/database.yml (default 8.1)",
+        "default: &default",
+        "  adapter: sqlite3",
+        "  pool: <%= ENV.fetch(\"RAILS_MAX_THREADS\") { 5 } %>"
+      ],
+      "rows": [
+        {
+          "keys": "ActiveRecord::Base.connection",
+          "desc": "Current adapter connection"
+        },
+        {
+          "keys": "ApplicationRecord.connection_db_config",
+          "desc": "DatabaseConfig object"
+        },
+        {
+          "keys": "connection_pool.stat",
+          "desc": "Pool statistics"
+        }
+      ],
+      "tag": "Basics"
+    },
+    {
+      "tool": "grp0",
+      "title": "Schema dump",
+      "code": [
+        "# config/application.rb",
+        "config.active_record.schema_format = :ruby"
+      ],
+      "rows": [
+        {
+          "keys": ":ruby → db/schema.rb",
+          "desc": "Portable, DB-agnostic"
+        },
+        {
+          "keys": ":sql → db/structure.sql",
+          "desc": "Adapter-specific features"
+        }
+      ],
+      "note": "8.1: schema.rb columns are dumped alphabetically — expect a large one-time diff on upgrade; commit it once.",
+      "tag": "Basics"
+    },
+    {
+      "tool": "grp0",
+      "title": "bin/rails db:*",
+      "rows": [
+        {
+          "keys": "bin/rails db:create / db:drop",
+          "desc": "Create / drop databases"
+        },
+        {
+          "keys": "bin/rails db:migrate",
+          "desc": "Run pending, dump schema"
+        },
+        {
+          "keys": "bin/rails db:rollback STEP=2",
+          "desc": "Revert last n migrations"
+        },
+        {
+          "keys": "bin/rails db:migrate:status",
+          "desc": "List migration state"
+        },
+        {
+          "keys": "bin/rails db:schema:load",
+          "desc": "Load schema into empty DB (fast)"
+        },
+        {
+          "keys": "bin/rails db:seed",
+          "desc": "Run db/seeds.rb"
+        },
+        {
+          "keys": "bin/rails db:setup",
+          "desc": "Create + schema:load + seed"
+        },
+        {
+          "keys": "bin/rails db:reset",
+          "desc": "Drop + setup"
+        },
+        {
+          "keys": "bin/rails db:prepare",
+          "desc": "Idempotent create/migrate/seed"
+        },
+        {
+          "keys": "bin/rails db:version",
+          "desc": "Current schema version"
+        }
+      ],
+      "note": "Use db:schema:load for fresh setups; db:prepare in deploy/CI (idempotent). Order-dependent .first/.last without order deprecated in 8.1.",
+      "tag": "Basics"
+    },
+    {
+      "tool": "grp1",
+      "title": "Generators",
+      "code": [
+        "bin/rails g migration AddPartNumberToProducts part_number:string",
+        "bin/rails g migration CreateProducts name:string 'price:decimal{10,2}'",
+        "bin/rails g migration AddUserRefToProducts user:references"
+      ],
+      "rows": [
+        {
+          "keys": "AddXToY / RemoveXFromY",
+          "desc": "Add / remove columns"
+        },
+        {
+          "keys": "CreateY name:string",
+          "desc": "create_table migration"
+        },
+        {
+          "keys": "AddUserRefToY user:references",
+          "desc": "belongs_to + FK + index"
+        },
+        {
+          "keys": "CreateJoinTableXY x y",
+          "desc": "HABTM join table"
+        },
+        {
+          "keys": "part_number:string:index",
+          "desc": "Add column with index"
+        },
+        {
+          "keys": "g model Product cat:references",
+          "desc": "Model + migration"
+        }
+      ],
+      "note": "Magic names auto-generate a reversible change. Files: db/migrate/YYYYMMDDHHMMSS_*.rb.",
+      "tag": "Migrations"
+    },
+    {
+      "tool": "grp1",
+      "title": "Anatomy — change / up / down",
+      "code": [
+        "class CreateProducts < ActiveRecord::Migration[8.1]",
+        "  def change",
+        "    create_table :products do |t|",
+        "      t.string  :name, null: false",
+        "      t.decimal :price, precision: 10, scale: 2",
+        "      t.references :category, null: false, foreign_key: true",
+        "      t.timestamps",
+        "    end",
+        "  end",
+        "end"
+      ],
+      "rows": [
+        {
+          "keys": "def change",
+          "desc": "Auto-reversible declaration"
+        },
+        {
+          "keys": "def up / def down",
+          "desc": "For non-reversible changes"
+        },
+        {
+          "keys": "reversible do |dir|",
+          "desc": "Mix declarative + imperative"
+        },
+        {
+          "keys": "revert do ... end",
+          "desc": "Undo another migration"
+        }
+      ],
+      "note": "Migration[8.1] version pin controls behavior compatibility — never lower it retroactively.",
+      "tag": "Migrations"
+    },
+    {
+      "tool": "grp1",
+      "title": "Column types",
+      "rows": [
+        {
+          "keys": ":string / :text",
+          "desc": "varchar(255) / long text"
+        },
+        {
+          "keys": ":integer / :bigint",
+          "desc": "bigint default for PK/FK"
+        },
+        {
+          "keys": ":decimal precision: scale:",
+          "desc": "Money / exact numeric"
+        },
+        {
+          "keys": ":boolean",
+          "desc": "True / false"
+        },
+        {
+          "keys": ":date / :time / :datetime",
+          "desc": "Temporal types"
+        },
+        {
+          "keys": ":json / :jsonb",
+          "desc": "jsonb PostgreSQL"
+        },
+        {
+          "keys": ":uuid",
+          "desc": "PostgreSQL UUID"
+        },
+        {
+          "keys": ":virtual as: stored:",
+          "desc": "Generated columns"
+        }
+      ],
+      "note": "Options: null:, default:, limit:, precision:, scale:, comment:, if_not_exists:, index:, collation:. MySQL unsigned_float/unsigned_decimal removed in 8.1 — use unsigned: true.",
+      "tag": "Migrations"
+    },
+    {
+      "tool": "grp1",
+      "title": "Table & column operations",
+      "rows": [
+        {
+          "keys": "create_table :x, id: :uuid",
+          "desc": "Custom PK type"
+        },
+        {
+          "keys": "create_table :x, id: false",
+          "desc": "No PK (join/composite)"
+        },
+        {
+          "keys": "create_join_table :a, :b",
+          "desc": "HABTM join table"
+        },
+        {
+          "keys": "drop_table / rename_table",
+          "desc": "Drop / rename table"
+        },
+        {
+          "keys": "add_column :t, :c, :string",
+          "desc": "Add a column"
+        },
+        {
+          "keys": "change_column :t, :c, :decimal",
+          "desc": "NOT reversible"
+        },
+        {
+          "keys": "change_column_null :t, :c, false",
+          "desc": "Set NOT NULL"
+        },
+        {
+          "keys": "change_column_default from: to:",
+          "desc": "Change default"
+        },
+        {
+          "keys": "rename_column :t, :old, :new",
+          "desc": "Rename a column"
+        },
+        {
+          "keys": "remove_column :t, :c, :string",
+          "desc": "Supply type to reverse"
+        }
+      ],
+      "tag": "Migrations"
+    },
+    {
+      "tool": "grp1",
+      "title": "Indexes & foreign keys",
+      "code": [
+        "add_index :products, [:a, :b], unique: true, name: \"idx_ab\"",
+        "add_index :products, :email, unique: true, where: \"active\",",
+        "          algorithm: :concurrently"
+      ],
+      "rows": [
+        {
+          "keys": "add_index :t, :col",
+          "desc": "Single-column index"
+        },
+        {
+          "keys": "add_index :t, :c, using: :gin",
+          "desc": "PostgreSQL GIN"
+        },
+        {
+          "keys": "remove_index :t, :col",
+          "desc": "Drop index"
+        },
+        {
+          "keys": "add_reference :t, :sup, foreign_key: true",
+          "desc": "Column + FK + index"
+        },
+        {
+          "keys": "add_reference :t, :x, polymorphic: true",
+          "desc": "*_type + *_id"
+        },
+        {
+          "keys": "add_foreign_key :a, :b",
+          "desc": "Add FK constraint"
+        },
+        {
+          "keys": "add_foreign_key on_delete: :cascade",
+          "desc": "Cascade on delete"
+        },
+        {
+          "keys": "remove_foreign_key :a, :b",
+          "desc": "Drop FK"
+        }
+      ],
+      "note": "algorithm: :concurrently (PostgreSQL) requires disable_ddl_transaction! at the top of the migration.",
+      "tag": "Migrations"
+    },
+    {
+      "tool": "grp1",
+      "title": "Running & seeds",
+      "code": [
+        "# db/seeds.rb via db:seed / db:setup / db:prepare",
+        "Category.insert_all([{name: \"Drama\"}])  # fast, no callbacks"
+      ],
+      "rows": [
+        {
+          "keys": "bin/rails db:migrate",
+          "desc": "Up to latest, dumps schema"
+        },
+        {
+          "keys": "bin/rails db:migrate VERSION=...",
+          "desc": "Migrate to version"
+        },
+        {
+          "keys": "bin/rails db:rollback STEP=3",
+          "desc": "Revert last n"
+        },
+        {
+          "keys": "bin/rails db:migrate:redo STEP=1",
+          "desc": "Down then up"
+        },
+        {
+          "keys": "db:migrate:up / :down VERSION=",
+          "desc": "Single migration"
+        },
+        {
+          "keys": "find_or_create_by!(name: n)",
+          "desc": "Idempotent seed row"
+        }
+      ],
+      "note": "Irreversible → raise IrreversibleMigration in down. Backfilling in a schema migration locks large tables — split it out or use the strong_migrations gem.",
+      "tag": "Migrations"
+    },
+    {
+      "tool": "grp2",
+      "title": "Triggering & skipping",
+      "rows": [
+        {
+          "keys": "person.valid?",
+          "desc": "Run, return bool, fill errors"
+        },
+        {
+          "keys": "person.invalid?",
+          "desc": "Negation of valid?"
+        },
+        {
+          "keys": "person.save",
+          "desc": "False if invalid"
+        },
+        {
+          "keys": "person.save!",
+          "desc": "Raises RecordInvalid"
+        },
+        {
+          "keys": "person.save(validate: false)",
+          "desc": "SKIPS validations"
+        },
+        {
+          "keys": "person.update_column(:x, 1)",
+          "desc": "Skips validations + callbacks"
+        }
+      ],
+      "note": "update_all, update_column, insert_all/upsert_all and raw SQL all bypass validations entirely.",
+      "tag": "Validations"
+    },
+    {
+      "tool": "grp2",
+      "title": "Built-in validators",
+      "code": [
+        "validates :name,  presence: true",
+        "validates :email, uniqueness: { case_sensitive: false, scope: :account_id }",
+        "validates :email, confirmation: true   # needs email_confirmation"
+      ],
+      "rows": [
+        {
+          "keys": "presence: true",
+          "desc": "Must not be blank"
+        },
+        {
+          "keys": "acceptance: true",
+          "desc": "Virtual attr, e.g. terms"
+        },
+        {
+          "keys": "confirmation: true",
+          "desc": "Needs <attr>_confirmation"
+        },
+        {
+          "keys": "uniqueness: { scope:, case_sensitive: }",
+          "desc": "Unique value"
+        },
+        {
+          "keys": "inclusion: { in: %w[S M L] }",
+          "desc": "Value in set"
+        },
+        {
+          "keys": "exclusion: { in: %w[admin] }",
+          "desc": "Value not in set"
+        },
+        {
+          "keys": "format: { with: /regex/ }",
+          "desc": "Match a pattern"
+        },
+        {
+          "keys": "length: { minimum:, maximum:, in: }",
+          "desc": "String length"
+        },
+        {
+          "keys": "numericality: { only_integer:, in: }",
+          "desc": "Numeric constraints"
+        },
+        {
+          "keys": "comparison: { greater_than: }",
+          "desc": "Compare to value/attr"
+        },
+        {
+          "keys": "validates_associated :posts",
+          "desc": "Validate associated records"
+        },
+        {
+          "keys": "validates_with GoodnessValidator",
+          "desc": "Class-based validator"
+        }
+      ],
+      "note": "Shared options: :message, :on, :if, :unless, :allow_nil, :allow_blank, :strict.",
+      "tag": "Validations"
+    },
+    {
+      "tool": "grp2",
+      "title": "validates vs validates_each",
+      "code": [
+        "validates :name, :email, presence: true",
+        "validates_each :name, :surname do |record, attr, value|",
+        "  record.errors.add(attr, \"must start uppercase\") if /\\A[a-z]/.match?(value)",
+        "end"
+      ],
+      "rows": [
+        {
+          "keys": "validates :a, :b, rule: ...",
+          "desc": "Multiple attrs & rules"
+        },
+        {
+          "keys": "validates_each :a, :b do",
+          "desc": "Custom per-attr block"
+        }
+      ],
+      "tag": "Validations"
+    },
+    {
+      "tool": "grp2",
+      "title": "Custom validators",
+      "code": [
+        "class EmailValidator < ActiveModel::EachValidator",
+        "  def validate_each(record, attribute, value)",
+        "    record.errors.add(attribute, \"is not an email\") unless value =~ /@/",
+        "  end",
+        "end",
+        "validates :email, email: true"
+      ],
+      "rows": [
+        {
+          "keys": "ActiveModel::EachValidator",
+          "desc": "Reusable via key: true"
+        },
+        {
+          "keys": "ActiveModel::Validator",
+          "desc": "Whole-record (validates_with)"
+        },
+        {
+          "keys": "validate :custom_method",
+          "desc": "Custom instance method"
+        },
+        {
+          "keys": "errors.add(:attr, \"message\")",
+          "desc": "Report from any of them"
+        }
+      ],
+      "tag": "Validations"
+    },
+    {
+      "tool": "grp2",
+      "title": "Conditional validation",
+      "code": [
+        "validates :card, presence: true, if: -> { payment_type == \"card\" }",
+        "with_options if: :admin? do |admin|",
+        "  admin.validates :level, presence: true",
+        "end"
+      ],
+      "rows": [
+        {
+          "keys": "if: :method?",
+          "desc": "Symbol predicate"
+        },
+        {
+          "keys": "if: -> { ... }",
+          "desc": "Lambda / Proc"
+        },
+        {
+          "keys": "unless: Proc.new { |a| a.skip? }",
+          "desc": "Negated condition"
+        },
+        {
+          "keys": "if: [:a?, :b?], unless: :c?",
+          "desc": "Group multiple conditions"
+        },
+        {
+          "keys": "with_options if: :admin? do",
+          "desc": "Share condition across rules"
+        }
+      ],
+      "tag": "Validations"
+    },
+    {
+      "tool": "grp2",
+      "title": "on: and contexts",
+      "code": [
+        "validates :email, uniqueness: true, on: :create",
+        "validates :ssn, presence: true, on: :account_setup",
+        "user.valid?(:account_setup)"
+      ],
+      "rows": [
+        {
+          "keys": "on: :create",
+          "desc": "Only when creating"
+        },
+        {
+          "keys": "on: :update",
+          "desc": "Only when updating"
+        },
+        {
+          "keys": "on: :custom_context",
+          "desc": "Custom, opt-in only"
+        },
+        {
+          "keys": "valid?(:context)",
+          "desc": "Run default + context"
+        },
+        {
+          "keys": "save(context: :setup)",
+          "desc": "Save under a context"
+        }
+      ],
+      "note": ":save (default) runs on create + update. Custom contexts run only when explicitly requested.",
+      "tag": "Validations"
+    },
+    {
+      "tool": "grp2",
+      "title": "errors API",
+      "rows": [
+        {
+          "keys": "person.errors",
+          "desc": "ActiveModel::Errors object"
+        },
+        {
+          "keys": "errors[:name]",
+          "desc": "Array of message strings"
+        },
+        {
+          "keys": "errors.where(:name, :blank)",
+          "desc": "Filter Error objects"
+        },
+        {
+          "keys": "errors.messages",
+          "desc": "{ attr: [messages] }"
+        },
+        {
+          "keys": "errors.full_messages",
+          "desc": "[\"Name can't be blank\"]"
+        },
+        {
+          "keys": "errors.add(:name, :too_short, count: 3)",
+          "desc": "Symbol → i18n"
+        },
+        {
+          "keys": "errors.add(:base, \"...\")",
+          "desc": "Record-level error"
+        },
+        {
+          "keys": "errors.added?(:name, :blank)",
+          "desc": "Has this error?"
+        },
+        {
+          "keys": "errors.details",
+          "desc": "{ attr: [{error: :blank}] }"
+        },
+        {
+          "keys": "errors.any? / count / clear",
+          "desc": "Inspect / reset"
+        }
+      ],
+      "note": "8.1 gotchas: presence: true rejects false (use inclusion: [true, false]); back uniqueness with a DB index; belongs_to required by default, use optional: true. errors[:attr]=strings vs errors.where(:attr)=Error objects.",
+      "tag": "Validations"
+    },
+    {
+      "tool": "grp3",
+      "title": "Full lifecycle order",
+      "code": [
+        "# Create",
+        "before_validation → validations → after_validation",
+        "before_save → before_create → INSERT → after_create → after_save",
+        "after_commit / after_rollback",
+        "",
+        "# Update: before_update / after_update replace *_create",
+        "# Destroy",
+        "before_destroy → DELETE → after_destroy → after_commit"
+      ],
+      "rows": [
+        {
+          "keys": "around_save / around_create",
+          "desc": "Wrap DB op, yield to it"
+        },
+        {
+          "keys": "around_update / around_destroy",
+          "desc": "Wrap update / delete"
+        }
+      ],
+      "note": "around_* run before-yield after their before_*, and after-yield before their after_*.",
+      "tag": "Callbacks"
+    },
+    {
+      "tool": "grp3",
+      "title": "All callback macros",
+      "rows": [
+        {
+          "keys": "before_validation :m",
+          "desc": "Before validations"
+        },
+        {
+          "keys": "after_validation :m",
+          "desc": "After validations"
+        },
+        {
+          "keys": "before_save / after_save",
+          "desc": "Around whole save"
+        },
+        {
+          "keys": "before_create / after_create",
+          "desc": "New records only"
+        },
+        {
+          "keys": "before_update / after_update",
+          "desc": "Persisted records only"
+        },
+        {
+          "keys": "before_destroy / after_destroy",
+          "desc": "Around delete"
+        },
+        {
+          "keys": "after_commit / after_rollback",
+          "desc": "After transaction settles"
+        },
+        {
+          "keys": "after_initialize :m",
+          "desc": "After .new AND after load"
+        },
+        {
+          "keys": "after_find :m",
+          "desc": "After each record loaded"
+        },
+        {
+          "keys": "after_touch :m",
+          "desc": "After touch"
+        }
+      ],
+      "note": "after_find fires before after_initialize when loading from the DB; both run outside the save cycle.",
+      "tag": "Callbacks"
+    },
+    {
+      "tool": "grp3",
+      "title": "Transaction callbacks",
+      "code": [
+        "after_commit :send_email, on: :create   # :create/:update/:destroy",
+        "after_commit :flush_cache, on: [:create, :update]",
+        "after_rollback :notify_failure"
+      ],
+      "rows": [
+        {
+          "keys": "after_create_commit :m",
+          "desc": "== after_commit on: :create"
+        },
+        {
+          "keys": "after_update_commit :m",
+          "desc": "After committed update"
+        },
+        {
+          "keys": "after_destroy_commit :m",
+          "desc": "After committed destroy"
+        },
+        {
+          "keys": "after_save_commit :m",
+          "desc": "Create + update"
+        }
+      ],
+      "note": "Run after the transaction commits/rolls back — safe for emails, jobs, external APIs. Use after_commit (not after_save) to enqueue jobs so data isn't stale.",
+      "tag": "Callbacks"
+    },
+    {
+      "tool": "grp3",
+      "title": "Halting the chain",
+      "code": [
+        "before_save do",
+        "  throw :abort if invalid_state?",
+        "end"
+      ],
+      "rows": [
+        {
+          "keys": "throw :abort",
+          "desc": "Stop chain, roll back"
+        },
+        {
+          "keys": "save",
+          "desc": "Returns false when halted"
+        },
+        {
+          "keys": "save!",
+          "desc": "Raises RecordNotSaved"
+        }
+      ],
+      "note": "Return-value halting was removed; use throw :abort (not return false). A raised exception also aborts and re-raises.",
+      "tag": "Callbacks"
+    },
+    {
+      "tool": "grp3",
+      "title": "Conditional callbacks",
+      "rows": [
+        {
+          "keys": "before_save :m, if: :name_changed?",
+          "desc": "Symbol predicate"
+        },
+        {
+          "keys": "after_create :m, unless: -> { skip? }",
+          "desc": "Lambda condition"
+        },
+        {
+          "keys": "if: [:draft?, :title_present?]",
+          "desc": "Group conditions"
+        },
+        {
+          "keys": "after_commit :m, on: :update, if:",
+          "desc": "Combine on: + if:"
+        }
+      ],
+      "tag": "Callbacks"
+    },
+    {
+      "tool": "grp3",
+      "title": "When callbacks run",
+      "rows": [
+        {
+          "keys": "save / create / update / destroy",
+          "desc": "Yes — all callbacks"
+        },
+        {
+          "keys": "update_all / delete_all",
+          "desc": "No callbacks"
+        },
+        {
+          "keys": "update_column(s)",
+          "desc": "No callbacks"
+        },
+        {
+          "keys": "insert_all / upsert_all",
+          "desc": "No callbacks"
+        },
+        {
+          "keys": "delete",
+          "desc": "Mostly no callbacks"
+        },
+        {
+          "keys": "touch",
+          "desc": "after_touch + commit/rollback"
+        },
+        {
+          "keys": "valid?",
+          "desc": "Validation callbacks only"
+        }
+      ],
+      "note": "8.1: exceptions in after_commit/after_rollback are swallowed/logged (tx already committed). Keep multiple after_commit callbacks idempotent; they run in declaration order.",
+      "tag": "Callbacks"
+    },
+    {
+      "tool": "grp3",
+      "title": "Callback objects & associations",
+      "code": [
+        "class NormalizeCallback",
+        "  def before_save(record) = record.email = record.email.downcase",
+        "end",
+        "before_save NormalizeCallback.new",
+        "",
+        "has_many :posts, dependent: :destroy  # cascades destroy callbacks"
+      ],
+      "rows": [
+        {
+          "keys": "before_save SomeObject.new",
+          "desc": "Reusable callback object"
+        },
+        {
+          "keys": "dependent: :destroy",
+          "desc": "Propagate destroy callbacks"
+        }
+      ],
+      "tag": "Callbacks"
+    },
+    {
+      "tool": "grp4",
+      "title": "The six macros",
+      "code": [
+        "belongs_to :account                       # FK on THIS table",
+        "has_one    :profile                       # FK on other table",
+        "has_many   :books                          # FK on other table",
+        "has_many   :reviews, through: :books       # many-to-many + model",
+        "has_one    :featured_book, through: :books",
+        "has_and_belongs_to_many :genres            # join table, no model"
+      ],
+      "rows": [
+        {
+          "keys": "belongs_to :parent",
+          "desc": "FK on this table, 1 → parent"
+        },
+        {
+          "keys": "has_one :child",
+          "desc": "FK on other table, 1 ← child"
+        },
+        {
+          "keys": "has_many :children",
+          "desc": "FK on other table, many"
+        },
+        {
+          "keys": "has_many :x, through: :y",
+          "desc": "many-to-many via join model"
+        },
+        {
+          "keys": "has_one :x, through: :y",
+          "desc": "1 through a chain"
+        },
+        {
+          "keys": "has_and_belongs_to_many :x",
+          "desc": "many-to-many, no join model"
+        }
+      ],
+      "note": "belongs_to is required by default (validates presence). Add optional: true for nullable FKs.",
+      "tag": "Associations"
+    },
+    {
+      "tool": "grp4",
+      "title": "Key options",
+      "rows": [
+        {
+          "keys": "class_name: \"Person\"",
+          "desc": "Override inferred class"
+        },
+        {
+          "keys": "foreign_key: / primary_key:",
+          "desc": "Custom key columns"
+        },
+        {
+          "keys": "optional: true",
+          "desc": "Allow nil (belongs_to)"
+        },
+        {
+          "keys": "counter_cache: true",
+          "desc": "Maintain parent count column"
+        },
+        {
+          "keys": "polymorphic: true",
+          "desc": "Adds _type column"
+        },
+        {
+          "keys": "touch: true",
+          "desc": "Bump parent updated_at"
+        },
+        {
+          "keys": "inverse_of: :books",
+          "desc": "Link both sides in memory"
+        },
+        {
+          "keys": "dependent: :destroy",
+          "desc": ":destroy|:delete|:destroy_async"
+        },
+        {
+          "keys": "dependent: :nullify",
+          "desc": ":delete_all|:nullify|:restrict_*"
+        },
+        {
+          "keys": "default: -> { Current.user }",
+          "desc": "Default associated record"
+        },
+        {
+          "keys": "through: / source: / source_type:",
+          "desc": "has_many :through wiring"
+        },
+        {
+          "keys": "as: :imageable",
+          "desc": "Polymorphic child side"
+        },
+        {
+          "keys": "autosave: true / validate: true",
+          "desc": "Save/validate children"
+        },
+        {
+          "keys": "disable_joins: true",
+          "desc": "Separate queries (cross-DB safe)"
+        },
+        {
+          "keys": "strict_loading: true",
+          "desc": "Forbid lazy loading"
+        },
+        {
+          "keys": "query_constraints: [:shop_id, :author_id]",
+          "desc": "Composite FK"
+        }
+      ],
+      "note": "Always set inverse_of with custom foreign_key/class_name — Rails can't always infer it, causing extra queries and stale objects.",
+      "tag": "Associations"
+    },
+    {
+      "tool": "grp4",
+      "title": "Polymorphic & self-joins",
+      "code": [
+        "# polymorphic — imageable_id + imageable_type",
+        "class Picture < ApplicationRecord",
+        "  belongs_to :imageable, polymorphic: true",
+        "end",
+        "class Employee < ApplicationRecord",
+        "  has_many :pictures, as: :imageable",
+        "end",
+        "# migration: t.references :imageable, polymorphic: true",
+        "",
+        "# self-join",
+        "has_many :subordinates, class_name: \"Employee\", foreign_key: \"manager_id\"",
+        "belongs_to :manager, class_name: \"Employee\", optional: true"
+      ],
+      "rows": [
+        {
+          "keys": "belongs_to :x, polymorphic: true",
+          "desc": "Owner side, adds x_type"
+        },
+        {
+          "keys": "has_many :ys, as: :x",
+          "desc": "Child side of polymorphic"
+        }
+      ],
+      "tag": "Associations"
+    },
+    {
+      "tool": "grp4",
+      "title": "Scoped associations",
+      "code": [
+        "has_many :recent_books,",
+        "  -> { where(\"published_at > ?\", 1.year.ago).order(:title) },",
+        "  class_name: \"Book\"",
+        "",
+        "# instance-dependent scope",
+        "has_many :books, -> (author) { where(region: author.region) }"
+      ],
+      "note": "Pass a lambda as the second arg to add default conditions/ordering to an association.",
+      "tag": "Associations"
+    },
+    {
+      "tool": "grp4",
+      "title": "Generated methods (has_many)",
+      "rows": [
+        {
+          "keys": "author.books",
+          "desc": "The collection Relation"
+        },
+        {
+          "keys": "author.books << book",
+          "desc": "Append (saves)"
+        },
+        {
+          "keys": "author.books.delete(book)",
+          "desc": "Unlink per :dependent"
+        },
+        {
+          "keys": "author.books.destroy(book)",
+          "desc": "Destroy the record"
+        },
+        {
+          "keys": "author.books = [b1, b2]",
+          "desc": "Replace the set"
+        },
+        {
+          "keys": "author.book_ids / author.book_ids =",
+          "desc": "Id getter / setter"
+        },
+        {
+          "keys": "author.books.build(attrs)",
+          "desc": "Unsaved, associated"
+        },
+        {
+          "keys": "author.books.create(attrs)",
+          "desc": "Saved, associated"
+        },
+        {
+          "keys": "author.books.where / .find / .exists?",
+          "desc": "Query on collection"
+        },
+        {
+          "keys": "author.books.clear",
+          "desc": "Clear per :dependent"
+        },
+        {
+          "keys": "build_x / create_x / reload_x",
+          "desc": "belongs_to / has_one methods"
+        }
+      ],
+      "tag": "Associations"
+    },
+    {
+      "tool": "grp4",
+      "title": "counter_cache",
+      "code": [
+        "class Book < ApplicationRecord",
+        "  belongs_to :author, counter_cache: true",
+        "end",
+        "# migration:",
+        "add_column :authors, :books_count, :integer, default: 0, null: false"
+      ],
+      "rows": [
+        {
+          "keys": "counter_cache: true",
+          "desc": "Needs authors.books_count column"
+        },
+        {
+          "keys": "counter_cache: :books_count",
+          "desc": "Explicit column name"
+        },
+        {
+          "keys": "Author.reset_counters(id, :books)",
+          "desc": "Rebuild the cache"
+        }
+      ],
+      "note": "Column must be null: false, default: 0. Maintained on <<, create, destroy — but not by update_all/delete_all.",
+      "tag": "Associations"
+    },
+    {
+      "tool": "grp4",
+      "title": "Deprecatable associations (new in 8.1)",
+      "code": [
+        "has_many :posts, deprecated: true                     # :warn (default)",
+        "has_many :posts, deprecated: { mode: :raise }",
+        "has_many :posts, deprecated: { mode: :notify }",
+        "has_many :posts, deprecated: { mode: :warn, backtrace: true }"
+      ],
+      "rows": [
+        {
+          "keys": "deprecated: true",
+          "desc": "Default :warn mode"
+        },
+        {
+          "keys": "deprecated: { mode: :raise }",
+          "desc": "Raise on any use"
+        },
+        {
+          "keys": "deprecated: { mode: :notify }",
+          "desc": "ActiveSupport::Notifications"
+        },
+        {
+          "keys": "deprecated: { backtrace: true }",
+          "desc": "Include backtraces"
+        }
+      ],
+      "note": "8.1: tracks explicit (author.posts) AND indirect use (preload/joins/includes/nested attrs). App-wide default: config.active_record.deprecated_associations_options. Works on all six macros.",
+      "tag": "Associations"
+    },
+    {
+      "tool": "grp5",
+      "title": "Retrieving",
+      "rows": [
+        {
+          "keys": "User.find(1)",
+          "desc": "By PK, raises if missing"
+        },
+        {
+          "keys": "User.find_by(email: \"a@b.c\")",
+          "desc": "First match or nil"
+        },
+        {
+          "keys": "User.find_by!(email: \"x\")",
+          "desc": "Raises if none"
+        },
+        {
+          "keys": "User.first(3) / .last(2) / .take(5)",
+          "desc": "First/last/any n"
+        },
+        {
+          "keys": "User.find_or_create_by(name: \"Ada\")",
+          "desc": "Find else create"
+        },
+        {
+          "keys": "User.find_or_initialize_by(name: \"Ada\")",
+          "desc": "Find else build"
+        },
+        {
+          "keys": "User.where(active: true)",
+          "desc": "Lazy Relation"
+        }
+      ],
+      "note": "SQL runs only on enumerate/count/convert (to_a, each, load, find, pluck, count).",
+      "tag": "Query"
+    },
+    {
+      "tool": "grp5",
+      "title": "where",
+      "rows": [
+        {
+          "keys": "where(active: true, role: \"admin\")",
+          "desc": "AND, hash"
+        },
+        {
+          "keys": "where(\"age > ?\", 18)",
+          "desc": "String + bind"
+        },
+        {
+          "keys": "where(\"age > :n\", n: 18)",
+          "desc": "Named bind"
+        },
+        {
+          "keys": "where(age: 18..30)",
+          "desc": "BETWEEN range"
+        },
+        {
+          "keys": "where(age: [18, 21, 30])",
+          "desc": "IN array"
+        },
+        {
+          "keys": "where.not(role: \"guest\")",
+          "desc": "Negate condition"
+        },
+        {
+          "keys": "where(role: nil)",
+          "desc": "IS NULL"
+        },
+        {
+          "keys": "where(account: account)",
+          "desc": "By association"
+        },
+        {
+          "keys": "where(user: { active: true })",
+          "desc": "Via joined association"
+        },
+        {
+          "keys": "...or(User.where(admin: true))",
+          "desc": "OR two relations"
+        },
+        {
+          "keys": "...and(User.where(verified: true))",
+          "desc": "AND two relations"
+        }
+      ],
+      "note": ".or requires structurally compatible relations (same joins/includes).",
+      "tag": "Query"
+    },
+    {
+      "tool": "grp5",
+      "title": "Order, limit, select",
+      "rows": [
+        {
+          "keys": "order(:name)",
+          "desc": "ASC"
+        },
+        {
+          "keys": "order(created_at: :desc, name: :asc)",
+          "desc": "Multi-column + direction"
+        },
+        {
+          "keys": "order(Arel.sql(\"LENGTH(name) DESC\"))",
+          "desc": "Raw needs Arel.sql"
+        },
+        {
+          "keys": "limit(10).offset(20)",
+          "desc": "Page window"
+        },
+        {
+          "keys": "select(:id, :name)",
+          "desc": "Partial objects"
+        },
+        {
+          "keys": "select(\"users.*, COUNT(*) AS n\")",
+          "desc": "Computed columns"
+        },
+        {
+          "keys": "distinct",
+          "desc": "DISTINCT rows"
+        },
+        {
+          "keys": "reorder(:id)",
+          "desc": "Replace existing order"
+        },
+        {
+          "keys": "unscope(:order, :where)",
+          "desc": "Drop clauses"
+        },
+        {
+          "keys": "rewhere(active: false)",
+          "desc": "Replace a where"
+        }
+      ],
+      "note": "8.1: order-dependent finders (first/last/second) with no explicit order emit a deprecation — add .order(:id) or set self.implicit_order_column. select/pluck return partial data — reading a non-selected attr raises MissingAttributeError.",
+      "tag": "Query"
+    },
+    {
+      "tool": "grp5",
+      "title": "Joins & eager loading",
+      "code": [
+        "Author.joins(books: :reviews)          # nested INNER JOIN",
+        "Author.includes(:books)                 # solves N+1 (auto)",
+        "Author.includes(:books)",
+        "  .where(books: { sold: true }).references(:books)"
+      ],
+      "rows": [
+        {
+          "keys": "joins(:books)",
+          "desc": "INNER JOIN, no eager load"
+        },
+        {
+          "keys": "left_outer_joins(:books)",
+          "desc": "LEFT OUTER JOIN"
+        },
+        {
+          "keys": "joins(\"LEFT JOIN books ON ...\")",
+          "desc": "Raw join"
+        },
+        {
+          "keys": "includes(:books)",
+          "desc": "Solves N+1, auto strategy"
+        },
+        {
+          "keys": ".references(:books)",
+          "desc": "When filtering included table"
+        },
+        {
+          "keys": "preload(:books)",
+          "desc": "Forces 2 separate queries"
+        },
+        {
+          "keys": "eager_load(:books)",
+          "desc": "Forces single LEFT OUTER JOIN"
+        },
+        {
+          "keys": "Author.strict_loading.find(1)",
+          "desc": "Raise on lazy load"
+        }
+      ],
+      "note": "N+1: Author.includes(:books).each { |a| a.books }. Enforce app-wide: config.active_record.strict_loading_by_default = true.",
+      "tag": "Query"
+    },
+    {
+      "tool": "grp5",
+      "title": "Aggregate & inspect",
+      "rows": [
+        {
+          "keys": "count / count(:email)",
+          "desc": "Rows / non-null"
+        },
+        {
+          "keys": "sum / average / minimum / maximum(:col)",
+          "desc": "Math over a column"
+        },
+        {
+          "keys": "group(:role).count",
+          "desc": "{ \"admin\" => 3, ... }"
+        },
+        {
+          "keys": "group(:role).having(\"COUNT(*) > 5\")",
+          "desc": "Filter groups"
+        },
+        {
+          "keys": "pluck(:id, :name)",
+          "desc": "Arrays, no instances"
+        },
+        {
+          "keys": "ids / pick(:name)",
+          "desc": "pluck(:id) / first single value"
+        },
+        {
+          "keys": "exists?",
+          "desc": "Any rows?"
+        },
+        {
+          "keys": "merge(Author.active)",
+          "desc": "Merge another relation"
+        },
+        {
+          "keys": "annotate(\"-- dashboard\")",
+          "desc": "SQL comment (log/APM)"
+        },
+        {
+          "keys": "explain / explain(:analyze)",
+          "desc": "Query plan / ANALYZE"
+        }
+      ],
+      "tag": "Query"
+    },
+    {
+      "tool": "grp5",
+      "title": "Scopes",
+      "code": [
+        "scope :published, -> { where(published: true) }",
+        "scope :recent,    ->(n = 10) { order(created_at: :desc).limit(n) }",
+        "scope :by_author, ->(a) { where(author: a) if a.present? }",
+        "default_scope { where(archived: false) }      # sparingly!"
+      ],
+      "rows": [
+        {
+          "keys": "scope :name, -> { ... }",
+          "desc": "Reusable named filter"
+        },
+        {
+          "keys": "scope :name, ->(arg) { ... }",
+          "desc": "Parameterized scope"
+        },
+        {
+          "keys": "Book.published.recent(5)",
+          "desc": "Chain scopes"
+        },
+        {
+          "keys": "default_scope { ... }",
+          "desc": "Applied always (careful)"
+        },
+        {
+          "keys": "Book.unscoped { Book.all }",
+          "desc": "Bypass default_scope"
+        }
+      ],
+      "note": "default_scope leaks into associations, unscoped blocks, and create defaults — prefer explicit named scopes. Nil-safe scopes returning nil fall back to all.",
+      "tag": "Query"
+    },
+    {
+      "tool": "grp5",
+      "title": "Batching & locking",
+      "code": [
+        "User.find_each(start: 2000, finish: 10000,",
+        "  batch_size: 500) { |u| ... }",
+        "User.in_batches(of: 1000).update_all(active: false)"
+      ],
+      "rows": [
+        {
+          "keys": "find_each(batch_size: 1000) { |u| }",
+          "desc": "Loop rows in batches"
+        },
+        {
+          "keys": "find_in_batches { |group| }",
+          "desc": "Yields arrays"
+        },
+        {
+          "keys": "in_batches(of: N) { |rel| }",
+          "desc": "Yields Relations"
+        },
+        {
+          "keys": "Book.lock.find(1)",
+          "desc": "SELECT ... FOR UPDATE"
+        },
+        {
+          "keys": "book.lock! (in transaction)",
+          "desc": "Pessimistic lock"
+        },
+        {
+          "keys": "lock_version:integer column",
+          "desc": "Optimistic StaleObjectError"
+        }
+      ],
+      "note": "Batching orders by PK, keeps memory flat. 8.1: update_all with WITH, WITH RECURSIVE, or DISTINCT is deprecated.",
+      "tag": "Query"
+    },
+    {
+      "tool": "grp6",
+      "title": "ActiveModel::Model / API",
+      "code": [
+        "class ContactForm",
+        "  include ActiveModel::Model",
+        "  attr_accessor :name, :email, :message",
+        "  validates :name, :message, presence: true",
+        "  validates :email, format: { with: URI::MailTo::EMAIL_REGEXP }",
+        "end"
+      ],
+      "rows": [
+        {
+          "keys": "include ActiveModel::Model",
+          "desc": "API + assignment, works w/ form_with"
+        },
+        {
+          "keys": "include ActiveModel::API",
+          "desc": "Lighter core mixin"
+        },
+        {
+          "keys": "Model.new(name: \"Ada\")",
+          "desc": "Hash attribute assignment"
+        },
+        {
+          "keys": "valid? / errors[:x]",
+          "desc": "Validation API"
+        },
+        {
+          "keys": "to_model / to_key / to_param",
+          "desc": "Conversion for form_with"
+        }
+      ],
+      "note": "PORO objects are never persisted — persisted? is false, so form_with posts to the create path by default.",
+      "tag": "Active Model"
+    },
+    {
+      "tool": "grp6",
+      "title": "Attributes API",
+      "code": [
+        "include ActiveModel::Attributes",
+        "attribute :quantity, :integer, default: 1",
+        "attribute :price,    :decimal, precision: 10, scale: 2",
+        "attribute :gift,     :boolean, default: false",
+        "attribute :tags,     :string, array: true",
+        "",
+        "# custom type",
+        "ActiveModel::Type.register(:money, MoneyType)",
+        "attribute :cost, :money"
+      ],
+      "rows": [
+        {
+          "keys": "attribute :x, :integer, default: 1",
+          "desc": "Typed attribute + default"
+        },
+        {
+          "keys": "attribute :x, :decimal, precision:, scale:",
+          "desc": "Decimal casting"
+        },
+        {
+          "keys": "attribute :x, :string, array: true",
+          "desc": "Array type"
+        },
+        {
+          "keys": "ActiveModel::Type.register(:t, Klass)",
+          "desc": "Register custom type"
+        },
+        {
+          "keys": "obj.attributes",
+          "desc": "Hash of cast values"
+        }
+      ],
+      "note": "Casts on assign: Order.new(quantity: \"5\").quantity => 5 (Integer).",
+      "tag": "Active Model"
+    },
+    {
+      "tool": "grp6",
+      "title": "Validations without a DB",
+      "code": [
+        "class Person",
+        "  include ActiveModel::Validations",
+        "  attr_accessor :name",
+        "  validates :name, presence: true",
+        "end"
+      ],
+      "note": "Full validators/contexts/errors API applies (see 07-validations). ActiveModel::Model already includes Validations.",
+      "tag": "Active Model"
+    },
+    {
+      "tool": "grp6",
+      "title": "Dirty tracking",
+      "rows": [
+        {
+          "keys": "changed?",
+          "desc": "Any attribute changed?"
+        },
+        {
+          "keys": "changed",
+          "desc": "[\"name\"] list of names"
+        },
+        {
+          "keys": "changes",
+          "desc": "{ \"name\" => [nil, \"Ada\"] }"
+        },
+        {
+          "keys": "name_changed?",
+          "desc": "This attribute changed?"
+        },
+        {
+          "keys": "name_change / name_was",
+          "desc": "[old, new] / old value"
+        },
+        {
+          "keys": "previous_changes",
+          "desc": "After save/changes_applied"
+        },
+        {
+          "keys": "restore_attributes",
+          "desc": "Revert changes"
+        },
+        {
+          "keys": "changes_applied",
+          "desc": "Mark current state clean"
+        }
+      ],
+      "note": "AR models get this automatically. Manual PORO: define_attribute_methods + *_will_change!.",
+      "tag": "Active Model"
+    },
+    {
+      "tool": "grp6",
+      "title": "Serialization",
+      "code": [
+        "include ActiveModel::Serialization  # serializable_hash",
+        "include ActiveModel::Serializers::JSON",
+        "def attributes = { \"name\" => nil }  # keys serialized"
+      ],
+      "rows": [
+        {
+          "keys": "serializable_hash",
+          "desc": "{ \"name\" => \"Ada\" }"
+        },
+        {
+          "keys": "as_json",
+          "desc": "Hash for JSON"
+        },
+        {
+          "keys": "to_json",
+          "desc": "JSON string"
+        },
+        {
+          "keys": "from_json('{\"name\":\"Grace\"}')",
+          "desc": "Populate from JSON"
+        }
+      ],
+      "tag": "Active Model"
+    },
+    {
+      "tool": "grp6",
+      "title": "Other useful mixins",
+      "rows": [
+        {
+          "keys": "ActiveModel::Naming",
+          "desc": "model_name.human/.param_key/.route_key"
+        },
+        {
+          "keys": "ActiveModel::Conversion",
+          "desc": "to_model/to_key/to_partial_path"
+        },
+        {
+          "keys": "ActiveModel::Translation",
+          "desc": "human_attribute_name, i18n scoping"
+        },
+        {
+          "keys": "ActiveModel::Callbacks",
+          "desc": "define_model_callbacks :create"
+        },
+        {
+          "keys": "ActiveModel::AttributeMethods",
+          "desc": "Dynamic attribute methods"
+        },
+        {
+          "keys": "ActiveModel::Dirty",
+          "desc": "Dirty tracking mixin"
+        }
+      ],
+      "tag": "Active Model"
+    },
+    {
+      "tool": "grp6",
+      "title": "has_secure_password / token",
+      "code": [
+        "class User < ApplicationRecord",
+        "  has_secure_password                      # :password + confirmation",
+        "  has_secure_password :recovery, validations: false",
+        "  has_secure_token                         # :token, 24 chars",
+        "  has_secure_token :auth_token, length: 36",
+        "end"
+      ],
+      "rows": [
+        {
+          "keys": "has_secure_password",
+          "desc": "bcrypt digest + validations"
+        },
+        {
+          "keys": "has_secure_password :x, validations: false",
+          "desc": "Second digest, no validators"
+        },
+        {
+          "keys": "user.authenticate(\"secret\")",
+          "desc": "=> user | false"
+        },
+        {
+          "keys": "user.password_digest",
+          "desc": "The bcrypt hash"
+        },
+        {
+          "keys": "has_secure_token",
+          "desc": "Random :token column"
+        },
+        {
+          "keys": "user.regenerate_token",
+          "desc": "New token value"
+        }
+      ],
+      "note": "Needs the bcrypt gem + password_digest field; passwords over 72 bytes are rejected. Prefer the 8.1 auth generator (bin/rails g authentication) over hand-rolling.",
+      "tag": "Active Model"
+    },
+    {
+      "tool": "grp7",
+      "title": "PostgreSQL types & queries",
+      "code": [
+        "Item.where(\"? = ANY(tags)\", \"sale\")",
+        "Item.where(\"tags @> ARRAY[?]::varchar[]\", [\"a\", \"b\"])",
+        "Item.where(\"settings ->> 'theme' = ?\", \"dark\")",
+        "Item.where(\"settings @> ?\", { premium: true }.to_json)"
+      ],
+      "rows": [
+        {
+          "keys": "t.jsonb :settings, default: {}",
+          "desc": "JSONB column"
+        },
+        {
+          "keys": "t.uuid :external_id",
+          "desc": "UUID"
+        },
+        {
+          "keys": "t.inet / t.cidr / t.macaddr",
+          "desc": "Network types"
+        },
+        {
+          "keys": "t.string :tags, array: true",
+          "desc": "Array column"
+        },
+        {
+          "keys": "t.daterange / t.numrange / t.tsrange",
+          "desc": "Range types"
+        },
+        {
+          "keys": "t.interval / t.money / t.point",
+          "desc": "Interval / money / point"
+        },
+        {
+          "keys": "t.enum :status, enum_type: \"order_status\"",
+          "desc": "Native enum"
+        },
+        {
+          "keys": "store_accessor :settings, :theme, :locale",
+          "desc": "Accessors over jsonb"
+        }
+      ],
+      "note": "Native enum: create_enum :order_status, %w[pending shipped], then t.enum. Full-text: to_tsvector/to_tsquery in where.",
+      "tag": "Advanced"
+    },
+    {
+      "tool": "grp7",
+      "title": "Multiple DBs: connects_to",
+      "code": [
+        "class ApplicationRecord < ActiveRecord::Base",
+        "  primary_abstract_class",
+        "  connects_to database: { writing: :primary, reading: :primary_replica }",
+        "end",
+        "class AnimalsRecord < ApplicationRecord",
+        "  self.abstract_class = true",
+        "  connects_to database: { writing: :animals, reading: :animals_replica }",
+        "end",
+        "class Dog < AnimalsRecord; end   # uses animals DB"
+      ],
+      "rows": [
+        {
+          "keys": "primary_abstract_class",
+          "desc": "Mark the base class"
+        },
+        {
+          "keys": "connects_to database: { writing:, reading: }",
+          "desc": "Map roles to DBs"
+        },
+        {
+          "keys": "self.abstract_class = true",
+          "desc": "Per-cluster abstract base"
+        },
+        {
+          "keys": "migrations_paths: db/animals_migrate",
+          "desc": "Per-DB migrations (in yml)"
+        }
+      ],
+      "note": "Connect via abstract classes, not per-model — per-model connections exhaust the pool. Cross-cluster associations need disable_joins: true.",
+      "tag": "Advanced"
+    },
+    {
+      "tool": "grp7",
+      "title": "connected_to & replicas",
+      "code": [
+        "ActiveRecord::Base.connected_to(role: :reading) { User.first }",
+        "ActiveRecord::Base.connected_to(role: :writing) { User.create!(...) }",
+        "config.active_record.database_selector = { delay: 2.seconds }",
+        "config.active_record.database_resolver =",
+        "  ActiveRecord::Middleware::DatabaseSelector::Resolver"
+      ],
+      "rows": [
+        {
+          "keys": "connected_to(role: :reading) { }",
+          "desc": "Read from replica"
+        },
+        {
+          "keys": "connected_to(role: :writing) { }",
+          "desc": "Force primary"
+        },
+        {
+          "keys": "connected_to(role: :reading, prevent_writes: true)",
+          "desc": "Read-only guard"
+        },
+        {
+          "keys": "bin/rails g active_record:multi_db",
+          "desc": "Generate middleware initializer"
+        }
+      ],
+      "note": "GET/HEAD → replica; writes + reads within delay of a write → primary (read-your-own-write). A stray write under prevent_writes raises ReadOnlyError.",
+      "tag": "Advanced"
+    },
+    {
+      "tool": "grp7",
+      "title": "Horizontal sharding",
+      "code": [
+        "connects_to shards: {",
+        "  default:   { writing: :primary,           reading: :primary_replica },",
+        "  shard_one: { writing: :primary_shard_one, reading: :primary_shard_one_replica }",
+        "}",
+        "",
+        "ShardRecord.connected_to(role: :writing, shard: :shard_one) { Person.create! }"
+      ],
+      "rows": [
+        {
+          "keys": "connects_to shards: { default:, shard_one: }",
+          "desc": "Declare shards"
+        },
+        {
+          "keys": "connected_to(role:, shard: :shard_one) { }",
+          "desc": "Pick a shard"
+        },
+        {
+          "keys": "config.active_record.shard_selector = { lock: true }",
+          "desc": "Auto shard switch"
+        },
+        {
+          "keys": "config.active_record.shard_resolver = ->(req) { }",
+          "desc": "Resolve shard per request"
+        }
+      ],
+      "tag": "Advanced"
+    },
+    {
+      "tool": "grp7",
+      "title": "Active Record Encryption",
+      "code": [
+        "class Article < ApplicationRecord",
+        "  encrypts :content                       # non-deterministic (default)",
+        "  encrypts :email, deterministic: true    # queryable",
+        "  encrypts :token, downcase: true",
+        "  encrypts :name, ignore_case: true",
+        "end"
+      ],
+      "rows": [
+        {
+          "keys": "encrypts :content",
+          "desc": "Non-deterministic (default)"
+        },
+        {
+          "keys": "encrypts :email, deterministic: true",
+          "desc": "Queryable via find_by"
+        },
+        {
+          "keys": "encrypts :token, downcase: true",
+          "desc": "Normalize before encrypt"
+        },
+        {
+          "keys": "bin/rails db:encryption:init",
+          "desc": "Print keys for credentials"
+        },
+        {
+          "keys": "encryption.support_unencrypted_data = true",
+          "desc": "Read legacy plaintext"
+        }
+      ],
+      "note": "Deterministic is queryable but leaks equality; non-deterministic is safer but unsearchable. Use :text columns for ciphertext. Keys go in credentials/ENV, never committed plaintext.",
+      "tag": "Advanced"
+    },
+    {
+      "tool": "grp7",
+      "title": "Composite primary keys",
+      "code": [
+        "class Order < ApplicationRecord",
+        "  self.primary_key = [:shop_id, :id]",
+        "end",
+        "create_table :orders, primary_key: [:shop_id, :id] do |t|",
+        "  t.integer :shop_id",
+        "  t.bigint  :id",
+        "end"
+      ],
+      "rows": [
+        {
+          "keys": "self.primary_key = [:shop_id, :id]",
+          "desc": "Declare composite PK"
+        },
+        {
+          "keys": "Order.find([shop_id, id])",
+          "desc": "Find by composite key"
+        },
+        {
+          "keys": "Order.where(shop_id: 1, id: 2)",
+          "desc": "Query by parts"
+        },
+        {
+          "keys": "belongs_to :book, query_constraints: [...]",
+          "desc": "Composite FK association"
+        }
+      ],
+      "note": "record.id returns an array — code assuming a scalar id (URL helpers, caches) needs updating.",
+      "tag": "Advanced"
+    },
+    {
+      "tool": "grp7",
+      "title": "Per-database tasks",
+      "rows": [
+        {
+          "keys": "bin/rails db:create:animals",
+          "desc": "Create one DB"
+        },
+        {
+          "keys": "bin/rails db:migrate:animals",
+          "desc": "Migrate one DB"
+        },
+        {
+          "keys": "bin/rails db:rollback:animals",
+          "desc": "Rollback one DB"
+        },
+        {
+          "keys": "bin/rails db:schema:dump:animals",
+          "desc": "Dump one schema"
+        },
+        {
+          "keys": "bin/rails db:setup:animals",
+          "desc": "Setup one DB"
+        },
+        {
+          "keys": "g migration CreateDogs ... --database animals",
+          "desc": "Migration into DB path"
+        }
+      ],
+      "note": "8.1 removals: SQLite3 :retries removed (use timeout/journal_mode); MySQL :unsigned_float/:unsigned_decimal removed (use unsigned: true on :float/:decimal). Set database_tasks: false on external DBs.",
+      "tag": "Advanced"
+    }
+  ]
+}

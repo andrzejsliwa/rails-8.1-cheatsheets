@@ -1,0 +1,2149 @@
+{
+  "title": "Rails 8.1 · Testing",
+  "subtitle": "All test types — one combined reference (cards 30, 30a–30f)",
+  "footer": "Source: guides.rubyonrails.org/testing.html + api.rubyonrails.org · Rails 8.1.3",
+  "page": {
+    "size": "A4",
+    "orientation": "portrait",
+    "columns": 1
+  },
+  "legend": [
+    {
+      "cap": "cmd",
+      "cls": "",
+      "text": "command / method"
+    },
+    {
+      "cap": "x",
+      "cls": "ph",
+      "text": "placeholder"
+    },
+    {
+      "text": "colored tag = sub-domain"
+    }
+  ],
+  "palette": {
+    "grp0": {
+      "label": "Overview",
+      "color": "#1f6feb"
+    },
+    "grp1": {
+      "label": "Models",
+      "color": "#0e8a8f"
+    },
+    "grp2": {
+      "label": "Controllers",
+      "color": "#b9650b"
+    },
+    "grp3": {
+      "label": "System",
+      "color": "#6d28d9"
+    },
+    "grp4": {
+      "label": "Mailers/Jobs/Cable",
+      "color": "#0a7d63"
+    },
+    "grp5": {
+      "label": "Views/Routing",
+      "color": "#c2255c"
+    },
+    "grp6": {
+      "label": "Fixtures",
+      "color": "#334155"
+    }
+  },
+  "sections": [
+    {
+      "tool": "grp0",
+      "title": "Base classes & directory layout",
+      "rows": [
+        {
+          "keys": "ActiveSupport::TestCase",
+          "desc": "Models, POROs, jobs base (test/models)"
+        },
+        {
+          "keys": "ActionDispatch::IntegrationTest",
+          "desc": "Controller + integration (test/controllers)"
+        },
+        {
+          "keys": "ActionDispatch::SystemTestCase",
+          "desc": "Browser/E2E, Capybara (test/system)"
+        },
+        {
+          "keys": "ActionView::TestCase",
+          "desc": "Helpers, partials, DOM (test/helpers)"
+        },
+        {
+          "keys": "ActionMailer::TestCase",
+          "desc": "Mailer unit tests (test/mailers)"
+        },
+        {
+          "keys": "ActiveJob::TestCase",
+          "desc": "Job unit tests (test/jobs)"
+        },
+        {
+          "keys": "ActionCable::Channel/Connection::TestCase",
+          "desc": "Cable (test/channels)"
+        }
+      ],
+      "note": "Tests run in a DB transaction rolled back after each; disable with self.use_transactional_tests = false.",
+      "tag": "Overview"
+    },
+    {
+      "tool": "grp0",
+      "title": "Running tests",
+      "code": [
+        "bin/rails test test/models/article_test.rb:6",
+        "bin/rails test -n test_requires_a_title",
+        "bin/rails db:test:prepare"
+      ],
+      "rows": [
+        {
+          "keys": "bin/rails test",
+          "desc": "All tests except system"
+        },
+        {
+          "keys": "bin/rails test path:6 / :6-20",
+          "desc": "One file / by line / range"
+        },
+        {
+          "keys": "bin/rails test DIR",
+          "desc": "A whole directory"
+        },
+        {
+          "keys": "bin/rails test -n NAME",
+          "desc": "By name (also -n /regex/)"
+        },
+        {
+          "keys": "bin/rails test:system",
+          "desc": "System tests only"
+        },
+        {
+          "keys": "bin/rails test:all",
+          "desc": "Everything incl. system + generators"
+        },
+        {
+          "keys": "bin/rails test:db",
+          "desc": "Reset test DB then run"
+        },
+        {
+          "keys": "-v -b -f --profile -s SEED",
+          "desc": "verbose/backtrace/fail-fast/profile/seed"
+        }
+      ],
+      "tag": "Overview"
+    },
+    {
+      "tool": "grp0",
+      "title": "Parallel testing (built-in)",
+      "code": [
+        "parallelize(workers: :number_of_processors)",
+        "# parallelize(workers: 4, with: :threads)",
+        "# parallelize(workers: 4, threshold: 50)"
+      ],
+      "rows": [
+        {
+          "keys": "parallelize(workers: :number_of_processors)",
+          "desc": "Fork one process per CPU (default)"
+        },
+        {
+          "keys": "with: :threads",
+          "desc": "Shared process/DB (JRuby, Windows)"
+        },
+        {
+          "keys": "threshold: 50",
+          "desc": "Skip parallelizing tiny suites"
+        },
+        {
+          "keys": "parallelize_setup { |worker| }",
+          "desc": "Per-worker setup (scope resources)"
+        },
+        {
+          "keys": "parallelize_teardown { |worker| }",
+          "desc": "Per-worker teardown"
+        },
+        {
+          "keys": "PARALLEL_WORKERS=4 bin/rails test",
+          "desc": "Override count (0 disables)"
+        }
+      ],
+      "note": "Processes (default): each worker gets its own DB <db>-N. On by default; below threshold runs serially.",
+      "tag": "Overview"
+    },
+    {
+      "tool": "grp0",
+      "title": "Local CI — bin/ci (new in 8.1)",
+      "code": [
+        "# config/ci.rb",
+        "CI.run do",
+        "  step \"Style\", \"bin/rubocop\"",
+        "  step \"Tests\", \"bin/rails test\"",
+        "end"
+      ],
+      "rows": [
+        {
+          "keys": "bin/ci",
+          "desc": "Run the whole pipeline locally"
+        },
+        {
+          "keys": "step \"label\", \"cmd\"",
+          "desc": "One step; non-zero exit fails it"
+        },
+        {
+          "keys": "success? / failure \"label\", \"msg\"",
+          "desc": "Conditional final steps"
+        },
+        {
+          "keys": "gh signoff",
+          "desc": "Mark PR CI passing (gh CLI)"
+        }
+      ],
+      "note": "New in 8.1 — runs full CI on a multi-core dev machine. New apps include stubs; existing apps add them manually.",
+      "tag": "Overview"
+    },
+    {
+      "tool": "grp0",
+      "title": "Mocking, stubbing & time helpers",
+      "code": [
+        "mock = Minitest::Mock.new",
+        "mock.expect(:call, \"ok\", [42])",
+        "Service.stub(:client, mock) { Service.run(42) }"
+      ],
+      "rows": [
+        {
+          "keys": "obj.stub(:meth, value) { }",
+          "desc": "Replace a method for the block"
+        },
+        {
+          "keys": "Minitest::Mock.new / .expect",
+          "desc": "Mock with expected args"
+        },
+        {
+          "keys": "assert_mock(mock)",
+          "desc": "Verify all expectations met"
+        },
+        {
+          "keys": "travel_to(time) { }",
+          "desc": "Freeze at a specific time"
+        },
+        {
+          "keys": "travel 1.day",
+          "desc": "Move time forward"
+        },
+        {
+          "keys": "freeze_time { }",
+          "desc": "Freeze current time in block"
+        },
+        {
+          "keys": "travel_back",
+          "desc": "Reset time travel"
+        }
+      ],
+      "note": "Minitest ships stub + Mock; add mocha/webmock for richer mocking.",
+      "tag": "Overview"
+    },
+    {
+      "tool": "grp1",
+      "title": "Test structure & lifecycle",
+      "code": [
+        "class ArticleTest < ActiveSupport::TestCase",
+        "  setup    { @article = articles(:one) }",
+        "  teardown { Rails.cache.clear }",
+        "  test \"is valid\" do",
+        "    assert Article.new(title: \"Hi\").valid?",
+        "  end",
+        "end"
+      ],
+      "rows": [
+        {
+          "keys": "test \"desc\" do ... end",
+          "desc": "Defines test_desc method (preferred)"
+        },
+        {
+          "keys": "def test_name",
+          "desc": "Classic method form"
+        },
+        {
+          "keys": "setup { } / setup :method",
+          "desc": "Run before each test (block/symbol)"
+        },
+        {
+          "keys": "teardown { }",
+          "desc": "Run after each test"
+        }
+      ],
+      "note": "Duplicate descriptions raise at load; empty body auto-skips. Callbacks run in registration order.",
+      "tag": "Models"
+    },
+    {
+      "tool": "grp1",
+      "title": "Transactional tests",
+      "rows": [
+        {
+          "keys": "self.use_transactional_tests = true",
+          "desc": "Default: rollback after each test"
+        },
+        {
+          "keys": "self.use_transactional_tests = false",
+          "desc": "Disable — clean up manually"
+        },
+        {
+          "keys": "self.use_instantiated_fixtures = true",
+          "desc": "Legacy @fixture_name ivars (off)"
+        }
+      ],
+      "note": "Separate connections (system tests) don't see uncommitted data; after_commit may not fire mid-test.",
+      "tag": "Models"
+    },
+    {
+      "tool": "grp1",
+      "title": "Minitest core assertions",
+      "rows": [
+        {
+          "keys": "assert(test, msg=nil)",
+          "desc": "test is truthy"
+        },
+        {
+          "keys": "assert_not(test) / refute",
+          "desc": "test is falsy (nil/false)"
+        },
+        {
+          "keys": "assert_equal(exp, act)",
+          "desc": "exp == act"
+        },
+        {
+          "keys": "assert_not_equal(exp, act)",
+          "desc": "exp != act"
+        },
+        {
+          "keys": "assert_nil(obj)",
+          "desc": "obj.nil?"
+        },
+        {
+          "keys": "assert_not_nil(obj)",
+          "desc": "not nil"
+        },
+        {
+          "keys": "assert_empty(obj)",
+          "desc": "obj.empty?"
+        },
+        {
+          "keys": "assert_not_empty(obj)",
+          "desc": "not empty"
+        },
+        {
+          "keys": "assert_includes(coll, obj)",
+          "desc": "coll.include?(obj)"
+        },
+        {
+          "keys": "assert_not_includes(coll, obj)",
+          "desc": "does not include"
+        },
+        {
+          "keys": "assert_match(matcher, obj)",
+          "desc": "matcher =~ obj (Regexp/String)"
+        },
+        {
+          "keys": "assert_no_match(matcher, obj)",
+          "desc": "no match"
+        },
+        {
+          "keys": "assert_instance_of(cls, obj)",
+          "desc": "obj.class == cls (exact)"
+        },
+        {
+          "keys": "assert_not_instance_of(cls, obj)",
+          "desc": "class not exactly cls"
+        },
+        {
+          "keys": "assert_kind_of(cls, obj)",
+          "desc": "obj.is_a?(cls), incl. subclasses"
+        },
+        {
+          "keys": "assert_not_kind_of(cls, obj)",
+          "desc": "not a kind of cls"
+        },
+        {
+          "keys": "assert_respond_to(obj, meth)",
+          "desc": "obj.respond_to?(meth)"
+        },
+        {
+          "keys": "assert_not_respond_to(obj, meth)",
+          "desc": "doesn't respond"
+        },
+        {
+          "keys": "assert_predicate(obj, :meth)",
+          "desc": "obj.send(meth) truthy (e.g. :valid?)"
+        },
+        {
+          "keys": "assert_not_predicate(obj, :meth)",
+          "desc": "predicate falsy"
+        },
+        {
+          "keys": "assert_operator(o1, op, o2)",
+          "desc": "o1.send(op, o2) truthy (e.g. :>)"
+        },
+        {
+          "keys": "assert_not_operator(o1, op, o2)",
+          "desc": "operator falsy"
+        },
+        {
+          "keys": "assert_same(exp, act)",
+          "desc": "same object identity (equal?)"
+        },
+        {
+          "keys": "assert_not_same(exp, act)",
+          "desc": "different identity"
+        },
+        {
+          "keys": "assert_in_delta(exp, act, delta)",
+          "desc": "|exp-act| <= delta (floats)"
+        },
+        {
+          "keys": "assert_not_in_delta(exp, act, delta)",
+          "desc": "outside delta"
+        },
+        {
+          "keys": "assert_in_epsilon(exp, act, eps)",
+          "desc": "relative-error tolerance"
+        },
+        {
+          "keys": "assert_not_in_epsilon(exp, act, eps)",
+          "desc": "outside epsilon"
+        },
+        {
+          "keys": "assert_raises(*exp) { }",
+          "desc": "block raises; returns the exception"
+        },
+        {
+          "keys": "assert_throws(sym) { }",
+          "desc": "block throws sym"
+        },
+        {
+          "keys": "assert_output(stdout, stderr) { }",
+          "desc": "block writes matching output"
+        },
+        {
+          "keys": "assert_silent { }",
+          "desc": "block writes nothing"
+        },
+        {
+          "keys": "assert_mock(mock)",
+          "desc": "all mock.expectations met"
+        },
+        {
+          "keys": "flunk(msg) / pass(msg)",
+          "desc": "always fail / always pass"
+        },
+        {
+          "keys": "skip(msg)",
+          "desc": "skip rest, report as skipped"
+        }
+      ],
+      "note": "Every assert_* has a refute_* twin; assert_not is Rails' alias for refute.",
+      "tag": "Models"
+    },
+    {
+      "tool": "grp1",
+      "title": "Active Support / Active Record assertions",
+      "rows": [
+        {
+          "keys": "assert_difference(expr, n=1) { }",
+          "desc": "expr changes by n (String/lambda/Array/Hash)"
+        },
+        {
+          "keys": "assert_no_difference(expr) { }",
+          "desc": "expr unchanged"
+        },
+        {
+          "keys": "assert_changes(expr, from:, to:) { }",
+          "desc": "value changes (optionally from to)"
+        },
+        {
+          "keys": "assert_no_changes(expr, from:) { }",
+          "desc": "value stays the same"
+        },
+        {
+          "keys": "assert_nothing_raised { }",
+          "desc": "block raises nothing"
+        },
+        {
+          "keys": "assert_raise(*exp) { }",
+          "desc": "alias of assert_raises"
+        },
+        {
+          "keys": "assert_queries_count(n, include_schema:) { }",
+          "desc": "exactly n SQL queries"
+        },
+        {
+          "keys": "assert_no_queries(include_schema:) { }",
+          "desc": "zero SQL queries"
+        },
+        {
+          "keys": "assert_queries_match(pattern, count:) { }",
+          "desc": "queries match Regexp pattern"
+        },
+        {
+          "keys": "assert_no_queries_match(pattern) { }",
+          "desc": "no query matches pattern"
+        },
+        {
+          "keys": "assert_error_reported(cls) { }",
+          "desc": "block reports via Rails.error"
+        },
+        {
+          "keys": "assert_no_error_reported { }",
+          "desc": "no error reported"
+        }
+      ],
+      "note": "Query assertions live in ActiveRecord::Assertions::QueryAssertions. Prefer callable/lambda forms; string form is eval'd in the test binding.",
+      "tag": "Models"
+    },
+    {
+      "tool": "grp1",
+      "title": "Validation / scope / enum patterns",
+      "code": [
+        "assert_difference \"Article.count\", 1 do",
+        "  Article.create!(title: \"New\")",
+        "end"
+      ],
+      "rows": [
+        {
+          "keys": "assert_predicate article, :invalid?",
+          "desc": "Nicer failure than assert invalid?"
+        },
+        {
+          "keys": "article.errors[:title]",
+          "desc": "Array of messages for the attribute"
+        },
+        {
+          "keys": "errors.of_kind?(:title, :blank)",
+          "desc": "Assert error type, not text (i18n-safe)"
+        },
+        {
+          "keys": "errors.full_messages",
+          "desc": "Humanized strings"
+        },
+        {
+          "keys": "assert_includes Model.published, rec",
+          "desc": "Scope includes record"
+        },
+        {
+          "keys": "assert_predicate article, :draft?",
+          "desc": "Enum predicate"
+        },
+        {
+          "keys": "article.published!",
+          "desc": "Enum bang setter"
+        },
+        {
+          "keys": "assert_changes -> { obj.status }, from:, to:",
+          "desc": "State transition"
+        }
+      ],
+      "note": "Prefer error symbols / of_kind? over exact message strings so i18n changes don't break tests.",
+      "tag": "Models"
+    },
+    {
+      "tool": "grp1",
+      "title": "ActiveModel::Lint::Tests",
+      "code": [
+        "class TokenLintTest < ActiveSupport::TestCase",
+        "  include ActiveModel::Lint::Tests",
+        "  setup { @model = Token.new }",
+        "end"
+      ],
+      "rows": [
+        {
+          "keys": "include ActiveModel::Lint::Tests",
+          "desc": "API-conformance test suite"
+        },
+        {
+          "keys": "@model = obj",
+          "desc": "Object under test (responds to to_model)"
+        },
+        {
+          "keys": "to_model, errors[], model_name",
+          "desc": "Required API methods checked"
+        },
+        {
+          "keys": "persisted?, to_key, to_param, to_partial_path",
+          "desc": "More required methods"
+        }
+      ],
+      "note": "Checks semantics, not correctness. include ActiveModel::Model (or ::API) to satisfy it.",
+      "tag": "Models"
+    },
+    {
+      "tool": "grp2",
+      "title": "Request helpers",
+      "code": [
+        "get articles_url, params: { page: 2 }",
+        "post articles_url, params: {...}, as: :json",
+        "get url, xhr: true, headers: {...}"
+      ],
+      "rows": [
+        {
+          "keys": "get(path, params:, headers:, env:, xhr:, as:)",
+          "desc": "GET through full stack"
+        },
+        {
+          "keys": "post/patch/put/delete/head/options",
+          "desc": "Same signature, other verbs"
+        },
+        {
+          "keys": "process(method, path, ...)",
+          "desc": "Underlying primitive; returns status"
+        },
+        {
+          "keys": "params: (Hash/String)",
+          "desc": "Query for GET, body for POST"
+        },
+        {
+          "keys": "headers: { \"HTTP_REFERER\" => ... }",
+          "desc": "Rack env headers"
+        },
+        {
+          "keys": "xhr: true",
+          "desc": "Simulate XMLHttpRequest"
+        },
+        {
+          "keys": "as: :json",
+          "desc": "Encode body + set Content-Type/Accept"
+        }
+      ],
+      "note": "Use *_url / *_path helpers; drives a real request through middleware + router.",
+      "tag": "Controllers"
+    },
+    {
+      "tool": "grp2",
+      "title": "Redirects & sessions",
+      "rows": [
+        {
+          "keys": "follow_redirect!",
+          "desc": "Follow ONE redirect (re-issues as GET)"
+        },
+        {
+          "keys": "open_session { |s| }",
+          "desc": "Fresh isolated session (cookies/session)"
+        },
+        {
+          "keys": "https!(true) / https?",
+          "desc": "Use HTTPS for requests"
+        },
+        {
+          "keys": "host!(\"my.example.com\")",
+          "desc": "Set Host for generated URLs"
+        },
+        {
+          "keys": "reset!",
+          "desc": "Wipe cookies/session state"
+        },
+        {
+          "keys": "cookies",
+          "desc": "Cookie jar from last response"
+        }
+      ],
+      "note": "307/308 preserve the verb. One implicit session per test; session/cookies/flash persist across requests.",
+      "tag": "Controllers"
+    },
+    {
+      "tool": "grp2",
+      "title": "Response & request objects",
+      "rows": [
+        {
+          "keys": "response.status",
+          "desc": "Integer status code"
+        },
+        {
+          "keys": "response.body",
+          "desc": "Raw body string"
+        },
+        {
+          "keys": "response.parsed_body",
+          "desc": "Parsed per Content-Type (Hash/Nokogiri)"
+        },
+        {
+          "keys": "response.media_type",
+          "desc": "Type without charset"
+        },
+        {
+          "keys": "response.content_type",
+          "desc": "Full header with charset"
+        },
+        {
+          "keys": "response.headers[\"Location\"]",
+          "desc": "Headers / redirect target"
+        },
+        {
+          "keys": "flash[:notice] / session[:user_id]",
+          "desc": "Flash / session set by action"
+        },
+        {
+          "keys": "cookies[:remember]",
+          "desc": "Cookie jar (read set / seed request)"
+        }
+      ],
+      "note": "Use response.parsed_body, not JSON.parse(response.body) — it respects Content-Type.",
+      "tag": "Controllers"
+    },
+    {
+      "tool": "grp2",
+      "title": "Response assertions",
+      "rows": [
+        {
+          "keys": "assert_response :success",
+          "desc": "Status 200-299"
+        },
+        {
+          "keys": "assert_response :redirect",
+          "desc": "Status 300-399"
+        },
+        {
+          "keys": "assert_response :missing",
+          "desc": "Status 404"
+        },
+        {
+          "keys": "assert_response :error",
+          "desc": "Status 500-599"
+        },
+        {
+          "keys": "assert_response 201",
+          "desc": "Exact integer code"
+        },
+        {
+          "keys": "assert_response :created",
+          "desc": "Symbolic code"
+        },
+        {
+          "keys": "assert_redirected_to path",
+          "desc": "Redirects to URL/route/object"
+        },
+        {
+          "keys": "assert_redirected_to @article",
+          "desc": "Model -> its show path"
+        },
+        {
+          "keys": "assert_redirected_to \"/x\", status: :moved_permanently",
+          "desc": "Optional status"
+        }
+      ],
+      "note": "assert_template / assigns were removed from core — assert on rendered output or observable behavior.",
+      "tag": "Controllers"
+    },
+    {
+      "tool": "grp2",
+      "title": "Status symbols (Rack)",
+      "rows": [
+        {
+          "keys": ":ok 200 / :created 201",
+          "desc": "Success"
+        },
+        {
+          "keys": ":accepted 202 / :no_content 204",
+          "desc": "Success"
+        },
+        {
+          "keys": ":moved_permanently 301 / :found 302",
+          "desc": "Redirect"
+        },
+        {
+          "keys": ":see_other 303 / :not_modified 304",
+          "desc": "Redirect"
+        },
+        {
+          "keys": ":temporary_redirect 307 / :permanent_redirect 308",
+          "desc": "Redirect (verb-preserving)"
+        },
+        {
+          "keys": ":bad_request 400 / :unauthorized 401",
+          "desc": "Client error"
+        },
+        {
+          "keys": ":forbidden 403 / :not_found 404",
+          "desc": "Client error"
+        },
+        {
+          "keys": ":method_not_allowed 405 / :not_acceptable 406",
+          "desc": "Client error"
+        },
+        {
+          "keys": ":conflict 409 / :unprocessable_content 422",
+          "desc": "Client error (8.1 name)"
+        },
+        {
+          "keys": ":too_many_requests 429",
+          "desc": "Rate limited"
+        },
+        {
+          "keys": ":internal_server_error 500 / :service_unavailable 503",
+          "desc": "Server error"
+        }
+      ],
+      "note": "422 canonical symbol is :unprocessable_content (8.1); :unprocessable_entity still aliases to 422.",
+      "tag": "Controllers"
+    },
+    {
+      "tool": "grp2",
+      "title": "Routing assertions",
+      "code": [
+        "assert_generates \"/items\", controller: \"items\", action: \"index\"",
+        "assert_recognizes({controller:\"items\", action:\"create\"},",
+        "                  {path:\"/items\", method: :post})",
+        "assert_routing \"/home\", controller: \"home\", action: \"index\""
+      ],
+      "rows": [
+        {
+          "keys": "assert_generates(path, options)",
+          "desc": "options -> path"
+        },
+        {
+          "keys": "assert_recognizes(options, path)",
+          "desc": "path -> options ({path:, method:})"
+        },
+        {
+          "keys": "assert_routing(path, options)",
+          "desc": "Round-trips both ways"
+        },
+        {
+          "keys": "with_routing { |set| }",
+          "desc": "Swap temporary RouteSet in block"
+        }
+      ],
+      "tag": "Controllers"
+    },
+    {
+      "tool": "grp2",
+      "title": "JSON / API testing",
+      "code": [
+        "post articles_url, params: {...}, as: :json",
+        "assert_response :created",
+        "body = response.parsed_body"
+      ],
+      "rows": [
+        {
+          "keys": "as: :json",
+          "desc": "Encode params + set Content-Type/Accept"
+        },
+        {
+          "keys": "response.parsed_body",
+          "desc": "Parsed Hash (no JSON.parse)"
+        },
+        {
+          "keys": "assert_response :unprocessable_content",
+          "desc": "422 on invalid (8.1)"
+        },
+        {
+          "keys": "assert_difference(\"Model.count\") { }",
+          "desc": "Assert row created around request"
+        },
+        {
+          "keys": "assert_equal \"application/json\", response.media_type",
+          "desc": "Assert content type"
+        }
+      ],
+      "tag": "Controllers"
+    },
+    {
+      "tool": "grp2",
+      "title": "File uploads",
+      "code": [
+        "file = fixture_file_upload(\"avatars/david.png\", \"image/png\")",
+        "patch user_url(@user), params: { user: { avatar: file } }"
+      ],
+      "rows": [
+        {
+          "keys": "fixture_file_upload(path, mime, binary=false)",
+          "desc": "Rack::Test::UploadedFile"
+        },
+        {
+          "keys": "file_fixture_upload(...)",
+          "desc": "Alias"
+        },
+        {
+          "keys": "(path)",
+          "desc": "Relative to test/fixtures/files"
+        },
+        {
+          "keys": "assert @user.reload.avatar.attached?",
+          "desc": "Active Storage assertion"
+        }
+      ],
+      "tag": "Controllers"
+    },
+    {
+      "tool": "grp2",
+      "title": "Headers, XHR & authentication",
+      "code": [
+        "post url, headers: { Authorization:",
+        "  HttpAuthentication::Basic.encode_credentials(\"user\",\"pw\") }"
+      ],
+      "rows": [
+        {
+          "keys": "headers: { \"HTTP_REFERER\" => ... }",
+          "desc": "Custom referer / headers"
+        },
+        {
+          "keys": "get url, xhr: true",
+          "desc": "AJAX; request.xhr? is true"
+        },
+        {
+          "keys": "Basic.encode_credentials(user, pw)",
+          "desc": "HTTP Basic auth header"
+        },
+        {
+          "keys": "Token.encode_credentials(\"SECRET\")",
+          "desc": "Token auth header"
+        },
+        {
+          "keys": "sign_in_as(user) via post session_url",
+          "desc": "Log in through the real endpoint"
+        }
+      ],
+      "note": "Rails 8 auth: post session_url sets the signed cookie the middleware reads next request.",
+      "tag": "Controllers"
+    },
+    {
+      "tool": "grp3",
+      "title": "Generating & structure",
+      "code": [
+        "bin/rails generate system_test articles",
+        "# test/application_system_test_case.rb",
+        "class ApplicationSystemTestCase < ActionDispatch::SystemTestCase",
+        "  driven_by :selenium, using: :headless_chrome, screen_size: [1400,1400]",
+        "end"
+      ],
+      "rows": [
+        {
+          "keys": "bin/rails g system_test NAME",
+          "desc": "Generate test/system/NAME_test.rb"
+        },
+        {
+          "keys": "g scaffold ... --system-tests=true",
+          "desc": "Enable in scaffold (off by default)"
+        },
+        {
+          "keys": "require \"application_system_test_case\"",
+          "desc": "In test/system/* (not test_helper)"
+        }
+      ],
+      "note": "Reserve for critical user paths — slower and more brittle than model/integration tests.",
+      "tag": "System"
+    },
+    {
+      "tool": "grp3",
+      "title": "driven_by & drivers",
+      "code": [
+        "driven_by :selenium, using: :headless_chrome, screen_size: [1400,1400]",
+        "driven_by :cuprite, options: { js_errors: true }",
+        "driven_by :rack_test   # no JavaScript"
+      ],
+      "rows": [
+        {
+          "keys": "driven_by(driver, using:, screen_size:, options:, &caps)",
+          "desc": "Configure the browser"
+        },
+        {
+          "keys": ":selenium",
+          "desc": "using: :chrome/:headless_chrome/:firefox/:headless_firefox"
+        },
+        {
+          "keys": ":cuprite",
+          "desc": "Ferrum/CDP headless Chrome (gem)"
+        },
+        {
+          "keys": ":rack_test",
+          "desc": "Fast, in-process, NO JavaScript"
+        },
+        {
+          "keys": "options: { browser: :remote, url: }",
+          "desc": "Remote/Docker Selenium Grid"
+        },
+        {
+          "keys": "served_by(host:, port:)",
+          "desc": "Override Puma test server host/port"
+        }
+      ],
+      "note": "No config -> Selenium + Chrome at 1400x1400. Capabilities block yields the native options object.",
+      "tag": "System"
+    },
+    {
+      "tool": "grp3",
+      "title": "Capybara actions & finders",
+      "code": [
+        "within \"#new_article\" { fill_in \"Title\", with: \"Hi\" }",
+        "accept_confirm { click_on \"Delete\" }",
+        "find(\"li\", text: \"Item 3\").click"
+      ],
+      "rows": [
+        {
+          "keys": "visit(path)",
+          "desc": "Navigate to page"
+        },
+        {
+          "keys": "click_on(locator)",
+          "desc": "Click link or button"
+        },
+        {
+          "keys": "click_link / click_button",
+          "desc": "Click <a> / button"
+        },
+        {
+          "keys": "fill_in(locator, with:)",
+          "desc": "Type into field / textarea"
+        },
+        {
+          "keys": "choose(locator)",
+          "desc": "Select a radio button"
+        },
+        {
+          "keys": "check / uncheck(locator)",
+          "desc": "Tick / untick checkbox"
+        },
+        {
+          "keys": "select(value, from:)",
+          "desc": "Pick <option> in a select"
+        },
+        {
+          "keys": "unselect(value, from:)",
+          "desc": "Deselect in multi-select"
+        },
+        {
+          "keys": "attach_file(locator, path, make_visible:)",
+          "desc": "Upload file(s)"
+        },
+        {
+          "keys": "find(selector)",
+          "desc": "One element (auto-waits)"
+        },
+        {
+          "keys": "find_field / find_link / find_button",
+          "desc": "Find by label/name/id"
+        },
+        {
+          "keys": "all(selector) / first(selector)",
+          "desc": "All matches / first match"
+        },
+        {
+          "keys": "within(selector) { }",
+          "desc": "Scope block to a region"
+        },
+        {
+          "keys": "within_frame(locator) { }",
+          "desc": "Scope into an iframe"
+        },
+        {
+          "keys": "within_window / switch_to_window",
+          "desc": "Window scoping / switching"
+        },
+        {
+          "keys": "open_new_window(:tab)",
+          "desc": "Open + return a new Window"
+        },
+        {
+          "keys": "window_opened_by { }",
+          "desc": "Window opened during block"
+        },
+        {
+          "keys": "accept_alert / dismiss_alert(text) { }",
+          "desc": "Handle JS alert"
+        },
+        {
+          "keys": "accept_confirm / dismiss_confirm { }",
+          "desc": "Handle confirm()"
+        },
+        {
+          "keys": "accept_prompt(with:) / dismiss_prompt { }",
+          "desc": "Handle prompt()"
+        },
+        {
+          "keys": "execute_script(js) / evaluate_script(js)",
+          "desc": "Run JS (no return / return value)"
+        },
+        {
+          "keys": "evaluate_async_script(js)",
+          "desc": "Async JS; resolves callback"
+        },
+        {
+          "keys": "element.send_keys(*keys)",
+          "desc": "Keystrokes (:enter, [:control,'a'])"
+        },
+        {
+          "keys": "scroll_to(el, align:) / scroll_by(x,y)",
+          "desc": "Scroll to element / by pixels"
+        },
+        {
+          "keys": "go_back / go_forward / refresh",
+          "desc": "History / reload"
+        },
+        {
+          "keys": "page.driver.browser",
+          "desc": "Raw Selenium/Ferrum driver"
+        }
+      ],
+      "tag": "System"
+    },
+    {
+      "tool": "grp3",
+      "title": "Capybara assertions",
+      "code": [
+        "assert_selector \"article.post\", count: 3",
+        "assert_no_selector \"#spinner\"",
+        "assert_field \"Email\", with: \"a@b.com\""
+      ],
+      "rows": [
+        {
+          "keys": "assert_selector(css) / assert_no_selector",
+          "desc": "Element present / absent (waits)"
+        },
+        {
+          "keys": "assert_css / assert_xpath",
+          "desc": "CSS / XPath match"
+        },
+        {
+          "keys": "assert_text(str) / assert_no_text",
+          "desc": "Text present / absent (waits)"
+        },
+        {
+          "keys": "assert_button(locator)",
+          "desc": "Button present"
+        },
+        {
+          "keys": "assert_link(locator, href:)",
+          "desc": "Link present"
+        },
+        {
+          "keys": "assert_field(locator, with:, type:)",
+          "desc": "Field with value"
+        },
+        {
+          "keys": "assert_checked_field / assert_unchecked_field",
+          "desc": "Checkbox state"
+        },
+        {
+          "keys": "assert_current_path(path, ignore_query:)",
+          "desc": "Current URL path"
+        },
+        {
+          "keys": "assert_title(str)",
+          "desc": "Page title"
+        },
+        {
+          "keys": "assert_table(locator, with_rows:)",
+          "desc": "Table contents"
+        },
+        {
+          "keys": "has_selector? / has_text? / has_link? ...",
+          "desc": "Predicate forms"
+        }
+      ],
+      "note": "Every assertion has an assert_no_* negative and a has_*? / has_no_*? predicate.",
+      "tag": "System"
+    },
+    {
+      "tool": "grp3",
+      "title": "Matcher options",
+      "rows": [
+        {
+          "keys": "count: n",
+          "desc": "Exact number of matches"
+        },
+        {
+          "keys": "minimum: / maximum: / between:",
+          "desc": "Bounds on count (between: 1..3)"
+        },
+        {
+          "keys": "text: \"...\" / text: /re/",
+          "desc": "Must contain text (String/Regexp)"
+        },
+        {
+          "keys": "exact: / exact_text:",
+          "desc": "Exact vs substring match"
+        },
+        {
+          "keys": "visible: true/false/:all/:hidden",
+          "desc": "Visibility"
+        },
+        {
+          "keys": "wait: n",
+          "desc": "Override max wait for this matcher"
+        },
+        {
+          "keys": "class: / id:",
+          "desc": "Attribute constraints"
+        }
+      ],
+      "tag": "System"
+    },
+    {
+      "tool": "grp3",
+      "title": "Waiting / flakiness",
+      "code": [
+        "# BAD  assert_equal \"Saved\", find(\".flash\").text",
+        "# GOOD assert_selector \".flash\", text: \"Saved\""
+      ],
+      "rows": [
+        {
+          "keys": "Capybara.default_max_wait_time = 5",
+          "desc": "Global auto-wait (default 2s)"
+        },
+        {
+          "keys": "assert_selector / assert_text",
+          "desc": "Auto-wait matchers (retry)"
+        },
+        {
+          "keys": "assert_no_selector / assert_no_text",
+          "desc": "Wait for element to go away"
+        },
+        {
+          "keys": "assert_selector \".x\", wait: 15",
+          "desc": "Per-matcher wait override"
+        },
+        {
+          "keys": "within(selector) { }",
+          "desc": "Scope to avoid ambiguous match"
+        }
+      ],
+      "note": "Never sleep. Never find(..).text== or page.text.include? — a single snapshot, no retry -> races.",
+      "tag": "System"
+    },
+    {
+      "tool": "grp3",
+      "title": "Screenshots",
+      "rows": [
+        {
+          "keys": "take_screenshot(html:)",
+          "desc": "Manual capture at any point"
+        },
+        {
+          "keys": "take_failed_screenshot",
+          "desc": "Auto in teardown on failure"
+        },
+        {
+          "keys": "save_screenshot(path)",
+          "desc": "Raw Capybara; returns the path"
+        },
+        {
+          "keys": "save_and_open_screenshot",
+          "desc": "Save + open (local debugging)"
+        },
+        {
+          "keys": "save_page / save_and_open_page",
+          "desc": "Dump HTML snapshot"
+        },
+        {
+          "keys": "RAILS_SYSTEM_TESTING_SCREENSHOT=simple|inline|artifact",
+          "desc": "Output mode"
+        }
+      ],
+      "note": "Failures -> tmp/screenshots/. RAILS_SYSTEM_TESTING_SCREENSHOT_HTML=1 also saves the page HTML.",
+      "tag": "System"
+    },
+    {
+      "tool": "grp3",
+      "title": "Running & transactional fixtures",
+      "rows": [
+        {
+          "keys": "bin/rails test:system",
+          "desc": "Only the system suite"
+        },
+        {
+          "keys": "bin/rails test:system path:12",
+          "desc": "Single test by line"
+        },
+        {
+          "keys": "bin/rails test:all",
+          "desc": "Every suite incl. system"
+        },
+        {
+          "keys": "bin/rails test",
+          "desc": "Everything EXCEPT system"
+        },
+        {
+          "keys": "SELENIUM_REMOTE_URL=... bin/rails test:system",
+          "desc": "Against a remote browser"
+        },
+        {
+          "keys": "shared single DB connection",
+          "desc": "Browser thread sees uncommitted fixture data"
+        }
+      ],
+      "note": "System excluded from default test run (needs a browser, slow). Txn fixtures 'just work' for single-DB setups — no DatabaseCleaner. CI: use a headless driver.",
+      "tag": "System"
+    },
+    {
+      "tool": "grp4",
+      "title": "Mailer tests & send modes",
+      "code": [
+        "class UserMailerTest < ActionMailer::TestCase",
+        "  test \"invite\" do",
+        "    email = UserMailer.create_invite(...)",
+        "    assert_emails(1) { email.deliver_now }",
+        "  end",
+        "end"
+      ],
+      "rows": [
+        {
+          "keys": "deliver_now",
+          "desc": "Sends now -> deliveries (assert_emails)"
+        },
+        {
+          "keys": "deliver_later",
+          "desc": "Enqueues job (assert_enqueued_emails)"
+        },
+        {
+          "keys": "perform_enqueued_jobs { }",
+          "desc": "Run enqueued mail to actually send"
+        }
+      ],
+      "note": "Test env forces delivery_method = :test, appending to ActionMailer::Base.deliveries (reset each test).",
+      "tag": "Mailers/Jobs/Cable"
+    },
+    {
+      "tool": "grp4",
+      "title": "Mailer assertions",
+      "rows": [
+        {
+          "keys": "assert_emails(n) { }",
+          "desc": "N emails sent in block (or total in deliveries)"
+        },
+        {
+          "keys": "assert_no_emails { }",
+          "desc": "No emails sent"
+        },
+        {
+          "keys": "assert_enqueued_emails(n) { }",
+          "desc": "N emails enqueued (deliver_later)"
+        },
+        {
+          "keys": "assert_no_enqueued_emails { }",
+          "desc": "No emails enqueued"
+        },
+        {
+          "keys": "assert_enqueued_email_with(mailer, method, params:, args:, queue:) { }",
+          "desc": "Specific email enqueued"
+        },
+        {
+          "keys": "capture_emails { }",
+          "desc": "Returns Array of Mail::Message sent"
+        }
+      ],
+      "note": "8.1: ActionMailer.deliver_all_later(emails, queue:) batch-enqueues via enqueue_all.",
+      "tag": "Mailers/Jobs/Cable"
+    },
+    {
+      "tool": "grp4",
+      "title": "Inspecting a built message",
+      "code": [
+        "mail = UserMailer.with(user: u).welcome"
+      ],
+      "rows": [
+        {
+          "keys": "mail.subject / to / from / cc",
+          "desc": "Header fields"
+        },
+        {
+          "keys": "mail.body.to_s",
+          "desc": "Full rendered body"
+        },
+        {
+          "keys": "mail.body.parts",
+          "desc": "Mail::Part array (multipart)"
+        },
+        {
+          "keys": "mail.text_part / html_part.body.to_s",
+          "desc": "Multipart bodies"
+        },
+        {
+          "keys": "mail.attachments[\"invoice.pdf\"]",
+          "desc": "Attachment by name"
+        },
+        {
+          "keys": "read_fixture(\"invite\").join",
+          "desc": "Expected body fixture"
+        }
+      ],
+      "tag": "Mailers/Jobs/Cable"
+    },
+    {
+      "tool": "grp4",
+      "title": "Job assertions & helpers",
+      "code": [
+        "assert_enqueued_jobs(1) { Job.perform_later(id) }",
+        "perform_enqueued_jobs { Job.perform_later(id) }"
+      ],
+      "rows": [
+        {
+          "keys": "assert_enqueued_jobs(n, only:, except:, queue:) { }",
+          "desc": "N jobs enqueued"
+        },
+        {
+          "keys": "assert_no_enqueued_jobs(...) { }",
+          "desc": "No jobs enqueued"
+        },
+        {
+          "keys": "assert_enqueued_with(job:, args:, at:, queue:, priority:) { }",
+          "desc": "Specific job enqueued"
+        },
+        {
+          "keys": "assert_performed_jobs(n, only:, except:, queue:) { }",
+          "desc": "N jobs performed (auto-performs)"
+        },
+        {
+          "keys": "assert_no_performed_jobs(...) { }",
+          "desc": "No jobs performed"
+        },
+        {
+          "keys": "assert_performed_with(job:, args:, ...) { }",
+          "desc": "Specific job performed"
+        },
+        {
+          "keys": "perform_enqueued_jobs(only:, except:, queue:, at:) { }",
+          "desc": "Run enqueued jobs now"
+        },
+        {
+          "keys": "enqueued_jobs / performed_jobs",
+          "desc": "Arrays of job hashes"
+        },
+        {
+          "keys": "queue_adapter_for_test",
+          "desc": "Override adapter for the helpers"
+        }
+      ],
+      "note": ":test adapter does NOT auto-run jobs — run via perform_enqueued_jobs or set = true. Solid Queue is dev/prod, not test.",
+      "tag": "Mailers/Jobs/Cable"
+    },
+    {
+      "tool": "grp4",
+      "title": "Scheduled jobs & travel",
+      "code": [
+        "travel_to Time.current do",
+        "  ReminderJob.set(wait: 1.week).perform_later(id)",
+        "  assert_enqueued_with(job: ReminderJob, at: 1.week.from_now)",
+        "  travel 1.week",
+        "  perform_enqueued_jobs",
+        "  assert_performed_jobs 1",
+        "end"
+      ],
+      "rows": [
+        {
+          "keys": "assert_enqueued_with(at: 1.week.from_now)",
+          "desc": "Match scheduled timestamp"
+        },
+        {
+          "keys": "perform_enqueued_jobs(at: Time.current)",
+          "desc": "Run only jobs due by that time"
+        },
+        {
+          "keys": "self.perform_enqueued_jobs = true",
+          "desc": "Run every enqueue inline for the test"
+        }
+      ],
+      "tag": "Mailers/Jobs/Cable"
+    },
+    {
+      "tool": "grp4",
+      "title": "Channel tests",
+      "code": [
+        "stub_connection(current_user: @user)",
+        "subscribe(room: \"42\")",
+        "assert subscription.confirmed?"
+      ],
+      "rows": [
+        {
+          "keys": "subscribe(params = {})",
+          "desc": "Subscribe with optional params"
+        },
+        {
+          "keys": "unsubscribe",
+          "desc": "Trigger unsubscription"
+        },
+        {
+          "keys": "perform(action, data = {})",
+          "desc": "Invoke a channel action"
+        },
+        {
+          "keys": "stub_connection(identifiers = {})",
+          "desc": "Set current_user etc. before subscribe"
+        },
+        {
+          "keys": "assert_has_stream(stream)",
+          "desc": "Started the named string stream"
+        },
+        {
+          "keys": "assert_has_stream_for(object)",
+          "desc": "Started stream_for(object)"
+        },
+        {
+          "keys": "assert_no_streams",
+          "desc": "Started no streams"
+        },
+        {
+          "keys": "transmissions",
+          "desc": "Messages sent straight to subscriber"
+        },
+        {
+          "keys": "subscription.confirmed? / .rejected?",
+          "desc": "Subscription state"
+        }
+      ],
+      "note": "Call stub_connection before subscribe if the channel references connection identifiers.",
+      "tag": "Mailers/Jobs/Cable"
+    },
+    {
+      "tool": "grp4",
+      "title": "Connection tests",
+      "code": [
+        "cookies.signed[:user_id] = users(:john).id",
+        "connect",
+        "assert_equal users(:john).id, connection.user_id"
+      ],
+      "rows": [
+        {
+          "keys": "connect(path, params:, headers:, session:, env:)",
+          "desc": "Open a connection"
+        },
+        {
+          "keys": "disconnect",
+          "desc": "Trigger the disconnect callback"
+        },
+        {
+          "keys": "assert_reject_connection { connect }",
+          "desc": "Connection is rejected"
+        },
+        {
+          "keys": "cookies / cookies.signed / cookies.encrypted",
+          "desc": "Set before connect"
+        },
+        {
+          "keys": "connection",
+          "desc": "Instance after connect (identifiers)"
+        }
+      ],
+      "tag": "Mailers/Jobs/Cable"
+    },
+    {
+      "tool": "grp4",
+      "title": "Broadcast assertions",
+      "code": [
+        "assert_broadcast_on(\"chat_42\", text: \"Hi\") do",
+        "  perform_enqueued_jobs { ChatRelayJob.perform_later(\"42\",\"Hi\") }",
+        "end"
+      ],
+      "rows": [
+        {
+          "keys": "assert_broadcasts(stream, n) { }",
+          "desc": "N messages broadcast to stream"
+        },
+        {
+          "keys": "assert_no_broadcasts(stream) { }",
+          "desc": "No messages broadcast"
+        },
+        {
+          "keys": "assert_broadcast_on(stream, data) { }",
+          "desc": "Message matching data broadcast"
+        },
+        {
+          "keys": "capture_broadcasts(stream) { }",
+          "desc": "Returns Array of messages"
+        }
+      ],
+      "note": "Job-driven broadcasts (broadcast_later_to / Turbo Streams): wrap the trigger in perform_enqueued_jobs.",
+      "tag": "Mailers/Jobs/Cable"
+    },
+    {
+      "tool": "grp5",
+      "title": "Helper tests — ActionView::TestCase",
+      "code": [
+        "class UsersHelperTest < ActionView::TestCase",
+        "  test \"full name link\" do",
+        "    assert_dom_equal %{<a href=\"/users/1\">DHH</a>}, link_to_user(user)",
+        "  end",
+        "end"
+      ],
+      "rows": [
+        {
+          "keys": "inherit ActionView::TestCase",
+          "desc": "test/helpers/*_helper_test.rb"
+        },
+        {
+          "keys": "auto-includes matching helper",
+          "desc": "UsersHelperTest -> UsersHelper"
+        },
+        {
+          "keys": "call helpers directly",
+          "desc": "Custom + built-in (link_to, pluralize)"
+        }
+      ],
+      "note": "Include other helper modules manually with include.",
+      "tag": "Views/Routing"
+    },
+    {
+      "tool": "grp5",
+      "title": "What the test case gives you",
+      "rows": [
+        {
+          "keys": "render(options, locals, &block)",
+          "desc": "Render template/partial into rendered"
+        },
+        {
+          "keys": "rendered",
+          "desc": "Wrapper: .html (Nokogiri), .json; stringifies"
+        },
+        {
+          "keys": "register_parser(format, callable)",
+          "desc": "Parser for rendered.<format>"
+        },
+        {
+          "keys": "view / _view",
+          "desc": "View context (ActionView::Base)"
+        },
+        {
+          "keys": "controller",
+          "desc": "Stub TestController"
+        },
+        {
+          "keys": "output_buffer / @output_buffer",
+          "desc": "Buffer for concat/safe_concat helpers"
+        },
+        {
+          "keys": "params",
+          "desc": "Stub request params (assign before call)"
+        },
+        {
+          "keys": "request",
+          "desc": "Stub TestRequest (set host, headers)"
+        },
+        {
+          "keys": "flash / session",
+          "desc": "Stub hashes for the view"
+        }
+      ],
+      "note": "No live request — populate params/request/session/flash before calling helpers that read them.",
+      "tag": "Views/Routing"
+    },
+    {
+      "tool": "grp5",
+      "title": "assert_dom / assert_select",
+      "code": [
+        "assert_dom \"a[href=?]\", article_path(@article)",
+        "assert_dom \"ul.nav\" do",
+        "  assert_dom \"li\", count: 3",
+        "end"
+      ],
+      "rows": [
+        {
+          "keys": "assert_dom(selector, *equality, &block)",
+          "desc": "Canonical name (assert_select alias)"
+        },
+        {
+          "keys": "assert_dom(element, selector, ...)",
+          "desc": "Scoped to a Nokogiri element"
+        },
+        {
+          "keys": "\"a[href=?]\", value",
+          "desc": "? substitution (safe interpolation)"
+        },
+        {
+          "keys": "block form",
+          "desc": "Nested assertions scoped to matches"
+        },
+        {
+          "keys": "|elements|",
+          "desc": "Iterate matches manually"
+        }
+      ],
+      "tag": "Views/Routing"
+    },
+    {
+      "tool": "grp5",
+      "title": "Equality argument forms",
+      "rows": [
+        {
+          "keys": "(omitted)",
+          "desc": "At least one element matches"
+        },
+        {
+          "keys": "\"String\"",
+          "desc": "Element text equals string exactly"
+        },
+        {
+          "keys": "/Regexp/",
+          "desc": "Element text matches pattern"
+        },
+        {
+          "keys": "Integer (4)",
+          "desc": "Exactly this many match"
+        },
+        {
+          "keys": "Range (2..5)",
+          "desc": "Match count in range"
+        },
+        {
+          "keys": "true / false",
+          "desc": "At least one / no element matches"
+        },
+        {
+          "keys": "count: n",
+          "desc": "Exactly n matches"
+        },
+        {
+          "keys": "minimum: n / maximum: n",
+          "desc": "At least / at most n"
+        },
+        {
+          "keys": "text: \"...\" / text: /re/",
+          "desc": "Matched text equals / matches"
+        },
+        {
+          "keys": "html: \"...\" / html: /re/",
+          "desc": "Inner HTML equals / matches"
+        }
+      ],
+      "tag": "Views/Routing"
+    },
+    {
+      "tool": "grp5",
+      "title": "DOM family members",
+      "rows": [
+        {
+          "keys": "css_select(selector)",
+          "desc": "Array of matching Nokogiri elements"
+        },
+        {
+          "keys": "assert_dom_equal(exp, act)",
+          "desc": "Structural HTML equivalence"
+        },
+        {
+          "keys": "assert_dom_not_equal(exp, act)",
+          "desc": "Negation"
+        },
+        {
+          "keys": "assert_dom_encoded { }",
+          "desc": "Decode HTML-encoded content, then assert"
+        },
+        {
+          "keys": "assert_dom_email { }",
+          "desc": "Assert on last delivered email's HTML body"
+        },
+        {
+          "keys": "document_root_element",
+          "desc": "Root node; override to point at custom HTML"
+        }
+      ],
+      "note": "css_select inspects (no failure); assert_dom asserts.",
+      "tag": "Views/Routing"
+    },
+    {
+      "tool": "grp5",
+      "title": "Routing assertions",
+      "code": [
+        "assert_generates \"/items\", controller: \"items\", action: \"index\"",
+        "assert_routing \"/entries/show/23\",",
+        "  controller: \"entries\", action: \"show\", id: \"23\""
+      ],
+      "rows": [
+        {
+          "keys": "assert_generates(path, options, defaults, extras)",
+          "desc": "options -> path"
+        },
+        {
+          "keys": "assert_recognizes(options, path, extras)",
+          "desc": "path -> options ({path:, method:})"
+        },
+        {
+          "keys": "assert_routing(path, options, ...)",
+          "desc": "Both directions (round-trip)"
+        },
+        {
+          "keys": "with_routing { |set| }",
+          "desc": "Swap route set in the block"
+        },
+        {
+          "keys": "assert_routing \"/a/1.json\", ..., format: \"json\"",
+          "desc": "Assert :format round-trips"
+        },
+        {
+          "keys": "extras",
+          "desc": "Query params not in the path pattern"
+        }
+      ],
+      "note": "Constraint violation should not recognize; assert_raises(ActionController::RoutingError).",
+      "tag": "Views/Routing"
+    },
+    {
+      "tool": "grp5",
+      "title": "Generator tests — setup & run",
+      "code": [
+        "class AwesomeGeneratorTest < Rails::Generators::TestCase",
+        "  tests Awesome::AwesomeGenerator",
+        "  destination Rails.root.join(\"tmp/generators\")",
+        "  setup :prepare_destination",
+        "end"
+      ],
+      "rows": [
+        {
+          "keys": "tests(GeneratorClass)",
+          "desc": "Declare the generator under test"
+        },
+        {
+          "keys": "destination(path)",
+          "desc": "Dir files generate into (use tmp/)"
+        },
+        {
+          "keys": "prepare_destination",
+          "desc": "Wipe & recreate the destination"
+        },
+        {
+          "keys": "run_generator(args=[], config={})",
+          "desc": "Run; returns captured stdout"
+        },
+        {
+          "keys": "generator(args, options, config)",
+          "desc": "Build instance without running"
+        }
+      ],
+      "tag": "Views/Routing"
+    },
+    {
+      "tool": "grp5",
+      "title": "Generator assertions",
+      "rows": [
+        {
+          "keys": "assert_file(relative, *contents)",
+          "desc": "File exists (+ substring/Regexp/block)"
+        },
+        {
+          "keys": "assert_no_file(relative)",
+          "desc": "File does not exist"
+        },
+        {
+          "keys": "assert_migration(relative, *contents)",
+          "desc": "Migration exists (timestamp-agnostic)"
+        },
+        {
+          "keys": "assert_no_migration(relative)",
+          "desc": "No such migration"
+        },
+        {
+          "keys": "assert_directory(relative, &block)",
+          "desc": "Directory exists"
+        },
+        {
+          "keys": "assert_no_directory(relative)",
+          "desc": "Directory does not exist"
+        },
+        {
+          "keys": "assert_class_method(method, content) { }",
+          "desc": "Source defines a class method"
+        },
+        {
+          "keys": "assert_instance_method(method, content) { }",
+          "desc": "Defines instance method (alias assert_method)"
+        },
+        {
+          "keys": "assert_field_type(type, klass)",
+          "desc": "Field type -> column class"
+        },
+        {
+          "keys": "assert_field_default_value(type, value)",
+          "desc": "Default value for a field type"
+        }
+      ],
+      "tag": "Views/Routing"
+    },
+    {
+      "tool": "grp6",
+      "title": "How fixtures work",
+      "rows": [
+        {
+          "keys": "one file per table",
+          "desc": "users.yml -> users table"
+        },
+        {
+          "keys": "fixtures :all",
+          "desc": "Loads test/fixtures/**/*.yml"
+        },
+        {
+          "keys": "remove -> load -> dump accessor",
+          "desc": "3 steps per file"
+        },
+        {
+          "keys": "bulk INSERT, no AR objects",
+          "desc": "Skips validations & callbacks"
+        },
+        {
+          "keys": "transaction rolled back per test",
+          "desc": "Data never permanently mutated"
+        }
+      ],
+      "tag": "Fixtures"
+    },
+    {
+      "tool": "grp6",
+      "title": "Basic YAML & ids",
+      "code": [
+        "david:",
+        "  name: David Heinemeier Hansson",
+        "  birthday: 1979-10-15"
+      ],
+      "rows": [
+        {
+          "keys": "label:",
+          "desc": "Top-level key = fixture name"
+        },
+        {
+          "keys": "key: value",
+          "desc": "Column values (indented)"
+        },
+        {
+          "keys": "(omit id:)",
+          "desc": "Rails derives stable id via identify(label)"
+        },
+        {
+          "keys": "created_at / updated_at",
+          "desc": "Autofilled to Time.now if present"
+        }
+      ],
+      "tag": "Fixtures"
+    },
+    {
+      "tool": "grp6",
+      "title": "DEFAULTS & _fixture",
+      "code": [
+        "DEFAULTS: &DEFAULTS",
+        "  admin: false",
+        "first:",
+        "  name: Smurf",
+        "  <<: *DEFAULTS"
+      ],
+      "rows": [
+        {
+          "keys": "&ANCHOR / <<: *ANCHOR",
+          "desc": "YAML anchor/merge for shared attrs"
+        },
+        {
+          "keys": "_fixture: model_class:",
+          "desc": "Set model class (record not inserted)"
+        },
+        {
+          "keys": "_fixture: ignore: [base]",
+          "desc": "Skip anchor-only records"
+        }
+      ],
+      "tag": "Fixtures"
+    },
+    {
+      "tool": "grp6",
+      "title": "ERB in fixtures",
+      "code": [
+        "<% 1000.times do |n| %>",
+        "user_<%= n %>:",
+        "  email: <%= \"user#{n}@example.com\" %>",
+        "<% end %>"
+      ],
+      "rows": [
+        {
+          "keys": "<%= %> / <% %>",
+          "desc": "ERB runs before YAML parse"
+        },
+        {
+          "keys": "loop",
+          "desc": "Generate many records"
+        },
+        {
+          "keys": "FixtureSet.context_class.include Mod",
+          "desc": "Expose shared helper methods"
+        }
+      ],
+      "note": "Methods inside one fixture file are not visible to others. Quote/inspect interpolated strings so ERB output doesn't corrupt YAML.",
+      "tag": "Fixtures"
+    },
+    {
+      "tool": "grp6",
+      "title": "Associations",
+      "code": [
+        "# articles.yml",
+        "first:",
+        "  category: web_frameworks   # belongs_to by label"
+      ],
+      "rows": [
+        {
+          "keys": "category: label",
+          "desc": "belongs_to / has_many by label"
+        },
+        {
+          "keys": "fruits: apple, orange, grape",
+          "desc": "HABTM/through — inline list, auto join table"
+        },
+        {
+          "keys": "eater: george (Monkey)",
+          "desc": "Polymorphic: sets _id + _type"
+        },
+        {
+          "keys": "record: first (Article)",
+          "desc": "Active Storage / Action Text form"
+        },
+        {
+          "keys": "--- !omap",
+          "desc": "Ordered map: parents before children (self-ref)"
+        }
+      ],
+      "tag": "Fixtures"
+    },
+    {
+      "tool": "grp6",
+      "title": "$LABEL, enums & composite keys",
+      "code": [
+        "geeksomnia:",
+        "  subdomain: $LABEL            # => geeksomnia",
+        "  email: $LABEL@example.com"
+      ],
+      "rows": [
+        {
+          "keys": "$LABEL",
+          "desc": "Replaced with the record's label"
+        },
+        {
+          "keys": "status: published",
+          "desc": "Enum label (not the integer)"
+        },
+        {
+          "keys": "FixtureSet.identify(:label)",
+          "desc": "Deterministic id (CRC32 < 2**30)"
+        },
+        {
+          "keys": "identify(:label, :uuid)",
+          "desc": "SHA-1 v5 UUID for uuid keys"
+        },
+        {
+          "keys": "FixtureSet.composite_identify(label, key)",
+          "desc": "Id-tuple for composite PKs"
+        }
+      ],
+      "tag": "Fixtures"
+    },
+    {
+      "tool": "grp6",
+      "title": "Binary & file fixtures",
+      "code": [
+        "blob = file_fixture(\"dog.png\").read"
+      ],
+      "rows": [
+        {
+          "keys": "file_fixture(name)",
+          "desc": "Pathname into file_fixture_path"
+        },
+        {
+          "keys": "self.file_fixture_path =",
+          "desc": "Customize (default test/fixtures/files)"
+        },
+        {
+          "keys": "data: <%= File.read(...).inspect %>",
+          "desc": "Binary column via ERB"
+        }
+      ],
+      "tag": "Fixtures"
+    },
+    {
+      "tool": "grp6",
+      "title": "Active Storage & Action Text",
+      "code": [
+        "# blobs.yml",
+        "first_blob: <%= ActiveStorage::FixtureSet.blob filename: \"first.png\" %>",
+        "# attachments.yml",
+        "first_attachment:",
+        "  record: first (Article)",
+        "  blob: first_blob"
+      ],
+      "rows": [
+        {
+          "keys": "ActiveStorage::FixtureSet.blob(filename:)",
+          "desc": "Blob row fragment"
+        },
+        {
+          "keys": "record: first (Article)",
+          "desc": "Polymorphic attach"
+        },
+        {
+          "keys": "action_text/rich_texts.yml",
+          "desc": "Rich text: record + name + body"
+        }
+      ],
+      "tag": "Fixtures"
+    },
+    {
+      "tool": "grp6",
+      "title": "Accessing fixtures in tests",
+      "code": [
+        "web_sites(:rubyonrails).name",
+        "web_sites(:rubyonrails, :google)   # array",
+        "web_sites                           # all"
+      ],
+      "rows": [
+        {
+          "keys": "table(:label)",
+          "desc": "Real, loaded AR object"
+        },
+        {
+          "keys": "table(:a, :b)",
+          "desc": "Array of records"
+        },
+        {
+          "keys": "table",
+          "desc": "All records"
+        },
+        {
+          "keys": "fixture(:table, :label)",
+          "desc": "Generic accessor"
+        },
+        {
+          "keys": "fixture_accessor / set_fixture_class",
+          "desc": "Rename accessor / map class"
+        }
+      ],
+      "note": "@label ivars need self.use_instantiated_fixtures = true.",
+      "tag": "Fixtures"
+    },
+    {
+      "tool": "grp6",
+      "title": "Configuration",
+      "rows": [
+        {
+          "keys": "fixtures :all",
+          "desc": "Load every file (default)"
+        },
+        {
+          "keys": "fixtures :users, :articles",
+          "desc": "Load only named sets"
+        },
+        {
+          "keys": "fixture_paths = [\"test/fixtures\"]",
+          "desc": "Array of dirs (replaced fixture_path)"
+        },
+        {
+          "keys": "set_fixture_class users: Customer",
+          "desc": "Map file to non-conventional class"
+        },
+        {
+          "keys": "self.use_transactional_tests",
+          "desc": "Rollback each test (default true)"
+        },
+        {
+          "keys": "self.use_instantiated_fixtures",
+          "desc": "Build @label ivars (default false)"
+        },
+        {
+          "keys": "self.pre_loaded_fixtures",
+          "desc": "Load all rows up front (speed)"
+        },
+        {
+          "keys": "bin/rails db:fixtures:load",
+          "desc": "Load into dev/prod DB (FIXTURES=...)"
+        }
+      ],
+      "note": "8.1: fixture_paths (plural array) replaced the singular fixture_path, which is removed.",
+      "tag": "Fixtures"
+    }
+  ]
+}
